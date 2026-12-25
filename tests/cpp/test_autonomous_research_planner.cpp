@@ -60,6 +60,12 @@ int main() {
         assert(memory.related(report.plan_key + "/step/2").size() == 2);
         assert(std::string(to_string(ResearchAction::ValidateEvidence)) == "validate_evidence");
 
+        ResearchPlanOptions punctuation;
+        punctuation.persist_plan = false;
+        const auto punctuation_plan = planner.plan("C++ compiler", punctuation);
+        assert(punctuation_plan.indexed_documents >= 1);
+        assert(!punctuation_plan.steps.empty());
+
         ResearchPlanOptions bounded;
         bounded.max_steps = 3;
         bounded.persist_plan = false;
