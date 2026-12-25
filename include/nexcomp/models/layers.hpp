@@ -13,6 +13,7 @@ public:
     Linear(std::size_t input_features, std::size_t output_features, std::uint32_t seed = 1);
     [[nodiscard]] Variable forward(const Variable& input) const;
     [[nodiscard]] std::vector<Variable*> parameters() noexcept;
+    [[nodiscard]] std::vector<const Variable*> parameters() const noexcept;
     [[nodiscard]] std::size_t input_features() const noexcept { return input_features_; }
     [[nodiscard]] std::size_t output_features() const noexcept { return output_features_; }
 private:
@@ -28,6 +29,7 @@ public:
         std::size_t output_features, std::uint32_t seed = 1);
     [[nodiscard]] Variable forward(const Variable& input) const;
     [[nodiscard]] std::vector<Variable*> parameters() noexcept;
+    [[nodiscard]] std::vector<const Variable*> parameters() const noexcept;
     [[nodiscard]] std::size_t input_features() const noexcept;
     [[nodiscard]] std::size_t output_features() const noexcept;
     [[nodiscard]] std::size_t hidden_features() const noexcept { return hidden_.output_features(); }
