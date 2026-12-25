@@ -56,22 +56,22 @@ CrossLanguageIntelligenceReport CrossLanguageIntelligence::analyze(
         ++report.comparable_symbols;
         const auto key = kind + ":" + name;
         auto [it, inserted] = candidates.try_emplace(key);
-        auto& concept = it->second;
+        auto& group = it->second;
         if (inserted) {
-            concept.key = key;
-            concept.canonical_kind = kind;
+            group.key = key;
+            group.canonical_kind = kind;
         }
-        concept.variants.push_back({
+        group.variants.push_back({
             symbol.language, symbol.name, symbol.file, symbol.signature, symbol.line
         });
     }
 
-    for (auto& [key, concept] : candidates) {
+    for (auto& [key, group] : candidates) {
         (void)key;
         std::set<std::string> languages;
-        for (const auto& variant : concept.variants)
+        for (const auto& variant : group.variants)
             languages.insert(variant.language);
-        concept.languages.assign(languages.begin(), languages.end());
+        group.languages.assign(languages.begin(), languages.end());
 
         if (concept.languages.size() >= min_languages) {
             ++report.cross_language_concepts;
@@ -79,7 +79,7 @@ CrossLanguageIntelligenceReport CrossLanguageIntelligence::analyze(
                 report.truncated = true;
                 continue;
             }
-            report.concepts.push_back(std::move(concept));
+            report.concepts.push_back(std::move(group));
         } else if (options.include_single_language_symbols) {
             if (report.concepts.size() >= max_concepts) {
                 report.truncated = true;
