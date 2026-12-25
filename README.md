@@ -324,6 +324,6 @@ The native C++20 `AutonomousResearchPlanner` builds bounded, dependency-ordered 
 
 CLI:
 
-    .\\build-ninja\\nexcomp.exe research plan "compiler optimization and code generation"
+    .\build-ninja\nexcomp.exe research plan "compiler optimization and code generation"
 
 The planner is bounded (maximum 32 steps, 64 candidate sources and 100 memory results). Source ranking remains heuristic. Planning does not itself fetch candidate pages, establish truth, execute downloaded code, or run experiments; those are execution and validation responsibilities for later stages.
