@@ -9,6 +9,7 @@ find_package(SQLite3 REQUIRED)
 
 add_library(nexcomp_models STATIC
     src/models/tensor.cpp
+    src/models/autograd.cpp
 )
 target_include_directories(nexcomp_models PUBLIC include)
 if(MSVC)
@@ -78,5 +79,9 @@ add_test(NAME nexcomp_tensor COMMAND nexcomp_tensor_tests)
 add_executable(nexcomp_model_factory_tests tests/cpp/test_model_factory_core.cpp)
 target_link_libraries(nexcomp_model_factory_tests PRIVATE nexcomp_models)
 add_test(NAME nexcomp_model_factory_core COMMAND nexcomp_model_factory_tests)
+
+add_executable(nexcomp_autograd_tests tests/cpp/test_autograd.cpp)
+target_link_libraries(nexcomp_autograd_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_autograd_training COMMAND nexcomp_autograd_tests)
 
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
