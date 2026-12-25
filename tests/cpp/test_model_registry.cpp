@@ -3,7 +3,9 @@
 #include <cassert>
 #include <cmath>
 #include <filesystem>
+#include <fstream>
 #include <stdexcept>
+#include <utility>
 #include <string>
 
 using namespace nexcomp::models;
