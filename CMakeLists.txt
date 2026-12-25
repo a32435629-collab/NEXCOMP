@@ -42,6 +42,7 @@ add_executable(nexcomp
     src/core/knowledge_graph_intelligence.cpp
     src/core/reasoning.cpp
     src/core/self_monitoring.cpp
+    src/core/autonomous_planning.cpp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
     src/research/msvc_research.cpp
@@ -527,4 +528,19 @@ if(MSVC)
     target_compile_options(nexcomp_self_monitoring_tests PRIVATE /UNDEBUG)
 else()
     target_compile_options(nexcomp_self_monitoring_tests PRIVATE -UNDEBUG)
+endif()
+
+add_executable(nexcomp_autonomous_planning_tests
+    tests/cpp/test_autonomous_planning.cpp
+    src/core/autonomous_planning.cpp
+    src/core/self_monitoring.cpp
+    src/core/persistent_memory.cpp
+)
+target_include_directories(nexcomp_autonomous_planning_tests PRIVATE include)
+target_link_libraries(nexcomp_autonomous_planning_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_autonomous_planning COMMAND nexcomp_autonomous_planning_tests)
+if(MSVC)
+    target_compile_options(nexcomp_autonomous_planning_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_autonomous_planning_tests PRIVATE -UNDEBUG)
 endif()
