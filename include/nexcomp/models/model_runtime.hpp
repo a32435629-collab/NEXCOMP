@@ -27,8 +27,8 @@ public:
     // MLP and Sequential. The returned model starts in Ready state.
     void load(const std::string& model_id, const std::string& version);
     void start(const std::string& model_id);
-    void stop(const std::string& model_id) noexcept;
-    [[nodiscard]] bool unload(const std::string& model_id) noexcept;
+    void stop(const std::string& model_id);
+    [[nodiscard]] bool unload(const std::string& model_id);
 
     [[nodiscard]] Tensor infer(const std::string& model_id, const Tensor& input);
     [[nodiscard]] ModelState state(const std::string& model_id) const;
