@@ -195,3 +195,17 @@ Commands:
 
 This stage does not parse arbitrary source into compiler-grade ASTs or infer semantics from documentation automatically. It establishes a structured comparison layer over the Stage 22 catalog; later stages can replace curated facts with extracted, validated, provenance-linked knowledge.
 
+
+
+## Stage 24 — Autonomous Language Learning
+
+The native `AutonomousLanguageLearningEngine` processes indexed documentation for a selected language and extracts candidate facts into four dimensions: syntax, type systems, memory management and execution models. Each fact retains document IDs, source URLs, titles and fetch timestamps.
+
+Run the complete pass after acquiring documentation:
+
+    .\\build-ninja\\nexcomp.exe study-language rust
+    .\\build-ninja\\nexcomp.exe learn-language rust
+
+The validator only marks a fact corroborated when the same normalized sentence occurs on at least two distinct source hosts. Other candidates remain explicitly unverified. Knowledge revisions and their provenance are stored in a separate SQLite database alongside the main knowledge database (suffix `.language-versions.db`); repeated learning passes create immutable numbered revisions.
+
+This is a deterministic documentation-learning pipeline, not full natural-language understanding. Category detection is keyword-based and exact-text corroboration does not establish truth or semantic equivalence. It does not synthesize missing facts, generate compiler-grade grammars, or train model weights. Retrieved documentation remains untrusted input and is never executed.
