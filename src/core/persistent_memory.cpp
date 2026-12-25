@@ -210,8 +210,19 @@ std::vector<MemoryEntry> PersistentMemory::recall(const std::string& query, std:
     const std::string sql = std::string("SELECT ") + select_columns +
         " FROM memory_fts JOIN memories m ON m.id=memory_fts.rowid"
         " WHERE memory_fts MATCH ? ORDER BY bm25(memory_fts) LIMIT ?";
+    // Treat user input as a literal FTS5 phrase, not as FTS5 query syntax.
+    // This prevents operators and punctuation (for example C++20) from
+    // being interpreted as malformed MATCH expressions.
+    std::string literal_query;
+    literal_query.reserve(query.size() + 2);
+    literal_query.push_back('"');
+    for (const char ch : query) {
+        if (ch == '"') literal_query.push_back('"');
+        literal_query.push_back(ch);
+    }
+    literal_query.push_back('"');
     check(sqlite3_prepare_v2(db_, sql.c_str(), -1, &stmt, nullptr), db_, "prepare memory recall");
-    bind_text(stmt, 1, query);
+    bind_text(stmt, 1, literal_query);
     sqlite3_bind_int(stmt, 2, static_cast<int>(limit));
     int rc = SQLITE_OK;
     while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) result.push_back(read_entry(stmt));
