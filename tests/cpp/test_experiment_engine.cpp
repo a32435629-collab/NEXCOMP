@@ -52,7 +52,8 @@ int main() {
         assert(reports.size() == 2);
         assert(reports[0].status == ExperimentStatus::Completed);
         assert(reports[0].evidence_recorded);
-        assert(reports[1].status == ExperimentStatus::Inconclusive);
+        assert(reports[1].status == ExperimentStatus::Completed);
+        assert(!reports[1].acceptance_criteria_met);
         assert(reports[1].evidence_recorded);
         assert(reports[0].input_fingerprint != reports[1].input_fingerprint);
         assert(memory.find_by_key(reports[0].run_id).has_value());
