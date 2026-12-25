@@ -22,7 +22,7 @@ int helper(int value) { return value + 1; }
     assert(report.namespaces == 1);
     assert(report.functions >= 2);
     assert(report.definitions >= 2);
-    assert(report.calls >= 1);
+    assert(report.calls.size() >= 1);
     assert(!report.symbols.empty());
 
     const auto py = SourceCodeAnalyzer{}.analyze("app.py", "Python",
