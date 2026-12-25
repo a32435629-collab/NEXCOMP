@@ -176,14 +176,12 @@ std::vector<Passage> rank_passages(const std::vector<Document>& documents,
 
     // Avoid flooding the answer with several fragments from one page.
     std::vector<Passage> diverse;
-    std::unordered_set<int> used_documents;
     std::unordered_set<std::string> used_passages;
     for (auto& passage : passages) {
         if (used_passages.insert(passage.text).second &&
             std::count_if(diverse.begin(), diverse.end(), [&](const Passage& item) {
                 return item.document->id == passage.document->id;
             }) < 2) {
-            used_documents.insert(passage.document->id);
             diverse.push_back(std::move(passage));
         }
         if (diverse.size() == 6) break;
@@ -233,9 +231,9 @@ ReasoningResult ReasoningCore::think(const KnowledgeBase& knowledge,
     std::unordered_set<std::string> covered_terms;
     std::unordered_set<int> source_ids;
     for (const auto& passage : passages) {
-        source_ids.insert(passage.document->id);
+        if (source_ids.insert(passage.document->id).second)
+            result.sources.push_back(*passage.document);
         covered_terms.insert(passage.matched.begin(), passage.matched.end());
-        result.sources.push_back(*passage.document);
     }
 
     std::ostringstream answer;
