@@ -45,6 +45,7 @@ add_executable(nexcomp
     src/research/architecture_analysis.cpp
     src/research/semantic_architecture.cpp
     src/research/deep_code_intelligence.cpp
+    src/research/cross_language_intelligence.cpp
     src/msvc/compatibility.cpp
     src/msvc/toolchain_scanner.cpp
 )
@@ -181,6 +182,13 @@ add_executable(nexcomp_deep_code_intelligence_tests
 target_include_directories(nexcomp_deep_code_intelligence_tests PRIVATE include)
 add_test(NAME nexcomp_deep_code_intelligence COMMAND nexcomp_deep_code_intelligence_tests)
 
+add_executable(nexcomp_cross_language_intelligence_tests
+    tests/cpp/test_cross_language_intelligence.cpp
+    src/research/cross_language_intelligence.cpp
+)
+target_include_directories(nexcomp_cross_language_intelligence_tests PRIVATE include)
+add_test(NAME nexcomp_cross_language_intelligence COMMAND nexcomp_cross_language_intelligence_tests)
+
 add_executable(nexcomp_repository_analysis_tests
     tests/cpp/test_repository_analysis.cpp
     src/research/repository_analysis.cpp
@@ -188,6 +196,7 @@ add_executable(nexcomp_repository_analysis_tests
     src/research/architecture_analysis.cpp
     src/research/semantic_architecture.cpp
     src/research/deep_code_intelligence.cpp
+    src/research/cross_language_intelligence.cpp
     src/net/http_client.cpp
 )
 target_include_directories(nexcomp_repository_analysis_tests PRIVATE include)
@@ -268,6 +277,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_architecture_analysis_tests
     nexcomp_semantic_architecture_tests
     nexcomp_deep_code_intelligence_tests
+    nexcomp_cross_language_intelligence_tests
     nexcomp_code_analysis_tests
 )
 if(MSVC)
