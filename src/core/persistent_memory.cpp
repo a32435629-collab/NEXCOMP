@@ -235,6 +235,24 @@ std::vector<MemoryEntry> PersistentMemory::list(std::size_t limit) const {
     return result;
 }
 
+std::optional<MemoryEntry> PersistentMemory::find_by_key(const std::string& key) const {
+    if (key.empty()) return std::nullopt;
+    sqlite3_stmt* stmt = nullptr;
+    const std::string sql = std::string("SELECT ") + select_columns +
+        " FROM memories m WHERE m.key=? ORDER BY m.id LIMIT 2";
+    check(sqlite3_prepare_v2(db_, sql.c_str(), -1, &stmt, nullptr), db_, "prepare memory key lookup");
+    bind_text(stmt, 1, key);
+    const int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_DONE) { sqlite3_finalize(stmt); return std::nullopt; }
+    if (rc != SQLITE_ROW) { sqlite3_finalize(stmt); check(rc, db_, "find memory by key"); }
+    auto entry = read_entry(stmt);
+    const int next = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    if (next == SQLITE_ROW) return std::nullopt; // Keys are not globally unique across kinds.
+    if (next != SQLITE_DONE) check(next, db_, "finish memory key lookup");
+    return entry;
+}
+
 bool PersistentMemory::relate(const std::string& from_key, const std::string& relation,
                               const std::string& to_key) {
     if (from_key.empty() || relation.empty() || to_key.empty())
