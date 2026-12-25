@@ -50,6 +50,7 @@ add_executable(nexcomp
     src/research/semantic_language.cpp
     src/msvc/compatibility.cpp
     src/msvc/toolchain_scanner.cpp
+    src/research/autonomous_language_learning.cpp
 )
 target_include_directories(nexcomp PRIVATE include)
 target_link_libraries(nexcomp PRIVATE SQLite::SQLite3 nexcomp_models)
