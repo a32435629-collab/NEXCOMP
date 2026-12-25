@@ -294,6 +294,25 @@ std::vector<MemoryLink> PersistentMemory::related(const std::string& key) const 
     return result;
 }
 
+std::vector<MemoryLink> PersistentMemory::all_links(std::size_t limit) const {
+    std::vector<MemoryLink> result;
+    limit = std::min<std::size_t>(limit, 20000);
+    if (limit == 0) return result;
+    sqlite3_stmt* stmt = nullptr;
+    const char* sql =
+        "SELECT a.key,l.relation,b.key FROM memory_links l"
+        " JOIN memories a ON a.id=l.from_id JOIN memories b ON b.id=l.to_id"
+        " ORDER BY l.created_at,l.from_id,l.to_id LIMIT ?";
+    check(sqlite3_prepare_v2(db_, sql, -1, &stmt, nullptr), db_, "prepare all memory links");
+    sqlite3_bind_int(stmt, 1, static_cast<int>(limit));
+    int rc = SQLITE_OK;
+    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW)
+        result.push_back({column_text(stmt, 0), column_text(stmt, 1), column_text(stmt, 2)});
+    sqlite3_finalize(stmt);
+    if (rc != SQLITE_DONE) check(rc, db_, "read all memory links");
+    return result;
+}
+
 std::pair<std::size_t, std::size_t> PersistentMemory::stats() const {
     sqlite3_stmt* stmt = nullptr;
     check(sqlite3_prepare_v2(db_,
