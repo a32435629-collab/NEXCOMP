@@ -7,6 +7,7 @@
 #include "nexcomp/research/html_extractor.hpp"
 #include "nexcomp/research/knowledge_extraction.hpp"
 #include "nexcomp/research/msvc_research.hpp"
+#include "nexcomp/research/source_discovery.hpp"
 #include "nexcomp/research/web_research.hpp"
 #include <cstdlib>
 #include <filesystem>
@@ -14,6 +15,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 #ifdef _WIN32
 #include <windows.h>
 #endif
