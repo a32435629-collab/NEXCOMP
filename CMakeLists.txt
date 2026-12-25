@@ -374,3 +374,8 @@ add_executable(nexcomp_knowledge_graph_tests
 target_include_directories(nexcomp_knowledge_graph_tests PRIVATE include)
 target_link_libraries(nexcomp_knowledge_graph_tests PRIVATE SQLite::SQLite3)
 add_test(NAME nexcomp_knowledge_graph COMMAND nexcomp_knowledge_graph_tests)
+if(MSVC)
+    target_compile_options(nexcomp_knowledge_graph_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_knowledge_graph_tests PRIVATE -UNDEBUG)
+endif()
