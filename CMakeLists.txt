@@ -20,6 +20,7 @@ add_library(nexcomp_models STATIC
     src/models/model_orchestrator.cpp
     src/models/model_discovery.cpp
     src/models/model_creation.cpp
+    src/models/text_dataset_builder.cpp
 )
 target_include_directories(nexcomp_models PUBLIC include)
 if(MSVC)
@@ -394,4 +395,15 @@ if(MSVC)
     target_compile_options(nexcomp_knowledge_graph_intelligence_tests PRIVATE /UNDEBUG)
 else()
     target_compile_options(nexcomp_knowledge_graph_intelligence_tests PRIVATE -UNDEBUG)
+endif()
+
+add_executable(nexcomp_text_dataset_builder_tests
+    tests/cpp/test_text_dataset_builder.cpp
+)
+target_link_libraries(nexcomp_text_dataset_builder_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_text_dataset_builder COMMAND nexcomp_text_dataset_builder_tests)
+if(MSVC)
+    target_compile_options(nexcomp_text_dataset_builder_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_text_dataset_builder_tests PRIVATE -UNDEBUG)
 endif()
