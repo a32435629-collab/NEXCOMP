@@ -1,4 +1,5 @@
 #include "nexcomp/research/autonomous_language_learning.hpp"
+#include "nexcomp/research/language_knowledge.hpp"
 
 #include <sqlite3.h>
 
@@ -42,10 +43,19 @@ std::string host_of(const std::string& url) {
     return lower(url.substr(begin, end == std::string::npos ? end : end - begin));
 }
 
-bool relevant_source(const std::string& url) {
+bool source_matches_profile(const std::string& url, const LanguageProfile& profile) {
     const auto host = host_of(url);
-    return !host.empty() && host.find('.') != std::string::npos &&
-           host != "localhost" && host.find("127.0.0.1") == std::string::npos;
+    if (host.empty() || host == "localhost" || host.find("127.0.0.1") != std::string::npos)
+        return false;
+    for (const auto& seed : profile.official_sources) {
+        const auto trusted = host_of(seed);
+        if (!trusted.empty() && (host == trusted ||
+            (host.size() > trusted.size() &&
+             host.compare(host.size() - trusted.size(), trusted.size(), trusted) == 0 &&
+             host[host.size() - trusted.size() - 1] == '.')))
+            return true;
+    }
+    return false;
 }
 
 std::vector<std::string> split_sentences(const std::string& body) {
@@ -228,15 +238,16 @@ AutonomousLanguageLearningReport AutonomousLanguageLearningEngine::learn(
     const std::string& version_database_path) const {
     AutonomousLanguageLearningReport report;
     report.language_id = lower(language_id);
-    if (report.language_id.empty()) {
-        report.diagnostics.push_back("Language identifier is empty.");
+    LanguageProfile profile;
+    if (!LanguageKnowledgeEngine{}.resolve(report.language_id, profile)) {
+        report.diagnostics.push_back("Language identifier is not in the curated language catalog.");
         return report;
     }
 
     std::map<std::pair<LanguageFactCategory, std::string>, std::vector<Candidate>> grouped;
     const auto documents = knowledge.list(10000);
     for (const auto& document : documents) {
-        if (!relevant_source(document.url)) continue;
+        if (!source_matches_profile(document.url, profile)) continue;
         ++report.documents_examined;
         for (const auto& sentence : split_sentences(document.body)) {
             bool recognized = false;
