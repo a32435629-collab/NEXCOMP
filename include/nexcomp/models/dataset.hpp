@@ -24,6 +24,16 @@ private:
     Tensor targets_;
 };
 
+struct DatasetSplit {
+    Dataset train;
+    Dataset validation;
+    Dataset test;
+};
+
+[[nodiscard]] DatasetSplit split_dataset(const Dataset& dataset, float train_fraction,
+                                         float validation_fraction, float test_fraction,
+                                         std::uint32_t seed = 1);
+
 class DataLoader {
 public:
     DataLoader(const Dataset& dataset, std::size_t batch_size, bool shuffle = true,
