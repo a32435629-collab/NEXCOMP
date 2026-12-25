@@ -1,6 +1,7 @@
 #include "nexcomp/core/cli.hpp"
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
