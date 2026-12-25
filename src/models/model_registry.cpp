@@ -159,7 +159,8 @@ std::string version_string(const ModelMetadata& metadata) {
         std::to_string(metadata.version_minor) + "." + std::to_string(metadata.version_patch);
 }
 void validate_component(const std::string& value, const char* label) {
-    if (value.empty() || value.size() > 128) throw std::invalid_argument(std::string("Invalid ") + label);
+    if (value.empty() || value == "." || value == ".." || value.size() > 128)
+        throw std::invalid_argument(std::string("Invalid ") + label);
     for (const unsigned char c : value)
         if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
               (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.'))
