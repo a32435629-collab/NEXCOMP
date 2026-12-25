@@ -191,7 +191,8 @@ std::filesystem::path ModelRegistry::save_mlp(const ModelMetadata& metadata, con
     const auto destination = version_path(root_, metadata.id, version_string(metadata));
     if (std::filesystem::exists(destination))
         throw std::runtime_error("Model versions are immutable; version already exists");
-    const auto staging = destination.string() + ".staging";
+    auto staging = destination;
+    staging += ".staging";
     std::error_code ec;
     std::filesystem::remove_all(staging, ec);
     std::filesystem::create_directories(staging);
