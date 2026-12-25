@@ -4,6 +4,7 @@
 #include "nexcomp/research/code_analysis.hpp"
 #include "nexcomp/research/architecture_analysis.hpp"
 #include "nexcomp/research/semantic_architecture.hpp"
+#include "nexcomp/research/deep_code_intelligence.hpp"
 
 #include <cstddef>
 #include <functional>
@@ -49,6 +50,7 @@ struct RepositoryAnalysisReport {
     CodeAnalysisReport code_analysis;
     ArchitectureAnalysisReport architecture;
     SemanticArchitectureReport semantic_architecture;
+    DeepCodeIntelligenceReport code_intelligence;
     std::size_t tree_entries{};
     std::size_t source_files{};
     std::size_t header_files{};
