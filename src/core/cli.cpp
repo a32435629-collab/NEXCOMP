@@ -522,7 +522,7 @@ void console_help() {
         << "  study-language <name> Acquire official language documentation\n"
         << "  learn-language <name> Extract and version validated language facts\n"
         << "  sources              List stored sources\n"
-        << "  memory <add|search|list|relate|stats> Manage persistent memory\\n"
+        << "  memory <add|search|list|relate|stats> Manage persistent memory\n"
         << "  stats                Show knowledge base statistics\n"
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
         << "  toolchains [vs-root] Scan local MSVC toolchains\n"
