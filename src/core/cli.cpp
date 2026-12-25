@@ -19,6 +19,7 @@
 #include "nexcomp/research/web_research.hpp"
 #include "nexcomp/research/autonomous_research_planner.hpp"
 #include "nexcomp/research/hypothesis_engine.hpp"
+#include "nexcomp/research/experiment_engine.hpp"
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -51,6 +52,7 @@ void help() {
         << "  nexcomp research web <seed-url>        Crawl a bounded same-origin site\n"
         << "  nexcomp research plan <objective>       Build and persist an autonomous research plan\n"
         << "  nexcomp research hypotheses <objective> Generate and rank testable hypotheses\n"
+        << "  nexcomp research experiments            List recorded experiment runs\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
@@ -602,6 +604,7 @@ void console_help() {
         << "  research web <url>    Crawl a bounded same-origin site\n"
         << "  research plan <goal>  Build and persist an autonomous research plan\n"
         << "  research hypotheses <goal> Generate and rank testable hypotheses\n"
+        << "  research experiments     List recorded experiment runs\n"
         << "  discover <topic>      Discover official documentation and GitHub repositories\n"
         << "  analyze-repo <owner/name>  Analyze a public GitHub repository\n"
         << "  research discover <topic>  Discover and crawl candidate sources\n"
@@ -622,6 +625,7 @@ void console_help() {
 }
 int plan_research(KnowledgeBase& db, const std::string& objective);
 int generate_hypotheses(KnowledgeBase& db, const std::string& objective);
+int list_experiments();
 
 int run_console(KnowledgeBase& db) {
 #ifdef _WIN32
@@ -648,7 +652,8 @@ int run_console(KnowledgeBase& db) {
                 std::system("clear");
 #endif
             } else if (command == "research" || command == "learn") {
-                if (rest == "hypotheses" || rest.rfind("hypotheses ", 0) == 0) {
+                if (rest == "experiments") { (void)list_experiments();
+                } else if (rest == "hypotheses" || rest.rfind("hypotheses ", 0) == 0) {
                     const auto objective = rest.size() > 10 ? rest.substr(11) : std::string{};
                     if (objective.empty()) std::cout << "Usage: research hypotheses <objective>\n";
                     else (void)generate_hypotheses(db, objective);
@@ -784,6 +789,22 @@ int generate_hypotheses(KnowledgeBase& db, const std::string& objective) {
     return hypotheses.empty() ? 1 : 0;
 }
 
+int list_experiments() {
+    PersistentMemory memory(db_path() + ".memory.db");
+    const auto entries = memory.list(500);
+    std::size_t count = 0;
+    std::cout << "[NEXCOMP] Recorded experiment runs\n";
+    for (const auto& entry : entries) {
+        if (entry.kind != "experiment_run") continue;
+        ++count;
+        std::cout << "\n[" << entry.key << "] v" << entry.version
+                  << "\n" << entry.content << '\n';
+    }
+    if (count == 0) std::cout << "No experiment runs have been recorded.\n";
+    else std::cout << "\nRuns: " << count << '\n';
+    return 0;
+}
+
 }
 int run_cli(int argc, char** argv) {
     if (argc < 2) { help(); return 0; }
@@ -812,6 +833,8 @@ int run_cli(int argc, char** argv) {
         KnowledgeBase db(db_path());
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "research" || command == "learn") {
+            if (argc == 3 && std::string(argv[2]) == "experiments")
+                return list_experiments();
             if (argc >= 3 && std::string(argv[2]) == "hypotheses") {
                 if (argc < 4) { std::cerr << "Usage: nexcomp research hypotheses <objective>\n"; return 2; }
                 std::string objective;
