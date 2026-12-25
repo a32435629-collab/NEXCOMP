@@ -7,6 +7,7 @@
 #include "nexcomp/core/reasoning.hpp"
 #include "nexcomp/core/self_monitoring.hpp"
 #include "nexcomp/core/autonomous_planning.hpp"
+#include "nexcomp/core/autonomous_runtime.hpp"
 #include "nexcomp/core/self_improvement.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/msvc/toolchain_scanner.hpp"
@@ -62,7 +63,7 @@ void help() {
         << "  nexcomp autoplan [objective]            Generate a state-aware task plan\n"
         << "  nexcomp autoplan --replan <plan-key>    Replan from a previous plan\n"
         << "  nexcomp improve [objective]              Inspect and evaluate safe improvements\n"
-        << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
+        << "  nexcomp autonomous [objective]           Run one bounded autonomous cycle\n        << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
         << "  nexcomp study <url>                   Download and index one public page\n"
@@ -637,6 +638,37 @@ int plan_research(KnowledgeBase& db, const std::string& objective);
 int generate_hypotheses(KnowledgeBase& db, const std::string& objective);
 int list_experiments();
 int analyze_research_intelligence(const std::string& objective);
+int run_autonomous_runtime(const std::string& objective) {
+    PersistentMemory memory(db_path() + ".memory.db");
+    AutonomousRuntimeOptions options;
+    options.objective = objective;
+    const auto report = AutonomousRuntimeEngine(memory).run(options);
+    std::cout << "[NEXCOMP] Autonomous runtime cycle"
+              << "\n  Cycle: " << report.cycle_id
+              << "\n  Objective: " << report.objective
+              << "\n  Memories examined: " << report.memories_examined
+              << " | low confidence: " << report.low_confidence_records
+              << "\n  Planned tasks: " << report.planned_tasks
+              << " | improvement proposals: " << report.improvement_candidates
+              << "\n  Hypotheses: " << report.hypotheses_examined
+              << " | experiment runs: " << report.experiment_runs
+              << " | research patterns: " << report.research_insights
+              << "\n  Truncated: " << (report.truncated ? "yes" : "no")
+              << " | persisted: " << (report.persisted ? "yes" : "no") << '\n';
+    for (const auto& phase : report.phases)
+        std::cout << "  [" << to_string(phase.status) << "] "
+                  << phase.name << ": " << phase.summary << '\n';
+    if (!report.next_actions.empty()) {
+        std::cout << "\nNext actions:\n";
+        for (std::size_t i = 0; i < report.next_actions.size(); ++i)
+            std::cout << "  " << (i + 1) << ". " << report.next_actions[i] << '\n';
+    }
+    for (const auto& diagnostic : report.diagnostics)
+        std::cout << "Diagnostic: " << diagnostic << '\n';
+    std::cout << "\nSafety: this cycle does not execute planned tasks or modify source/model artifacts.\n";
+    return report.phases.empty() ? 1 : 0;
+}
+
 int run_autonomous_planning(const std::string& objective, const std::string& previous_plan = {});
 
 int run_console(KnowledgeBase& db) {
@@ -692,6 +724,8 @@ int run_console(KnowledgeBase& db) {
             } else if (command == "discover") {
                 if (rest.empty()) std::cout << "Usage: discover <topic>\n";
                 else (void)discover_sources(db, rest, false);
+            } else if (command == "autonomous") {
+                (void)run_autonomous_runtime(rest);
             } else if (command == "autoplan") {
                 if (rest.rfind("--replan ", 0) == 0)
                     (void)run_autonomous_planning({}, rest.substr(9));
@@ -977,6 +1011,14 @@ int run_cli(int argc, char** argv) {
                 objective += argv[i];
             }
             return run_self_improvement(objective);
+        }
+        if (command == "autonomous") {
+            std::string objective;
+            for (int i = 2; i < argc; ++i) {
+                if (!objective.empty()) objective += ' ';
+                objective += argv[i];
+            }
+            return run_autonomous_runtime(objective);
         }
         if (command == "autoplan") {
             if (argc >= 4 && std::string(argv[2]) == "--replan")
