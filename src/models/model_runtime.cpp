@@ -31,6 +31,12 @@ public:
         state_ = ModelState::Ready;
     }
 
+    void start_execution() {
+        if (state_ != ModelState::Ready)
+            throw std::logic_error("Only a Ready model can be started");
+        state_ = ModelState::Running;
+    }
+
     void stop() noexcept override {
         if (state_ != ModelState::Failed) state_ = ModelState::Stopped;
     }
@@ -89,8 +95,7 @@ void ModelRuntime::start(const std::string& model_id) {
     if (it == models_.end()) throw std::out_of_range("Model is not loaded: " + model_id);
     if (it->second->state() == ModelState::Running) return;
     it->second->load();
-    // The first runtime implementation uses load() to prepare resources and
-    // the adapter's private transition to Running through this helper call.
+    // Loading prepares the adapter; this transition begins inference service.
     auto* native = dynamic_cast<NativeRuntimeModel*>(it->second.get());
     if (!native) throw std::logic_error("Runtime model does not support native execution");
     native->start_execution();
