@@ -259,3 +259,17 @@ The native C++20 `KnowledgeGraphIntelligence` adds bounded navigation and groupi
 
 These are structural graph operations, not semantic inference. A path means that explicit links connect the memories; it does not establish that their contents are true or that the relation has a particular causal meaning. Communities are connected components, not statistically inferred clusters. No Python or external LLM is used.
 
+## Stage 29 — Autonomous Training Data Engineering
+
+The native C++20 `TextDatasetBuilder` turns caller-labeled, provenance-backed text samples into dense numeric datasets for the model factory:
+
+- Deterministic token and adjacent-token hashing into a configurable fixed-width feature vector.
+- L2 normalization for each sample, stable label-to-class-index mapping, and repeatable output.
+- Quality filters for confidence, empty content/labels, missing provenance, duplicate samples, per-class sample minimums, and maximum dataset size.
+- Explicit rejection diagnostics when there are not enough eligible classes or samples.
+- Target labels are always supplied by the caller. The builder does not infer labels from arbitrary web text or treat unverified claims as ground truth.
+
+API: `nexcomp::models::TextDatasetBuilder::build(samples, options)`.
+
+This stage builds a safe, reproducible bridge from labeled knowledge to the native training engine. It does not claim that raw prose alone can provide valid supervised labels; later stages can automate training orchestration once a trustworthy labeling policy and evaluation data exist.
+
