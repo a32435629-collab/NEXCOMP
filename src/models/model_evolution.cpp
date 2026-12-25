@@ -93,7 +93,6 @@ ModelEvolutionReport ModelEvolutionEngine::evolve(
     search.maximum_trials = std::min(search.maximum_trials,
                                      options.maximum_trials_per_generation);
     std::size_t total_trials = 0;
-    const TrainingTrialResult* previous_best = nullptr;
     TrainingTrialResult previous_best_storage{};
     bool have_previous = false;
 
@@ -142,7 +141,6 @@ ModelEvolutionReport ModelEvolutionEngine::evolve(
                     report.best_validation_loss = generation.validation_loss;
                 }
                 previous_best_storage = *winner;
-                previous_best = &previous_best_storage;
                 have_previous = true;
             } else if (generation.diagnostic.empty()) {
                 generation.diagnostic = "No candidate passed the quality gate.";
@@ -154,7 +152,6 @@ ModelEvolutionReport ModelEvolutionEngine::evolve(
         append_history(options.history_file, generation);
         report.generations.push_back(std::move(generation));
         if (!have_previous) break;
-        (void)previous_best;
     }
 
     if (!report.best_generation) {
