@@ -224,6 +224,15 @@ if(WIN32)
 endif()
 add_test(NAME nexcomp_semantic_language COMMAND nexcomp_semantic_language_tests)
 
+add_executable(nexcomp_autonomous_language_learning_tests
+    tests/cpp/test_autonomous_language_learning.cpp
+    src/research/autonomous_language_learning.cpp
+    src/core/knowledge_base.cpp
+)
+target_include_directories(nexcomp_autonomous_language_learning_tests PRIVATE include)
+target_link_libraries(nexcomp_autonomous_language_learning_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_autonomous_language_learning COMMAND nexcomp_autonomous_language_learning_tests)
+
 add_executable(nexcomp_repository_analysis_tests
     tests/cpp/test_repository_analysis.cpp
     src/research/repository_analysis.cpp
