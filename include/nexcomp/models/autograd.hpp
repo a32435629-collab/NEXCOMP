@@ -29,14 +29,14 @@ private:
     friend Variable add(const Variable&, const Variable&);
     friend Variable multiply(const Variable&, const Variable&);
     friend Variable matmul(const Variable&, const Variable&);
-    friend Variable relu(const Variable&);
+    friend Variable relu(const Variable&);\n    friend Variable add_bias(const Variable&, const Variable&);\n    friend Variable softmax(const Variable&);
     friend Variable mean_squared_error(const Variable&, const Variable&);
 };
 
 [[nodiscard]] Variable add(const Variable& left, const Variable& right);
 [[nodiscard]] Variable multiply(const Variable& left, const Variable& right);
 [[nodiscard]] Variable matmul(const Variable& left, const Variable& right);
-[[nodiscard]] Variable relu(const Variable& input);
+[[nodiscard]] Variable relu(const Variable& input);\n[[nodiscard]] Variable add_bias(const Variable& input, const Variable& bias);\n[[nodiscard]] Variable softmax(const Variable& input);
 [[nodiscard]] Variable mean_squared_error(const Variable& prediction, const Variable& target);
 
 class SGD {
