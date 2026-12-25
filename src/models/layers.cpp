@@ -60,4 +60,87 @@ std::vector<const Variable*> MLP::parameters() const noexcept {
 std::size_t MLP::input_features() const noexcept { return hidden_.input_features(); }
 std::size_t MLP::output_features() const noexcept { return output_.output_features(); }
 
+SequentialModel::SequentialModel(std::size_t input_features,
+                                 const std::vector<DenseLayerConfig>& layers,
+                                 std::uint32_t seed)
+    : input_features_(input_features), output_features_(input_features), config_(layers) {
+    if (input_features == 0) throw std::invalid_argument("Model input size must be positive");
+    if (layers.empty()) throw std::invalid_argument("Sequential model requires at least one dense layer");
+    std::size_t previous = input_features;
+    layers_.reserve(layers.size());
+    for (std::size_t i = 0; i < layers.size(); ++i) {
+        if (layers[i].units == 0) throw std::invalid_argument("Dense layer size must be positive");
+        switch (layers[i].activation) {
+        case ActivationKind::None:
+        case ActivationKind::ReLU:
+        case ActivationKind::Sigmoid:
+        case ActivationKind::Tanh:
+        case ActivationKind::Softmax: break;
+        default: throw std::invalid_argument("Unknown activation kind");
+        }
+        layers_.emplace_back(previous, layers[i].units, seed + static_cast<std::uint32_t>(i));
+        previous = layers[i].units;
+    }
+    output_features_ = previous;
+}
+
+Variable SequentialModel::forward(const Variable& input) const {
+    if (input.data().rank() != 2 || input.data().shape()[1] != input_features_)
+        throw std::invalid_argument("Sequential model input must have shape [batch, input_features]");
+    Variable value = input;
+    for (std::size_t i = 0; i < layers_.size(); ++i) {
+        value = layers_[i].forward(value);
+        switch (config_[i].activation) {
+        case ActivationKind::None: break;
+        case ActivationKind::ReLU: value = relu(value); break;
+        case ActivationKind::Sigmoid: value = sigmoid(value); break;
+        case ActivationKind::Tanh: value = tanh(value); break;
+        case ActivationKind::Softmax: value = softmax(value); break;
+        default: throw std::logic_error("Invalid activation in built model");
+        }
+    }
+    return value;
+}
+
+std::vector<Variable*> SequentialModel::parameters() noexcept {
+    std::vector<Variable*> result;
+    for (auto& layer : layers_) {
+        auto values = layer.parameters();
+        result.insert(result.end(), values.begin(), values.end());
+    }
+    return result;
+}
+
+std::vector<const Variable*> SequentialModel::parameters() const noexcept {
+    std::vector<const Variable*> result;
+    for (const auto& layer : layers_) {
+        auto values = layer.parameters();
+        result.insert(result.end(), values.begin(), values.end());
+    }
+    return result;
+}
+
+ModelBuilder::ModelBuilder(std::size_t input_features, std::uint32_t seed)
+    : input_features_(input_features), seed_(seed) {
+    if (input_features == 0) throw std::invalid_argument("Model input size must be positive");
+}
+
+ModelBuilder& ModelBuilder::add_dense(std::size_t units, ActivationKind activation) {
+    if (units == 0) throw std::invalid_argument("Dense layer size must be positive");
+    switch (activation) {
+    case ActivationKind::None:
+    case ActivationKind::ReLU:
+    case ActivationKind::Sigmoid:
+    case ActivationKind::Tanh:
+    case ActivationKind::Softmax: break;
+    default: throw std::invalid_argument("Unknown activation kind");
+    }
+    layers_.push_back({units, activation});
+    return *this;
+}
+
+SequentialModel ModelBuilder::build() const {
+    return SequentialModel(input_features_, layers_, seed_);
+}
+
 } // namespace nexcomp::models
