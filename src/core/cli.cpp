@@ -89,16 +89,17 @@ int research_web(KnowledgeBase& db, const std::string& seed_url) {
     const auto report = research::WebResearchEngine(db).run({seed_url}, options);
     for (const auto& item : report.items) {
         std::cout << '[' << item.status << "] " << item.title
-                  << " | depth=" << item.depth << "\\n  " << item.url << '\\n';
+                  << " | depth=" << item.depth << "\n  " << item.url << '\n';
     }
-    std::cout << "\\nWeb research finished:"
-              << "\\n  Indexed: " << report.indexed
-              << "\\n  Skipped: " << report.skipped
-              << "\\n  Robots blocked: " << report.blocked
-              << "\\n  Failed: " << report.failed << '\\n';
+    std::cout << "\nWeb research finished:"
+              << "\n  Indexed: " << report.indexed
+              << "\n  Skipped: " << report.skipped
+              << "\n  Robots blocked: " << report.blocked
+              << "\n  Failed: " << report.failed << '\n';
     return report.indexed > 0 || report.skipped > 0 ? 0 : 1;
 }
-\nvoid ask_question(const KnowledgeBase& db, const std::string& question) {
+
+void ask_question(const KnowledgeBase& db, const std::string& question) {
     const auto result = ReasoningCore{}.think(db, question);
     std::cout << result.response << '\n';
 }
@@ -171,7 +172,11 @@ int run_console(KnowledgeBase& db) {
                 std::system("clear");
 #endif
             } else if (command == "research" || command == "learn") {
-                if (rest.empty()) std::cout << "Usage: research msvc\n";
+                if (rest.rfind("web ", 0) == 0) {
+                    const auto seed = rest.substr(4);
+                    if (seed.empty()) std::cout << "Usage: research web <seed-url>\n";
+                    else (void)research_web(db, seed);
+                } else if (rest.empty()) std::cout << "Usage: research msvc | research web <seed-url>\n";
                 else (void)research_topic(db, rest);
             } else if (command == "study") {
                 if (rest.empty()) std::cout << "Usage: study <url>\n";
@@ -242,7 +247,9 @@ int run_cli(int argc, char** argv) {
         KnowledgeBase db(db_path());
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "research" || command == "learn") {
-            if (argc < 3) { std::cerr << "Usage: nexcomp research msvc\n"; return 2; }
+            if (argc >= 4 && std::string(argv[2]) == "web")
+                return research_web(db, argv[3]);
+            if (argc < 3) { std::cerr << "Usage: nexcomp research msvc | research web <seed-url>\n"; return 2; }
             return research_topic(db, argv[2]);
         }
         if (command == "study") {
