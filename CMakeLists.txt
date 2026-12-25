@@ -41,4 +41,13 @@ add_executable(nexcomp_msvc_tests
 target_include_directories(nexcomp_msvc_tests PRIVATE include)
 add_test(NAME nexcomp_msvc_compatibility COMMAND nexcomp_msvc_tests)
 
+add_executable(nexcomp_reasoning_tests
+    tests/cpp/test_reasoning.cpp
+    src/core/reasoning.cpp
+    src/core/knowledge_base.cpp
+)
+target_include_directories(nexcomp_reasoning_tests PRIVATE include)
+target_link_libraries(nexcomp_reasoning_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_reasoning COMMAND nexcomp_reasoning_tests)
+
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
