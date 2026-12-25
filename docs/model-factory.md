@@ -8,7 +8,7 @@ The Model Factory is a native C++20 subsystem owned by NEXCOMP Core. It is desig
 - `ModelFactoryCore`: in-memory ownership, lookup, duplicate-ID protection and detach/stop.
 - `Tensor`: dense row-major CPU tensor with shape validation and checked indexing.
 - CPU tensor operations: add, subtract, element-wise multiplication, matrix multiplication, transpose, ReLU and sigmoid.
-- Reverse-mode automatic differentiation for add, element-wise multiply, matrix multiply, ReLU, bias broadcasting, softmax and mean-squared error.
+- Reverse-mode automatic differentiation for add, element-wise multiply, matrix multiply, ReLU, bias broadcasting, softmax, mean-squared error and fused cross-entropy.
 - SGD and Adam optimizers.
 - `Linear` layer with deterministic Xavier-uniform initialization and trainable weights/biases.
 - `MLP` with a ReLU hidden layer and linear output layer.
@@ -79,7 +79,7 @@ Versions are immutable: publish changed weights under a new semantic version. Th
 
 ## Current limitations
 
-This is a working CPU training foundation, not yet a complete model-training platform. It does not include data-file readers, validation/test split management, checkpoint persistence, GPU kernels, convolution/recurrent layers, automatic architecture search or Transformer-scale training. Gradients accumulate until `zero_grad()` is called on parameters. Each forward pass builds a new graph; training loops should build a fresh graph each iteration.
+This is a working CPU training foundation, not yet a complete model-training platform. It does not yet include data-file readers, persistent training checkpoints, GPU kernels, convolution/recurrent layers, automatic architecture search or Transformer-scale training. Gradients accumulate until `zero_grad()` is called on parameters. Each forward pass builds a new graph; training loops should build a fresh graph each iteration.
 
 ## Model Factory components
 
