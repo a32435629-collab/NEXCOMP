@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <ctime>
@@ -210,17 +211,25 @@ std::vector<MemoryEntry> PersistentMemory::recall(const std::string& query, std:
     const std::string sql = std::string("SELECT ") + select_columns +
         " FROM memory_fts JOIN memories m ON m.id=memory_fts.rowid"
         " WHERE memory_fts MATCH ? ORDER BY bm25(memory_fts) LIMIT ?";
-    // Treat user input as a literal FTS5 phrase, not as FTS5 query syntax.
-    // This prevents operators and punctuation (for example C++20) from
-    // being interpreted as malformed MATCH expressions.
+    // Build a safe AND query from literal terms. Quoting each term prevents
+    // FTS5 operators and punctuation (for example C++20) from being parsed
+    // as query syntax while preserving the existing all-terms search behavior.
     std::string literal_query;
-    literal_query.reserve(query.size() + 2);
-    literal_query.push_back('"');
-    for (const char ch : query) {
-        if (ch == '"') literal_query.push_back('"');
-        literal_query.push_back(ch);
+    std::istringstream terms(query);
+    std::string term;
+    while (terms >> term) {
+        const bool has_token_character = std::any_of(term.begin(), term.end(),
+            [](unsigned char ch) { return std::isalnum(ch) != 0 || ch >= 0x80; });
+        if (!has_token_character) continue;
+        if (!literal_query.empty()) literal_query += " AND ";
+        literal_query.push_back('"');
+        for (const char ch : term) {
+            if (ch == '"') literal_query.push_back('"');
+            literal_query.push_back(ch);
+        }
+        literal_query.push_back('"');
     }
-    literal_query.push_back('"');
+    if (literal_query.empty()) return result;
     check(sqlite3_prepare_v2(db_, sql.c_str(), -1, &stmt, nullptr), db_, "prepare memory recall");
     bind_text(stmt, 1, literal_query);
     sqlite3_bind_int(stmt, 2, static_cast<int>(limit));
