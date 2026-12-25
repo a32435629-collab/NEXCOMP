@@ -8,6 +8,7 @@
 #include "nexcomp/research/knowledge_extraction.hpp"
 #include "nexcomp/research/language_knowledge.hpp"
 #include "nexcomp/research/semantic_language.hpp"
+#include "nexcomp/research/autonomous_language_learning.hpp"
 #include "nexcomp/research/msvc_research.hpp"
 #include "nexcomp/research/source_discovery.hpp"
 #include "nexcomp/research/repository_analysis.hpp"
@@ -48,6 +49,7 @@ void help() {
         << "  nexcomp study <url>                   Download and index one public page\n"
         << "  nexcomp languages                     List supported language profiles\n"
         << "  nexcomp study-language <name>         Study official language documentation\n"
+        << "  nexcomp learn-language <name>         Extract, validate and version language facts\n"
         << "  nexcomp analyze-language <name>       Analyze language semantics from its profile\n"
         << "  nexcomp compare-languages <A> <B>     Compare two language profiles\n"
         << "  nexcomp extract                       Extract and validate stored knowledge\n"
@@ -340,6 +342,36 @@ int study_language(KnowledgeBase& db, const std::string& name) {
         std::cout << "  Note: " << diagnostic << '\n';
     return report.research.indexed || report.research.skipped ? 0 : 1;
 }
+
+int learn_language(const KnowledgeBase& db, const std::string& name) {
+    research::LanguageProfile profile;
+    if (!research::LanguageKnowledgeEngine{}.resolve(name, profile)) {
+        std::cerr << "[NEXCOMP] Unknown language: " << name << "\\nUse: nexcomp languages\\n";
+        return 2;
+    }
+    const auto report = research::AutonomousLanguageLearningEngine{}.learn(
+        db, profile.id, db_path() + ".language-versions.db");
+    std::cout << "[NEXCOMP] Autonomous language learning: " << profile.name
+              << " [" << profile.id << "]\\n"
+              << "  Documents examined: " << report.documents_examined << "\\n"
+              << "  Facts extracted: " << report.candidate_facts << "\\n"
+              << "  Corroborated: " << report.corroborated_facts << "\\n"
+              << "  Unverified: " << report.unverified_facts << "\\n"
+              << "  Rejected: " << report.rejected_facts << "\\n"
+              << "  New knowledge revisions: " << report.new_versions << "\\n";
+    for (const auto& fact : report.facts) {
+        std::cout << "  [" << research::language_fact_category_name(fact.category) << "] "
+                  << (fact.corroborated ? "CORROBORATED" : "UNVERIFIED")
+                  << " v" << fact.version << " confidence=" << fact.confidence
+                  << " sources=" << fact.evidence.size() << " | " << fact.text << "\\n";
+        for (const auto& evidence : fact.evidence)
+            std::cout << "    " << evidence.url << "\\n";
+    }
+    for (const auto& diagnostic : report.diagnostics)
+        std::cout << "  Note: " << diagnostic << "\\n";
+    return report.facts.empty() ? 1 : 0;
+}
+
 int analyze_language(const std::string& name) {
     const auto report = research::SemanticLanguageEngine{}.analyze(name);
     if (!report.recognized) {
@@ -429,6 +461,7 @@ void console_help() {
         << "  study <url>          Fetch and index a public page\n"
         << "  languages            List language profiles\n"
         << "  study-language <name> Acquire official language documentation\n"
+        << "  learn-language <name> Extract and version validated language facts\n"
         << "  sources              List stored sources\n"
         << "  stats                Show knowledge base statistics\n"
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
@@ -485,6 +518,9 @@ int run_console(KnowledgeBase& db) {
             } else if (command == "study-language") {
                 if (rest.empty()) std::cout << "Usage: study-language <name>\n";
                 else (void)study_language(db, rest);
+            } else if (command == "learn-language") {
+                if (rest.empty()) std::cout << "Usage: learn-language <name>\n";
+                else (void)learn_language(db, rest);
             } else if (command == "study") {
                 if (rest.empty()) std::cout << "Usage: study <url>\n";
                 else study_url(db, rest);
@@ -580,6 +616,12 @@ int run_cli(int argc, char** argv) {
             std::string name;
             for (int i = 2; i < argc; ++i) { if (!name.empty()) name += ' '; name += argv[i]; }
             return study_language(db, name);
+        }
+        if (command == "learn-language") {
+            if (argc < 3) { std::cerr << "Usage: nexcomp learn-language <name>\n"; return 2; }
+            std::string name;
+            for (int i = 2; i < argc; ++i) { if (!name.empty()) name += ' '; name += argv[i]; }
+            return learn_language(db, name);
         }
         if (command == "analyze-language") {
             if (argc < 3) { std::cerr << "Usage: nexcomp analyze-language <name>\n"; return 2; }
