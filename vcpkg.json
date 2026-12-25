@@ -1,0 +1,10 @@
+{
+  "name": "nexcomp",
+  "version-string": "0.1.0",
+  "dependencies": [
+    {
+      "name": "sqlite3",
+      "features": ["fts5"]
+    }
+  ]
+}
