@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <functional>
+#include <functional>\n#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -166,7 +166,87 @@ Variable relu(const Variable& input) {
     return Variable(make_node(std::move(output), input.node_->requires_gradient, std::move(edges)));
 }
 
-Variable mean_squared_error(const Variable& prediction, const Variable& target) {
+
+Variable add_bias(const Variable& input, const Variable& bias) {
+    if (!input.node_ || !bias.node_) throw std::invalid_argument("Autograd variable is empty");
+    const Tensor& x = input.data();
+    const Tensor& b = bias.data();
+    if (x.rank() != 2 || b.rank() != 1 || x.shape()[1] != b.shape()[0])
+        throw std::invalid_argument("add_bias expects [batch, features] and [features]");
+    Tensor output(x.shape(), 0.0F);
+    for (std::size_t row = 0; row < x.shape()[0]; ++row)
+        for (std::size_t col = 0; col < x.shape()[1]; ++col)
+            output.at(row, col) = x.at(row, col) + b[col];
+    std::vector<std::pair<std::shared_ptr<AutogradNode>,
+        std::function<Tensor(const Tensor&)>>> edges;
+    if (input.node_->requires_gradient)
+        edges.emplace_back(input.node_, [](const Tensor& g) { return g; });
+    if (bias.node_->requires_gradient) {
+        const std::size_t rows = x.shape()[0], columns = x.shape()[1];
+        edges.emplace_back(bias.node_, [rows, columns](const Tensor& g) {
+            Tensor result({columns}, 0.0F);
+            for (std::size_t row = 0; row < rows; ++row)
+                for (std::size_t col = 0; col < columns; ++col)
+                    result[col] += g.at(row, col);
+            return result;
+        });
+    }
+    return Variable(make_node(std::move(output),
+        input.node_->requires_gradient || bias.node_->requires_gradient, std::move(edges)));
+}
+
+Variable softmax(const Variable& input) {
+    if (!input.node_) throw std::invalid_argument("Autograd variable is empty");
+    const Tensor& source = input.data();
+    if (source.rank() != 1 && source.rank() != 2)
+        throw std::invalid_argument("softmax expects a vector or a rank-2 batch");
+    const std::size_t rows = source.rank() == 1 ? 1 : source.shape()[0];
+    const std::size_t columns = source.shape().back();
+    Tensor output(source.shape(), 0.0F);
+    for (std::size_t row = 0; row < rows; ++row) {
+        float maximum = -std::numeric_limits<float>::infinity();
+        for (std::size_t col = 0; col < columns; ++col) {
+            const float value = source.rank() == 1 ? source[col] : source.at(row, col);
+            maximum = std::max(maximum, value);
+        }
+        float denominator = 0.0F;
+        for (std::size_t col = 0; col < columns; ++col) {
+            const float value = source.rank() == 1 ? source[col] : source.at(row, col);
+            const float exponent = std::exp(value - maximum);
+            if (source.rank() == 1) output[col] = exponent;
+            else output.at(row, col) = exponent;
+            denominator += exponent;
+        }
+        for (std::size_t col = 0; col < columns; ++col) {
+            if (source.rank() == 1) output[col] /= denominator;
+            else output.at(row, col) /= denominator;
+        }
+    }
+    std::vector<std::pair<std::shared_ptr<AutogradNode>,
+        std::function<Tensor(const Tensor&)>>> edges;
+    if (input.node_->requires_gradient) {
+        edges.emplace_back(input.node_, [output, rows, columns](const Tensor& gradient) {
+            Tensor result(output.shape(), 0.0F);
+            for (std::size_t row = 0; row < rows; ++row) {
+                float dot = 0.0F;
+                for (std::size_t col = 0; col < columns; ++col) {
+                    const float y = output.rank() == 1 ? output[col] : output.at(row, col);
+                    const float g = gradient.rank() == 1 ? gradient[col] : gradient.at(row, col);
+                    dot += y * g;
+                }
+                for (std::size_t col = 0; col < columns; ++col) {
+                    const float y = output.rank() == 1 ? output[col] : output.at(row, col);
+                    const float g = gradient.rank() == 1 ? gradient[col] : gradient.at(row, col);
+                    if (output.rank() == 1) result[col] = y * (g - dot);
+                    else result.at(row, col) = y * (g - dot);
+                }
+            }
+            return result;
+        });
+    }
+    return Variable(make_node(std::move(output), input.node_->requires_gradient, std::move(edges)));
+}
+\nVariable mean_squared_error(const Variable& prediction, const Variable& target) {
     if (!prediction.node_ || !target.node_) throw std::invalid_argument("Autograd variable is empty");
     const Tensor difference = subtract(prediction.data(), target.data());
     float sum = 0.0F;
