@@ -14,6 +14,8 @@ The Model Factory is a native C++20 subsystem owned by NEXCOMP Core. It is desig
 - `MLP` with a ReLU hidden layer and linear output layer.
 - `Dataset` and deterministic `DataLoader` with mini-batches and optional seeded shuffling.
 - `Trainer` with training/evaluation loops, mini-batch gradient updates and selectable SGD/Adam.
+- `ModelRegistry` with immutable semantic versions, MLP reconstruction, and separate `.nxm`, `.nxcfg`, `.nxw` artifacts.
+- Binary artifact envelopes with explicit little-endian fields, schema version, payload length, FNV-1a integrity checksum, and bounded deserialization.
 - Regression tests check analytical gradients, softmax stability, partial batches and actual loss reduction on a generated dataset.
 
 ## Example API
@@ -35,6 +37,24 @@ const TrainingResult result = trainer.fit(model, dataset, options);
 ```
 
 Inputs and targets are rank-2 float tensors: `[samples, features]`. The first MLP implementation is a CPU dense network with one ReLU hidden layer and a linear output. Use the differentiable `softmax()` operation for normalized class probabilities; a dedicated cross-entropy classification objective is a subsequent addition.
+
+## Model Registry API
+
+```cpp
+ModelRegistry registry("models");
+ModelMetadata metadata;
+metadata.id = "code_model";
+metadata.name = "Code Model";
+metadata.task = "code-analysis";
+metadata.architecture = "MLP";
+
+MLP model(128, 64, 16);
+registry.save_mlp(metadata, model); // writes version 0.1.0
+
+auto restored = registry.load_mlp("code_model", "0.1.0");
+```
+
+Versions are immutable: publish changed weights under a new semantic version. The registry stores each version in `<root>/<id>/<major.minor.patch>/`. The manifest, architecture configuration and weights are separate artifacts. Deserialization rejects invalid magic, unsupported schema versions, incorrect lengths, checksum failures, oversized tensors, mismatched shapes and unsafe path components.
 
 ## Current limitations
 
