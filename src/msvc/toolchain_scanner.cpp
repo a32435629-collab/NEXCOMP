@@ -173,7 +173,7 @@ ToolchainReport scan_local_toolchains(const std::filesystem::path& explicit_root
     for (const auto& lib_root : report.windows_sdk_versions) {
         std::error_code ec;
         for (const auto& entry : std::filesystem::directory_iterator(lib_root, ec)) {
-            if (ec || !entry.path_is_directory()) continue;
+            if (ec || !entry.is_directory()) continue;
             sdk_versions.push_back(entry.path());
         }
     }
