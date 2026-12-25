@@ -58,7 +58,7 @@ void help() {
         << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
         << "  nexcomp toolchains [vs-root]           Scan installed MSVC toolchains\n"
         << "  nexcomp sources                       List indexed pages\n"
-        << "  nexcomp memory <add|search|list|relate|stats>  Manage persistent memory\\n"
+        << "  nexcomp memory <add|search|list|relate|stats>  Manage persistent memory\n"
         << "  nexcomp stats                         Show database statistics\n"
         << "  nexcomp --version                     Show version\n";
 }
@@ -432,49 +432,49 @@ int memory_command(const std::string& command_line) {
         input >> kind >> key;
         std::getline(input >> std::ws, content);
         if (kind.empty() || key.empty() || content.empty()) {
-            std::cout << "Usage: memory add <kind> <key> <content>\\n";
+            std::cout << "Usage: memory add <kind> <key> <content>\n";
             return 2;
         }
-        std::cout << (memory.remember(kind, key, content) ? "Memory stored.\\n" : "Memory unchanged; duplicate skipped.\\n");
+        std::cout << (memory.remember(kind, key, content) ? "Memory stored.\n" : "Memory unchanged; duplicate skipped.\n");
         return 0;
     }
     if (action == "search") {
         std::string query;
         std::getline(input >> std::ws, query);
-        if (query.empty()) { std::cout << "Usage: memory search <query>\\n"; return 2; }
+        if (query.empty()) { std::cout << "Usage: memory search <query>\n"; return 2; }
         const auto entries = memory.recall(query);
         for (const auto& entry : entries)
             std::cout << "[" << entry.kind << "] " << entry.key << " v" << entry.version
-                      << " confidence=" << entry.confidence << "\\n  " << entry.content
-                      << (entry.source.empty() ? "" : "\\n  Source: " + entry.source) << "\\n";
-        std::cout << "Matches: " << entries.size() << '\\n';
+                      << " confidence=" << entry.confidence << "\n  " << entry.content
+                      << (entry.source.empty() ? "" : "\n  Source: " + entry.source) << "\n";
+        std::cout << "Matches: " << entries.size() << '\n';
         return 0;
     }
     if (action == "list") {
         const auto entries = memory.list();
         for (const auto& entry : entries)
             std::cout << "[" << entry.kind << "] " << entry.key << " v" << entry.version
-                      << " confidence=" << entry.confidence << "\\n  " << entry.content << "\\n";
-        std::cout << "Memories: " << entries.size() << '\\n';
+                      << " confidence=" << entry.confidence << "\n  " << entry.content << "\n";
+        std::cout << "Memories: " << entries.size() << '\n';
         return 0;
     }
     if (action == "relate") {
         std::string from, relation, to;
         input >> from >> relation >> to;
         if (from.empty() || relation.empty() || to.empty()) {
-            std::cout << "Usage: memory relate <from-key> <relation> <to-key>\\n";
+            std::cout << "Usage: memory relate <from-key> <relation> <to-key>\n";
             return 2;
         }
-        std::cout << (memory.relate(from, relation, to) ? "Relation stored.\\n" :
-                      "Relation already exists or a key was not found.\\n");
+        std::cout << (memory.relate(from, relation, to) ? "Relation stored.\n" :
+                      "Relation already exists or a key was not found.\n");
         return 0;
     }
     if (action == "stats") {
         const auto [count, bytes] = memory.stats();
-        std::cout << "Persistent memory: " << count << " entries, " << bytes << " content bytes\\n";
+        std::cout << "Persistent memory: " << count << " entries, " << bytes << " content bytes\n";
         return 0;
     }
-    std::cout << "Usage: memory add <kind> <key> <content> | search <query> | list | relate <from> <relation> <to> | stats\\n";
+    std::cout << "Usage: memory add <kind> <key> <content> | search <query> | list | relate <from> <relation> <to> | stats\n";
     return 2;
 }
 
