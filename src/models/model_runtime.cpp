@@ -131,6 +131,14 @@ ModelState ModelRuntime::state(const std::string& model_id) const {
     return it->second->state();
 }
 
+RuntimeModelInfo ModelRuntime::describe(const std::string& model_id) const {
+    std::lock_guard lock(mutex_);
+    const auto it = models_.find(model_id);
+    if (it == models_.end()) throw std::out_of_range("Model is not loaded: " + model_id);
+    return {it->second->metadata(), it->second->input_shape(),
+            it->second->output_shape(), it->second->state()};
+}
+
 std::vector<std::string> ModelRuntime::loaded_models() const {
     std::lock_guard lock(mutex_);
     std::vector<std::string> result;
