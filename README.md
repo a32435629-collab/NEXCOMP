@@ -273,3 +273,11 @@ API: `nexcomp::models::TextDatasetBuilder::build(samples, options)`.
 
 This stage builds a safe, reproducible bridge from labeled knowledge to the native training engine. It does not claim that raw prose alone can provide valid supervised labels; later stages can automate training orchestration once a trustworthy labeling policy and evaluation data exist.
 
+
+## Stage 30 — Autonomous Model Training
+
+The native C++20 `AutonomousTrainingEngine` runs a bounded Cartesian search over model architecture, hidden-layer width, learning rate and optimizer. Every trial is isolated in a temporary registry; failed or losing artifacts are discarded. The engine selects the lowest validation-loss candidate among candidates that pass the quality gate, then publishes only that model into the primary `ModelRegistry`. The test partition is reserved for final reporting and is not used to rank candidates.
+
+API: `nexcomp::models::AutonomousTrainingEngine::train(request, dataset, search_space)`.
+
+The search space has an explicit trial cap (hard maximum 256). Inputs and hyperparameters are validated. A failed search publishes nothing. This is bounded hyperparameter search over the existing MLP/Sequential CPU trainer, not unrestricted architecture synthesis, GPU training or Transformer/LLM training. Dataset labels and provenance remain caller responsibilities.
