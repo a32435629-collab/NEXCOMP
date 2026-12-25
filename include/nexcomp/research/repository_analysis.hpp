@@ -2,6 +2,7 @@
 
 #include "nexcomp/net/http_client.hpp"
 #include "nexcomp/research/code_analysis.hpp"
+#include "nexcomp/research/architecture_analysis.hpp"
 
 #include <cstddef>
 #include <functional>
@@ -45,6 +46,7 @@ struct RepositoryAnalysisReport {
     std::vector<IncludeReference> include_references;
     std::vector<std::pair<std::string, std::size_t>> languages;
     CodeAnalysisReport code_analysis;
+    ArchitectureAnalysisReport architecture;
     std::size_t tree_entries{};
     std::size_t source_files{};
     std::size_t header_files{};
