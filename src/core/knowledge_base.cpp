@@ -1,6 +1,7 @@
 #include "nexcomp/core/knowledge_base.hpp"
 #include <sqlite3.h>
 #include <chrono>
+#include <ctime>
 #include <filesystem>
 #include <iomanip>
 #include <sstream>
@@ -19,7 +20,7 @@ std::string col(sqlite3_stmt* s,int i){auto* p=sqlite3_column_text(s,i);return p
 }
 KnowledgeBase::KnowledgeBase(const std::string& path){
  auto parent=std::filesystem::path(path).parent_path();if(!parent.empty())std::filesystem::create_directories(parent);
- if(sqlite3_open(path.c_str(),&db_)!=SQLITE_OK)throw std::runtime_error("Cannot open SQLite database");
+ if(sqlite3_open(path.c_str(),&db_)!=SQLITE_OK){std::string message=db_?sqlite3_errmsg(db_):"sqlite3_open failed";if(db_){sqlite3_close(db_);db_=nullptr;}throw std::runtime_error(message);}
  const char* schema=
  "CREATE TABLE IF NOT EXISTS documents(id INTEGER PRIMARY KEY,url TEXT NOT NULL UNIQUE,title TEXT NOT NULL,body TEXT NOT NULL,fetched_at TEXT NOT NULL);"
  "CREATE VIRTUAL TABLE IF NOT EXISTS documents_fts USING fts5(title,body,content='documents',content_rowid='id');"
