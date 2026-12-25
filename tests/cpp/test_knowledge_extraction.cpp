@@ -36,7 +36,7 @@ int main() {
         assert(db.save("https://reference.example.org/compiler", "Compiler reference",
                        corroborated + filler));
         assert(db.save("https://single.example.net/reference", "Single source",
-                       "A linker combines object files and libraries into an executable image." + filler));
+                       "A linker is a software tool that combines object files and libraries into an executable image." + filler));
 
         const auto report = nexcomp::research::KnowledgeExtractionEngine(db).run();
         assert(!report.claims.empty());
