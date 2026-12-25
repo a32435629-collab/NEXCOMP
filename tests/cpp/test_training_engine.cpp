@@ -77,6 +77,14 @@ int main() {
     classification_loss.backward();
     for (float value : extreme_logits.grad().values()) assert(std::isfinite(value));
 
+    Variable balanced_logits(Tensor({1, 2}, {0.0F, 0.0F}), true);
+    Variable first_class(Tensor({1, 1}, {0.0F}));
+    auto balanced_loss = cross_entropy_loss(balanced_logits, first_class);
+    assert(std::abs(balanced_loss.data()[0] - 0.69314718F) < 1.0e-5F);
+    balanced_loss.backward();
+    assert(std::abs(balanced_logits.grad().at(0, 0) + 0.5F) < 1.0e-5F);
+    assert(std::abs(balanced_logits.grad().at(0, 1) - 0.5F) < 1.0e-5F);
+
     // Deterministic split: every sample appears in exactly one partition.
     std::vector<float> split_x, split_y;
     for (int i = 0; i < 100; ++i) { split_x.push_back(static_cast<float>(i)); split_y.push_back(static_cast<float>(i % 3)); }
