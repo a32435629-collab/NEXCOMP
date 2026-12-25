@@ -6,6 +6,7 @@
 #include "nexcomp/net/http_client.hpp"
 #include "nexcomp/research/html_extractor.hpp"
 #include "nexcomp/research/knowledge_extraction.hpp"
+#include "nexcomp/research/language_knowledge.hpp"
 #include "nexcomp/research/msvc_research.hpp"
 #include "nexcomp/research/source_discovery.hpp"
 #include "nexcomp/research/repository_analysis.hpp"
@@ -44,6 +45,8 @@ void help() {
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
         << "  nexcomp study <url>                   Download and index one public page\n"
+        << "  nexcomp languages                     List supported language profiles\n"
+        << "  nexcomp study-language <name>         Study official language documentation\n"
         << "  nexcomp extract                       Extract and validate stored knowledge\n"
         << "  nexcomp ask <query>                   Ask the evidence-grounded reasoning core\n"
         << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
@@ -297,6 +300,43 @@ void ask_question(const KnowledgeBase& db, const std::string& question) {
     const auto result = ReasoningCore{}.think(db, question);
     std::cout << result.response << '\n';
 }
+void print_languages() {
+    const auto profiles = research::LanguageKnowledgeEngine{}.languages();
+    std::cout << "[NEXCOMP] Curated language profiles: " << profiles.size() << '\n';
+    for (const auto& profile : profiles)
+        std::cout << "  " << profile.name << " [" << profile.id << "]"
+                  << " | " << profile.paradigm << '\n';
+}
+int study_language(KnowledgeBase& db, const std::string& name) {
+    const auto report = research::LanguageKnowledgeEngine{}.study(db, name);
+    if (!report.recognized) {
+        std::cerr << "[NEXCOMP] Unknown language: " << name
+                  << "\nUse: nexcomp languages\n";
+        return 2;
+    }
+    const auto& profile = report.profile;
+    std::cout << "[NEXCOMP] Language knowledge: " << profile.name
+              << " [" << profile.id << "]\n"
+              << "  Paradigm: " << profile.paradigm << "\n"
+              << "  Type system: " << profile.type_system << "\n"
+              << "  Memory: " << profile.memory_model << "\n"
+              << "  Execution: " << profile.execution_model << "\n"
+              << "  Extensions:";
+    for (const auto& extension : profile.extensions) std::cout << " " << extension;
+    std::cout << "\n\nCore constructs:\n";
+    for (const auto& construct : profile.constructs)
+        std::cout << "  " << construct.category << ": " << construct.description << '\n';
+    std::cout << "\nOfficial documentation acquisition:"
+              << "\n  Indexed: " << report.research.indexed
+              << "\n  Unchanged/skipped: " << report.research.skipped
+              << "\n  Robots blocked: " << report.research.blocked
+              << "\n  Failed: " << report.research.failed << '\n';
+    for (const auto& item : report.research.items)
+        std::cout << "  [" << item.status << "] " << item.title << " | " << item.url << '\n';
+    for (const auto& diagnostic : report.diagnostics)
+        std::cout << "  Note: " << diagnostic << '\n';
+    return report.research.indexed || report.research.skipped ? 0 : 1;
+}
 void print_toolchains(const std::filesystem::path& root = {}) {
     const auto report = msvc::scan_local_toolchains(root);
     std::cout << "Visual Studio roots: " << report.visual_studio_roots.size()
@@ -337,6 +377,8 @@ void console_help() {
         << "  extract               Extract and validate indexed knowledge\n"
         << "  ask <question>       Ask the reasoning core\n"
         << "  study <url>          Fetch and index a public page\n"
+        << "  languages            List language profiles\n"
+        << "  study-language <name> Acquire official language documentation\n"
         << "  sources              List stored sources\n"
         << "  stats                Show knowledge base statistics\n"
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
@@ -388,6 +430,11 @@ int run_console(KnowledgeBase& db) {
                 else (void)discover_sources(db, rest, false);
             } else if (command == "extract") {
                 (void)extract_knowledge(db);
+            } else if (command == "languages") {
+                print_languages();
+            } else if (command == "study-language") {
+                if (rest.empty()) std::cout << "Usage: study-language <name>\n";
+                else (void)study_language(db, rest);
             } else if (command == "study") {
                 if (rest.empty()) std::cout << "Usage: study <url>\n";
                 else study_url(db, rest);
@@ -476,6 +523,13 @@ int run_cli(int argc, char** argv) {
         if (command == "analyze-repo") {
             if (argc < 3) { std::cerr << "Usage: nexcomp analyze-repo <owner/name>\n"; return 2; }
             return analyze_repository(argv[2]);
+        }
+        if (command == "languages") { print_languages(); return 0; }
+        if (command == "study-language") {
+            if (argc < 3) { std::cerr << "Usage: nexcomp study-language <name>\n"; return 2; }
+            std::string name;
+            for (int i = 2; i < argc; ++i) { if (!name.empty()) name += ' '; name += argv[i]; }
+            return study_language(db, name);
         }
         if (command == "extract") return extract_knowledge(db);
         if (command == "study") {
