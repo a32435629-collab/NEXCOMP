@@ -50,6 +50,9 @@ public:
     // Evidence is recorded, not independently authenticated by this engine.
     void add_evidence(Hypothesis& hypothesis,
                      const HypothesisEvidence& evidence) const;
+
+private:
+    PersistentMemory& memory_;
 };
 
 [[nodiscard]] const char* to_string(HypothesisStatus status) noexcept;
