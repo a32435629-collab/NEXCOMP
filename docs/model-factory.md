@@ -2,17 +2,22 @@
 
 The Model Factory is a native C++20 subsystem owned by NEXCOMP Core. It is designed to create, train, version, connect and orchestrate models without making Python part of the product runtime.
 
-## Current foundation
+## Implemented foundation
 
 - `IModel`: common metadata, shape, lifecycle and inference contract.
 - `ModelFactoryCore`: in-memory ownership, lookup, duplicate-ID protection and detach/stop.
 - `Tensor`: dense row-major CPU tensor with shape validation and checked indexing.
-- CPU operations: add, subtract, element-wise multiplication, matrix multiplication, transpose, ReLU and sigmoid.
-- Regression tests for tensor arithmetic, shape errors and model lifecycle.
+- CPU tensor operations: add, subtract, element-wise multiplication, matrix multiplication, transpose, ReLU and sigmoid.
+- Reverse-mode automatic differentiation through a dynamically recorded computation graph.
+- Gradient propagation for add, element-wise multiply, matrix multiply, ReLU and mean-squared error.
+- SGD and Adam optimizers with parameter-shape validation.
+- Deterministic regression tests include analytical gradient checks and learning a one-variable linear function.
 
-This is the first foundation slice. It does not yet implement automatic differentiation, optimizers, training, neural-network layers, model serialization or GPU execution.
+## Current limitations
 
-## Planned components
+This slice is a CPU training foundation, not yet a complete model-training platform. It does not include batched dataset loaders, serialization, GPU kernels, automatic architecture search, or Transformer-scale training. Gradients accumulate until `zero_grad()` is called on parameters. Each forward pass builds a new graph; training loops should build a fresh graph each iteration.
+
+## Model Factory components
 
 | Component | Responsibility |
 |---|---|
@@ -31,8 +36,6 @@ Every backend is adapted to `nexcomp::models::IModel`. The first API uses dense 
 
 ## Artifact formats
 
-The planned formats are:
-
 - `.nxm`: model manifest/package descriptor.
 - `.nxd`: dataset container.
 - `.nxw`: tensor weights.
@@ -41,15 +44,14 @@ The planned formats are:
 
 Formats will use explicit magic bytes, schema versions, bounded lengths and checksums. Deserialization must validate all lengths before allocation. Downloaded model artifacts are untrusted input.
 
-## Implementation order
+## Next implementation stages
 
-1. Model Core and CPU Tensor Engine (current).
-2. Tensor gradients, neural-network layers and deterministic numerical tests.
-3. Model Builder and a small trainable MLP.
-4. Loss functions, optimizers, datasets and training/evaluation loops.
-5. Registry, artifact formats and version comparison.
-6. Runtime lifecycle, connectors and orchestration.
-7. CNN, RNN/LSTM, Transformer and specialized model families.
-8. ONNX/GGUF adapters where a compatible native runtime is available.
+1. Dense and batched neural-network layers (Linear, activation, Softmax).
+2. Sequential/MLP architecture builder and training API.
+3. Dataset abstraction, batching, validation and evaluation metrics.
+4. Model Registry and versioned artifact serialization.
+5. Runtime lifecycle, connectors and orchestration.
+6. CNN, RNN/LSTM and Transformer research prototypes.
+7. ONNX/GGUF adapters where a compatible native runtime is available.
 
-Large language-model training is an eventual research capability, not a feature implied by this foundation. It requires suitable datasets, memory bandwidth, compute and validation infrastructure.
+Large language-model training requires suitable datasets, memory bandwidth, compute and validation infrastructure. This implementation does not claim otherwise.
