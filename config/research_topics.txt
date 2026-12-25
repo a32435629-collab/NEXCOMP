@@ -1,0 +1,17 @@
+# Initial NEXCOMP research queue.
+# Each line is a research topic; comments and blank lines are ignored.
+MSVC toolset versions and Visual Studio release mapping 2015-2026
+MSVC binary compatibility and linker version requirements
+MSVC /GL and /LTCG compatibility boundaries
+Microsoft Visual C++ runtime and Redistributable v14 deployment
+COFF object file format and relocation records
+COFF static library archive format
+PE32 and PE32+ executable file format
+PE imports exports relocations and sections
+MSVC compiler pipeline preprocessing compilation linking
+cl.exe link.exe lib.exe ml64.exe rc.exe tool responsibilities
+MSVC name mangling and C++ ABI
+Windows x64 calling convention and stack layout
+PDB format and CodeView debug information
+MSVC exception handling and unwind metadata
+MSVC runtime libraries static and dynamic linkage
