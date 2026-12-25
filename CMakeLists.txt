@@ -16,12 +16,13 @@ add_executable(nexcomp
     src/research/html_extractor.cpp
     src/research/msvc_research.cpp
     src/msvc/compatibility.cpp
+    src/msvc/toolchain_scanner.cpp
 )
 target_include_directories(nexcomp PRIVATE include)
 target_link_libraries(nexcomp PRIVATE SQLite::SQLite3)
 
 if(WIN32)
-    target_link_libraries(nexcomp PRIVATE winhttp)
+    target_link_libraries(nexcomp PRIVATE winhttp version)
     target_compile_definitions(nexcomp PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 endif()
 
@@ -49,5 +50,15 @@ add_executable(nexcomp_reasoning_tests
 target_include_directories(nexcomp_reasoning_tests PRIVATE include)
 target_link_libraries(nexcomp_reasoning_tests PRIVATE SQLite::SQLite3)
 add_test(NAME nexcomp_reasoning COMMAND nexcomp_reasoning_tests)
+
+add_executable(nexcomp_toolchain_tests
+    tests/cpp/test_toolchain_scanner.cpp
+    src/msvc/toolchain_scanner.cpp
+)
+target_include_directories(nexcomp_toolchain_tests PRIVATE include)
+if(WIN32)
+    target_link_libraries(nexcomp_toolchain_tests PRIVATE version)
+endif()
+add_test(NAME nexcomp_toolchain_scanner COMMAND nexcomp_toolchain_tests)
 
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
