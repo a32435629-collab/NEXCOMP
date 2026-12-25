@@ -1,6 +1,6 @@
 # NEXCOMP
 
-NEXCOMP is a native C++20 research and analysis assistant focused on MSVC 2015 through the latest available MSVC release, PE32/PE32+, COFF, OBJ/LIB, DLL/EXE, CRT, ABI and compiler/linker internals. Python is not part of the product runtime.
+NEXCOMP is a native C++20 autonomous research and machine-learning platform. Its research domains include programming languages, compilers, runtimes, binary formats (PE/ELF/COFF), operating-system technologies and developer tooling. Python is not part of the product runtime.
 
 ## Native foundation
 
@@ -12,6 +12,8 @@ NEXCOMP is a native C++20 research and analysis assistant focused on MSVC 2015 t
 - MSVC toolset compatibility checker.
 - Static local MSVC toolchain scanner (toolset versions, Host/Target architectures, compiler/linker utilities, file versions, Windows SDK version directories).
 - Bounded MSVC research workflow that downloads and indexes official Microsoft documentation and C++ team release notes.
+- Model Factory foundation: common model interface, in-memory model lifecycle/ownership and a dependency-free CPU tensor engine (dense tensors, matrix multiplication, element-wise operations, transpose, ReLU and sigmoid).
+- Model Factory design and implementation roadmap: [docs/model-factory.md](docs/model-factory.md).
 
 ## Build (Windows, without Visual Studio IDE)
 
