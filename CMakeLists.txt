@@ -100,7 +100,7 @@ install(TARGETS nexcomp RUNTIME DESTINATION bin)
 
 add_executable(nexcomp_model_registry_sequential_tests tests/cpp/test_model_registry_sequential.cpp)
 target_link_libraries(nexcomp_model_registry_sequential_tests PRIVATE nexcomp_models)
-add_test(NAME nexcomp_model_registry_sequential COMMAND nexcomp_model_registry_sequential_tests)
+add_test(NAME nexcomp_model_registry_sequential COMMAND nexcomp_model_registry_sequential_tests)\n\nadd_executable(nexcomp_model_runtime_tests tests/cpp/test_model_runtime.cpp)\ntarget_link_libraries(nexcomp_model_runtime_tests PRIVATE nexcomp_models)\nadd_test(NAME nexcomp_model_runtime COMMAND nexcomp_model_runtime_tests)
 
 # Keep test assertions active in Release builds (MSVC /O2 and other release
 # configurations normally define NDEBUG, which would otherwise erase assert()).
