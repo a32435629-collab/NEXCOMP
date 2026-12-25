@@ -43,16 +43,26 @@ int main() {
     const auto versions = registry.versions("benchmark_classifier");
     assert(versions.size() == 1);
 
+    std::vector<float> holdout_x, holdout_y;
+    for (int i = 0; i < 40; ++i) {
+        const float value = -0.975F + 1.95F * static_cast<float>(i) / 39.0F;
+        holdout_x.push_back(value);
+        holdout_x.push_back(value * 0.25F);
+        holdout_y.push_back(value >= 0.0F ? 1.0F : 0.0F);
+    }
+    Dataset holdout(Tensor({40, 2}, std::move(holdout_x)),
+                    Tensor({40, 1}, std::move(holdout_y)));
+
     ModelBenchmarkEngine benchmark(registry);
     const auto measured = benchmark.evaluate("benchmark_classifier", versions.front(),
-                                               dataset, BenchmarkTask::Classification);
+                                               holdout, BenchmarkTask::Classification);
     assert(measured.valid);
     assert(measured.accuracy.has_value());
     assert(std::isfinite(measured.loss));
-    assert(measured.samples == dataset.size());
+    assert(measured.samples == holdout.size());
 
     const auto comparison = benchmark.compare_versions(
-        "benchmark_classifier", dataset, BenchmarkTask::Classification);
+        "benchmark_classifier", holdout, BenchmarkTask::Classification);
     assert(comparison.evaluated == 1);
     assert(comparison.best_result.has_value());
     assert(comparison.results[*comparison.best_result].version == versions.front());
