@@ -114,3 +114,10 @@ Run it with:
     .\\build-ninja\\nexcomp.exe analyze-repo owner/name
 
 The console accepts the same `analyze-repo owner/name` command. This stage is static repository reconnaissance, not a full compiler-grade parser: include resolution is currently heuristic, language detection is extension-based, and source text is never executed. GitHub API rate limits and repository visibility still apply.
+
+
+## Stage 17 — Deep Source Code Analysis
+
+Repository analysis now feeds bounded source files into the native C++20 `SourceCodeAnalyzer`. The report includes discovered functions and their declaration/definition status, classes, interfaces, structs, enums, namespaces/modules, call references, and references to known types. The initial lexical recognizer handles common C-family syntax and basic Python, Rust and Go declarations. No downloaded code is compiled or executed.
+
+The existing `analyze-repo owner/name` command now prints symbol and call inventories in addition to file, language and include relationships. This is a bounded static-analysis foundation, not a compiler front end: templates, macros, overload resolution, scopes, dynamic dispatch, full caller attribution and semantic type resolution are not yet implemented. Counts and unresolved-call estimates are heuristic and must not be treated as proof of defects.
