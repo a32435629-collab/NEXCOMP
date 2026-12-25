@@ -3,6 +3,7 @@
 #include "nexcomp/core/persistent_memory.hpp"
 #include "nexcomp/core/knowledge_retrieval.hpp"
 #include "nexcomp/core/knowledge_graph.hpp"
+#include "nexcomp/core/knowledge_graph_intelligence.hpp"
 #include "nexcomp/core/reasoning.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/msvc/toolchain_scanner.hpp"
@@ -60,7 +61,7 @@ void help() {
         << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
         << "  nexcomp toolchains [vs-root]           Scan installed MSVC toolchains\n"
         << "  nexcomp sources                       List indexed pages\n"
-        << "  nexcomp memory <add|search|context|graph|list|relate|stats>  Manage persistent memory\n"
+        << "  nexcomp memory <add|search|context|graph|path|communities|list|relate|stats>  Manage persistent memory\n"
         << "  nexcomp stats                         Show database statistics\n"
         << "  nexcomp --version                     Show version\n";
 }
@@ -494,6 +495,45 @@ int memory_command(const std::string& command_line) {
             std::cout << "Note: " << diagnostic << "\n";
         return 0;
     }
+    if (action == "path") {
+        std::string from, to;
+        input >> from >> to;
+        if (from.empty() || to.empty()) {
+            std::cout << "Usage: memory path <from-key> <to-key>\\n";
+            return 2;
+        }
+        const auto report = KnowledgeGraphIntelligence{}.shortest_path(memory, from, to);
+        if (!report.found) {
+            std::cout << "No path found between " << from << " and " << to << ".\\n";
+            for (const auto& note : report.diagnostics) std::cout << "Note: " << note << "\\n";
+            return 1;
+        }
+        std::cout << "[NEXCOMP] Shortest relationship path (" << report.path.size() << " nodes):\\n";
+        for (std::size_t i = 0; i < report.path.size(); ++i) {
+            const auto& node = report.path[i];
+            std::cout << "  " << (i + 1) << ". [" << node.kind << "] " << node.key
+                      << " v" << node.version << " confidence=" << node.confidence << "\\n"
+                      << "     " << node.content << "\\n";
+        }
+        return 0;
+    }
+    if (action == "communities") {
+        const auto report = KnowledgeGraphIntelligence{}.communities(memory);
+        std::cout << "[NEXCOMP] Knowledge communities: " << report.communities.size()
+                  << " groups, " << report.nodes_examined << " nodes, "
+                  << report.edges_examined << " edges"
+                  << (report.truncated ? " | truncated" : "") << "\\n";
+        for (std::size_t i = 0; i < report.communities.size(); ++i) {
+            const auto& group = report.communities[i];
+            std::cout << "\\nGroup " << (i + 1) << " (" << group.members.size()
+                      << " nodes, " << group.internal_edges << " relationships):\\n";
+            for (const auto& node : group.members)
+                std::cout << "  [" << node.kind << "] " << node.key
+                          << " v" << node.version << " confidence=" << node.confidence << "\\n";
+        }
+        for (const auto& note : report.diagnostics) std::cout << "Note: " << note << "\\n";
+        return 0;
+    }
     if (action == "list") {
         const auto entries = memory.list();
         for (const auto& entry : entries)
@@ -518,7 +558,7 @@ int memory_command(const std::string& command_line) {
         std::cout << "Persistent memory: " << count << " entries, " << bytes << " content bytes\n";
         return 0;
     }
-    std::cout << "Usage: memory add <kind> <key> <content> | search <query> | context <query> | list | relate <from> <relation> <to> | stats\n";
+    std::cout << "Usage: memory add <kind> <key> <content> | search <query> | context <query> | graph | path <from> <to> | communities | list | relate <from> <relation> <to> | stats\n";
     return 2;
 }
 
