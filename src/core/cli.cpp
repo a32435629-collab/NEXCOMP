@@ -81,8 +81,6 @@ int research_topic(KnowledgeBase& db, const std::string& topic) {
 void ask_question(const KnowledgeBase& db, const std::string& question) {
     const auto result = ReasoningCore{}.think(db, question);
     std::cout << result.response << '\n';
-    if (!result.sources.empty())
-        std::cout << "Evidence confidence (heuristic): " << result.confidence << '\n';
 }
 void print_stats(const KnowledgeBase& db) {
     const auto [count, bytes] = db.stats();
@@ -104,8 +102,6 @@ void console_help() {
 }
 int run_console(KnowledgeBase& db) {
 #ifdef _WIN32
-    // Keep std::getline/std::cout in UTF-8 so Russian commands and messages
-    // are interpreted consistently by the Windows console.
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
 #endif
