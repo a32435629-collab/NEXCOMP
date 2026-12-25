@@ -346,3 +346,16 @@ Run:
 API: `nexcomp::research::HypothesisEngine::generate(...)` and `add_evidence(...)`.
 
 The engine does not authenticate sources, prove claims from lexical similarity, or run experiments itself. Evidence polarity and confidence are supplied by the research/experiment workflow and remain auditable inputs, not independently verified truth.
+
+
+## Stage 35 — Experiment Engine
+
+The native C++20 `ExperimentEngine` connects reproducible experiment definitions to hypotheses and persistent evidence. Each definition records its procedure, acceptance criteria and explicit inputs; the engine fingerprints those inputs, bounds run count and captured output, records runner environment, exit code, duration and diagnostics, and links every run to its target hypothesis.
+
+Execution is deliberately opt-in: callers must inject a trusted `ExperimentRunner`. NEXCOMP does not launch a shell, execute downloaded repositories, or silently run arbitrary commands. A runner receives the configured duration budget and is responsible for cancellation; the engine marks an over-budget result as timed out and does not convert it into evidence. Completed observations that meet or fail the stated acceptance criteria are recorded as supporting or refuting evidence. Failed and timed-out runs remain in memory as experiment records but do not affect hypothesis status.
+
+The CLI can inspect persisted runs:
+
+    .\\build-ninja\\nexcomp.exe research experiments
+
+This stage supplies the safe execution boundary and evidence lifecycle. It does not yet provide built-in compiler, benchmark, or language-specific runners; those are supplied by later research integrations.
