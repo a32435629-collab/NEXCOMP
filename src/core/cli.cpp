@@ -669,6 +669,7 @@ int run_autonomous_runtime(const std::string& objective) {
     return report.phases.empty() ? 1 : 0;
 }
 
+int run_autonomous_runtime(const std::string& objective);
 int run_autonomous_planning(const std::string& objective, const std::string& previous_plan = {});
 
 int run_console(KnowledgeBase& db) {
