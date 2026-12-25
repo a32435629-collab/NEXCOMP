@@ -12,7 +12,7 @@ int main() {
     Variable w(Tensor({1}, {2.0F}), true);
     Variable b(Tensor({1}, {0.5F}), true);
     Variable x(Tensor({1}, {3.0F}));
-    Variable target(Tensor({1}, {8.0F}));
+    Variable target(Tensor({1}, {6.0F}));
 
     auto prediction = add(multiply(w, x), b);
     auto loss = mean_squared_error(prediction, target);
