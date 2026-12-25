@@ -28,11 +28,11 @@ int main() {
 
     bool http = false;
     bool parse = false;
-    for (const auto& concept : report.concepts) {
-        assert(concept.languages.size() == 2);
-        if (concept.key == "class:httpclient") {
+    for (const auto& group : report.concepts) {
+        assert(group.languages.size() == 2);
+        if (group.key == "class:httpclient") {
             http = true;
-            assert(concept.variants.size() == 2);
+            assert(group.variants.size() == 2);
         }
         if (concept.key == "callable:parsejson") {
             parse = true;
