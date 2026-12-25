@@ -36,9 +36,8 @@ void help() {
         << "  nexcomp research msvc                 Research official MSVC documentation\n"
         << "  nexcomp study <url>                   Download and index one public page\n"
         << "  nexcomp ask <query>                   Ask the evidence-grounded reasoning core\n"
-        << "  nexcomp compat <obj> <lib> <linker> [--ltcg]\n"
+        << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
         << "  nexcomp toolchains [vs-root]           Scan installed MSVC toolchains\n"
-        << "                                         Check MSVC toolset compatibility\n"
         << "  nexcomp sources                       List indexed pages\n"
         << "  nexcomp stats                         Show database statistics\n"
         << "  nexcomp --version                     Show version\n";
@@ -87,26 +86,26 @@ void ask_question(const KnowledgeBase& db, const std::string& question) {
 void print_toolchains(const std::filesystem::path& root = {}) {
     const auto report = msvc::scan_local_toolchains(root);
     std::cout << "Visual Studio roots: " << report.visual_studio_roots.size()
-              << "\\nMSVC toolsets: " << report.toolsets.size() << '\\n';
+              << "\nMSVC toolsets: " << report.toolsets.size() << '\n';
     for (const auto& toolset : report.toolsets) {
-        std::cout << "\\n[MSVC " << toolset.toolset_version << "] "
-                  << toolset.root.string() << "\\n";
-        if (toolset.tools.empty()) std::cout << "  No compiler/linker binaries found\\n";
+        std::cout << "\n[MSVC " << toolset.toolset_version << "] "
+                  << toolset.root.string() << '\n';
+        if (toolset.tools.empty()) std::cout << "  No compiler/linker binaries found\n";
         for (const auto& tool : toolset.tools) {
             std::cout << "  " << tool.name << " | host=" << tool.host_arch
                       << " target=" << tool.target_arch << " | " << tool.path.string();
             if (!tool.version.file.empty()) std::cout << " | file " << tool.version.file;
-            std::cout << '\\n';
+            std::cout << '\n';
         }
     }
     if (!report.windows_sdk_versions.empty()) {
-        std::cout << "\\nWindows SDK versions:\\n";
+        std::cout << "\nWindows SDK versions:\n";
         for (const auto& sdk : report.windows_sdk_versions)
-            std::cout << "  " << sdk.filename().string() << " | " << sdk.string() << '\\n';
+            std::cout << "  " << sdk.filename().string() << " | " << sdk.string() << '\n';
     }
     for (const auto& diagnostic : report.diagnostics)
-        std::cout << "[scan] " << diagnostic << '\\n';
-    std::cout << "\\nStatic scan only: discovered executables were not launched.\\n";
+        std::cout << "[scan] " << diagnostic << '\n';
+    std::cout << "\nStatic scan only: discovered executables were not launched.\n";
 }
 void print_stats(const KnowledgeBase& db) {
     const auto [count, bytes] = db.stats();
