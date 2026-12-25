@@ -6,6 +6,7 @@
 #include "nexcomp/net/http_client.hpp"
 #include "nexcomp/research/html_extractor.hpp"
 #include "nexcomp/research/msvc_research.hpp"
+#include "nexcomp/research/web_research.hpp"
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -79,7 +80,24 @@ int research_topic(KnowledgeBase& db, const std::string& topic) {
 
     return report.indexed > 0 || report.skipped > 0 ? 0 : 1;
 }
-void ask_question(const KnowledgeBase& db, const std::string& question) {
+
+int research_web(KnowledgeBase& db, const std::string& seed_url) {
+    research::WebResearchOptions options;
+    options.max_pages = 12;
+    options.max_depth = 2;
+    const auto report = research::WebResearchEngine(db).run({seed_url}, options);
+    for (const auto& item : report.items) {
+        std::cout << '[' << item.status << "] " << item.title
+                  << " | depth=" << item.depth << "\\n  " << item.url << '\\n';
+    }
+    std::cout << "\\nWeb research finished:"
+              << "\\n  Indexed: " << report.indexed
+              << "\\n  Skipped: " << report.skipped
+              << "\\n  Robots blocked: " << report.blocked
+              << "\\n  Failed: " << report.failed << '\\n';
+    return report.indexed > 0 || report.skipped > 0 ? 0 : 1;
+}
+\nvoid ask_question(const KnowledgeBase& db, const std::string& question) {
     const auto result = ReasoningCore{}.think(db, question);
     std::cout << result.response << '\n';
 }
