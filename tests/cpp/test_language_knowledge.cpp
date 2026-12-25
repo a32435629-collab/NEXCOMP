@@ -1,4 +1,6 @@
 #include "nexcomp/research/language_knowledge.hpp"
+#include "nexcomp/core/knowledge_base.hpp"
+#include "nexcomp/net/http_client.hpp"
 
 #include <cassert>
 #include <filesystem>
