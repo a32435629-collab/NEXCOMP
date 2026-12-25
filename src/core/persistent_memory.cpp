@@ -222,7 +222,7 @@ std::vector<MemoryEntry> PersistentMemory::recall(const std::string& query, std:
 
 std::vector<MemoryEntry> PersistentMemory::list(std::size_t limit) const {
     std::vector<MemoryEntry> result;
-    limit = std::min<std::size_t>(limit, 500);
+    limit = std::min<std::size_t>(limit, 1000);
     sqlite3_stmt* stmt = nullptr;
     const std::string sql = std::string("SELECT ") + select_columns +
         " FROM memories m ORDER BY m.updated_at DESC,m.id DESC LIMIT ?";
