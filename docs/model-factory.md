@@ -147,3 +147,25 @@ Formats will use explicit magic bytes, schema versions, bounded lengths and chec
 5. ONNX/GGUF adapters where a compatible native runtime is available.
 
 Large language-model training requires suitable datasets, memory bandwidth, compute and validation infrastructure. This implementation does not claim otherwise.
+
+
+## Model Registry — expanded persistence
+
+The registry now persists two native trainable architectures:
+
+- MLP: input, hidden and output dimensions plus all four parameter tensors.
+- Sequential: input dimension, ordered dense-layer sizes, activation kinds and every weight/bias tensor.
+
+Both use immutable semantic versions under `<root>/<model-id>/<major.minor.patch>/`. The public catalog API is:
+
+```cpp
+registry.save_sequential(metadata, sequential);
+auto restored = registry.load_sequential("code_encoder", "1.0.0");
+auto ids = registry.model_ids();
+auto versions = registry.versions("code_encoder");
+auto metadata = registry.read_metadata("code_encoder", "1.0.0");
+```
+
+The registry validates model identity, version, architecture, layer count, activation IDs, tensor dimensions and parameter shapes. Every artifact has a magic value, schema version, bounded payload length and FNV-1a checksum. Staging directories prevent partially written versions from appearing as published versions. Existing versions cannot be overwritten.
+
+Release test targets explicitly undefine `NDEBUG`, so C/C++ `assert` checks remain active in Release builds.
