@@ -5,6 +5,7 @@
 #include "nexcomp/core/knowledge_graph.hpp"
 #include "nexcomp/core/knowledge_graph_intelligence.hpp"
 #include "nexcomp/core/reasoning.hpp"
+#include "nexcomp/core/self_monitoring.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/msvc/toolchain_scanner.hpp"
 #include "nexcomp/net/http_client.hpp"
@@ -796,6 +797,30 @@ int generate_hypotheses(KnowledgeBase& db, const std::string& objective) {
     return hypotheses.empty() ? 1 : 0;
 }
 
+int run_self_monitoring() {
+    PersistentMemory memory(db_path() + ".memory.db");
+    const auto report = SelfMonitoringEngine(memory).inspect();
+    std::cout << "[NEXCOMP] Self-monitoring report"
+              << "\\n  Records examined: " << report.records_examined
+              << "\\n  Links examined: " << report.links_examined
+              << "\\n  Record kinds: " << report.records_by_kind
+              << "\\n  Low-confidence records: " << report.low_confidence_records
+              << "\\n  Empty records: " << report.empty_records
+              << "\\n  Orphan links: " << report.orphan_links
+              << "\\n  Research plan steps: " << report.research_plans
+              << "\\n  Hypotheses: " << report.hypotheses
+              << "\\n  Experiment runs: " << report.experiment_runs
+              << "\\n  Research insights: " << report.research_insights
+              << "\\n  Truncated: " << (report.truncated ? "yes" : "no")
+              << "\\n  Persisted: " << (report.persisted ? "yes" : "no") << '\\n';
+    for (const auto& finding : report.findings)
+        std::cout << "[" << finding.severity << "] " << finding.code
+                  << " (" << finding.count << "): " << finding.message << '\\n';
+    for (const auto& item : report.recommendations)
+        std::cout << "Next: " << item << '\\n';
+    return 0;
+}
+
 int analyze_research_intelligence(const std::string& objective) {
     PersistentMemory memory(db_path() + ".memory.db");
     const auto report = research::ResearchIntelligence(memory).analyze(objective);
@@ -868,7 +893,7 @@ int run_cli(int argc, char** argv) {
     }
     try {
         KnowledgeBase db(db_path());
-        if (command == "console" || command == "shell") return run_console(db);
+        if (command == "console" || command == "shell") return run_console(db);\n        if (command == "self-monitor") return run_self_monitoring();
         if (command == "research" || command == "learn") {
             if (argc == 3 && std::string(argv[2]) == "experiments")
                 return list_experiments();
