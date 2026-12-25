@@ -21,6 +21,7 @@ add_library(nexcomp_models STATIC
     src/models/model_discovery.cpp
     src/models/model_creation.cpp
     src/models/autonomous_training.cpp
+    src/models/model_benchmark.cpp
     src/models/text_dataset_builder.cpp
 )
 target_include_directories(nexcomp_models PUBLIC include)
@@ -336,6 +337,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_model_orchestrator_tests
     nexcomp_model_discovery_tests
     nexcomp_model_creation_tests
+    nexcomp_model_benchmark_tests
     nexcomp_web_research_tests
     nexcomp_knowledge_extraction_tests
     nexcomp_learning_loop_tests
@@ -408,6 +410,12 @@ if(MSVC)
 else()
     target_compile_options(nexcomp_autonomous_training_tests PRIVATE -UNDEBUG)
 endif()
+
+add_executable(nexcomp_model_benchmark_tests
+    tests/cpp/test_model_benchmark.cpp
+)
+target_link_libraries(nexcomp_model_benchmark_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_model_benchmark COMMAND nexcomp_model_benchmark_tests)
 
 add_executable(nexcomp_text_dataset_builder_tests
     tests/cpp/test_text_dataset_builder.cpp
