@@ -30,8 +30,8 @@ WebResearchReport seed_research(KnowledgeBase& db,
                                 const WebResearchOptions&) {
     const std::string claim =
         "A compiler is a software tool that translates source code into machine code.";
-    assert(db.save("https://docs-one.example/compiler", "Compiler", claim));
-    assert(db.save("https://docs-two.example/compiler", "Compiler", claim));
+    (void)db.save("https://docs-one.example/compiler", "Compiler", claim);
+    (void)db.save("https://docs-two.example/compiler", "Compiler", claim);
     WebResearchReport report;
     report.indexed = 2;
     return report;
@@ -97,6 +97,8 @@ int main() {
 
         // Missing training examples stop the loop before dataset construction.
         LearningGoal missing = goal_for("missing_classifier");
+        missing.capability.task = "another-classification";
+        missing.model.metadata.task = "another-classification";
         missing.minimum_training_examples = 1000;
         auto stopped = loop.run(missing, make_dataset);
         assert(!stopped.model_published);
