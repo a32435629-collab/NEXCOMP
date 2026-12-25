@@ -295,3 +295,18 @@ The native C++20 `ModelBenchmarkEngine` evaluates immutable registered MLP and S
 API: `nexcomp::models::ModelBenchmarkEngine::evaluate(...)` and `compare_versions(...)`.
 
 The evaluator never trains or modifies a model. The holdout dataset must be kept separate from training and hyperparameter selection by the caller; benchmark results are only meaningful when every compared version receives the same representative data. This is a deterministic metric runner, not a statistical significance test or an automated production-promotion policy.
+
+
+## Stage 32 — Autonomous Model Factory Evolution
+
+The native C++20 `ModelEvolutionEngine` performs bounded multi-generation model search. The first generation uses the caller-provided search space; subsequent generations derive new architecture, hidden-width, learning-rate and optimizer candidates from the best prior generation's validation result.
+
+- Each generation runs through the existing isolated `AutonomousTrainingEngine`; only its quality-gated winner is published as an immutable model version.
+- Search adapts around the previous winner (neighboring widths and learning rates, the winning optimizer and its alternative, plus the other supported architecture).
+- A separate caller-supplied holdout dataset is evaluated once, after evolution; it is not used to steer generations.
+- Optional TSV history persists generation parameters, validation metrics, publication state and diagnostics.
+- Hard bounds: at most 8 generations, 64 trials per generation and 256 trials total.
+
+API: `nexcomp::models::ModelEvolutionEngine::evolve(...)`.
+
+This is adaptive hyperparameter/architecture selection over the existing MLP and Sequential CPU models. It does not synthesize arbitrary layer graphs, train Transformers/LLMs, acquire labels, or modify NEXCOMP source code. Holdout data must remain independent of training and validation.
