@@ -6,6 +6,7 @@
 #include "nexcomp/core/knowledge_graph_intelligence.hpp"
 #include "nexcomp/core/reasoning.hpp"
 #include "nexcomp/core/self_monitoring.hpp"
+#include "nexcomp/core/autonomous_planning.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/msvc/toolchain_scanner.hpp"
 #include "nexcomp/net/http_client.hpp"
@@ -686,6 +687,8 @@ int run_console(KnowledgeBase& db) {
             } else if (command == "discover") {
                 if (rest.empty()) std::cout << "Usage: discover <topic>\n";
                 else (void)discover_sources(db, rest, false);
+            } else if (command == "autoplan") {
+                (void)run_autonomous_planning(rest);
             } else if (command == "memory") {
                 (void)memory_command(rest);
             } else if (command == "extract") {
@@ -798,6 +801,42 @@ int generate_hypotheses(KnowledgeBase& db, const std::string& objective) {
     return hypotheses.empty() ? 1 : 0;
 }
 
+int run_autonomous_planning(const std::string& objective,
+                            const std::string& previous_plan = {}) {
+    PersistentMemory memory(db_path() + ".memory.db");
+    research::AutonomousPlanningOptions options;
+    options.objective = objective;
+    const auto engine = research::AutonomousPlanningEngine(memory);
+    const auto report = previous_plan.empty()
+        ? engine.plan(options) : engine.replan(previous_plan, options);
+    std::cout << "[NEXCOMP] Autonomous planning report"
+              << "\n  Objective: " << report.objective
+              << "\n  Plan key: " << report.plan_key
+              << "\n  Previous plan: " << (report.previous_plan_key.empty() ? "none" : report.previous_plan_key)
+              << "\n  Memories examined: " << report.memories_examined
+              << "\n  Hypotheses: " << report.hypotheses
+              << " | experiment runs: " << report.experiment_runs
+              << " | research insights: " << report.research_insights
+              << "\n  Low-confidence records: " << report.low_confidence_records
+              << "\n  Tasks: " << report.tasks.size()
+              << " | truncated: " << (report.truncated ? "yes" : "no")
+              << " | persisted: " << (report.persisted ? "yes" : "no") << '\n';
+    for (const auto& task : report.tasks) {
+        std::cout << "\n  " << task.id << ". [" << research::to_string(task.action)
+                  << "] " << task.title
+                  << " | priority=" << task.priority;
+        if (task.requires_external_access) std::cout << " | external";
+        if (!task.dependencies.empty()) {
+            std::cout << " | depends:";
+            for (const auto dependency : task.dependencies) std::cout << " " << dependency;
+        }
+        std::cout << "\n     " << task.rationale << '\n';
+    }
+    for (const auto& diagnostic : report.diagnostics)
+        std::cout << "Note: " << diagnostic << '\n';
+    return report.tasks.empty() ? 1 : 0;
+}
+
 int run_self_monitoring() {
     PersistentMemory memory(db_path() + ".memory.db");
     const auto report = SelfMonitoringEngine(memory).inspect();
@@ -896,6 +935,14 @@ int run_cli(int argc, char** argv) {
         KnowledgeBase db(db_path());
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "self-monitor") return run_self_monitoring();
+        if (command == "autoplan") {
+            std::string objective;
+            for (int i = 2; i < argc; ++i) {
+                if (!objective.empty()) objective += ' ';
+                objective += argv[i];
+            }
+            return run_autonomous_planning(objective);
+        }
         if (command == "research" || command == "learn") {
             if (argc == 3 && std::string(argv[2]) == "experiments")
                 return list_experiments();
