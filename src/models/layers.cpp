@@ -3,6 +3,8 @@
 #include <cmath>
 #include <random>
 #include <stdexcept>
+#include <utility>
+#include <vector>
 
 namespace nexcomp::models {
 
@@ -15,7 +17,9 @@ Linear::Linear(std::size_t input_features, std::size_t output_features, std::uin
     std::mt19937 generator(seed);
     const float limit = std::sqrt(6.0F / static_cast<float>(input_features + output_features));
     std::uniform_real_distribution<float> distribution(-limit, limit);
-    for (float& value : weights_.data().values()) value = distribution(generator);
+    std::vector<float> values(input_features_ * output_features_);
+    for (float& value : values) value = distribution(generator);
+    weights_.set_data(Tensor({input_features_, output_features_}, std::move(values)));
 }
 
 Variable Linear::forward(const Variable& input) const {
