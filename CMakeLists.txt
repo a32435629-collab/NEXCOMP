@@ -44,6 +44,7 @@ add_executable(nexcomp
     src/core/self_monitoring.cpp
     src/core/autonomous_planning.cpp
     src/core/self_improvement.cpp
+    src/core/autonomous_runtime.cpp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
     src/research/msvc_research.cpp
@@ -559,4 +560,22 @@ if(MSVC)
     target_compile_options(nexcomp_self_improvement_tests PRIVATE /UNDEBUG)
 else()
     target_compile_options(nexcomp_self_improvement_tests PRIVATE -UNDEBUG)
+endif()
+
+add_executable(nexcomp_autonomous_runtime_tests
+    tests/cpp/test_autonomous_runtime.cpp
+    src/core/autonomous_runtime.cpp
+    src/core/autonomous_planning.cpp
+    src/core/self_improvement.cpp
+    src/core/self_monitoring.cpp
+    src/research/research_intelligence.cpp
+    src/core/persistent_memory.cpp
+)
+target_include_directories(nexcomp_autonomous_runtime_tests PRIVATE include)
+target_link_libraries(nexcomp_autonomous_runtime_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_autonomous_runtime COMMAND nexcomp_autonomous_runtime_tests)
+if(MSVC)
+    target_compile_options(nexcomp_autonomous_runtime_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_autonomous_runtime_tests PRIVATE -UNDEBUG)
 endif()
