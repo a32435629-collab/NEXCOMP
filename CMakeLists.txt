@@ -227,10 +227,18 @@ add_test(NAME nexcomp_semantic_language COMMAND nexcomp_semantic_language_tests)
 add_executable(nexcomp_autonomous_language_learning_tests
     tests/cpp/test_autonomous_language_learning.cpp
     src/research/autonomous_language_learning.cpp
+    src/research/language_knowledge.cpp
+    src/research/web_research.cpp
+    src/research/html_extractor.cpp
     src/core/knowledge_base.cpp
+    src/net/http_client.cpp
 )
 target_include_directories(nexcomp_autonomous_language_learning_tests PRIVATE include)
 target_link_libraries(nexcomp_autonomous_language_learning_tests PRIVATE SQLite::SQLite3)
+if(WIN32)
+    target_link_libraries(nexcomp_autonomous_language_learning_tests PRIVATE winhttp)
+    target_compile_definitions(nexcomp_autonomous_language_learning_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
 add_test(NAME nexcomp_autonomous_language_learning COMMAND nexcomp_autonomous_language_learning_tests)
 
 add_executable(nexcomp_repository_analysis_tests
