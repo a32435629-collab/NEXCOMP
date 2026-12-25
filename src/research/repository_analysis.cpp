@@ -405,6 +405,7 @@ RepositoryAnalysisReport RepositoryAnalyzer::analyze(
         architecture_files, architecture_includes, report.code_analysis);
     report.semantic_architecture = SemanticArchitectureAnalyzer{}.analyze(
         report.architecture, report.code_analysis);
+    report.code_intelligence = DeepCodeIntelligence{}.analyze(report.code_analysis);
 
     if (report.tree_truncated)
         report.diagnostics.emplace_back("GitHub tree was truncated or exceeded the configured entry limit.");
