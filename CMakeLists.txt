@@ -13,6 +13,7 @@ add_library(nexcomp_models STATIC
     src/models/layers.cpp
     src/models/dataset.cpp
     src/models/training.cpp
+    src/models/model_registry.cpp
 )
 target_include_directories(nexcomp_models PUBLIC include)
 if(MSVC)
@@ -90,5 +91,9 @@ add_test(NAME nexcomp_autograd_training COMMAND nexcomp_autograd_tests)
 add_executable(nexcomp_training_tests tests/cpp/test_training_engine.cpp)
 target_link_libraries(nexcomp_training_tests PRIVATE nexcomp_models)
 add_test(NAME nexcomp_training_engine COMMAND nexcomp_training_tests)
+
+add_executable(nexcomp_model_registry_tests tests/cpp/test_model_registry.cpp)
+target_link_libraries(nexcomp_model_registry_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_model_registry COMMAND nexcomp_model_registry_tests)
 
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
