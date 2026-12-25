@@ -643,7 +643,7 @@ int run_console(KnowledgeBase& db) {
             } else if (command == "research" || command == "learn") {
                 if (rest.rfind("plan ", 0) == 0) {
                     const auto objective = rest.substr(5);
-                    if (objective.empty()) std::cout << "Usage: research plan <objective>\\n";
+                    if (objective.empty()) std::cout << "Usage: research plan <objective>\n";
                     else (void)plan_research(db, objective);
                 } else if (rest.rfind("discover ", 0) == 0) {
                     const auto topic = rest.substr(9);
