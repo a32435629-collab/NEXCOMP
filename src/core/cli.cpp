@@ -894,7 +894,8 @@ int run_cli(int argc, char** argv) {
     }
     try {
         KnowledgeBase db(db_path());
-        if (command == "console" || command == "shell") return run_console(db);\n        if (command == "self-monitor") return run_self_monitoring();
+        if (command == "console" || command == "shell") return run_console(db);
+        if (command == "self-monitor") return run_self_monitoring();
         if (command == "research" || command == "learn") {
             if (argc == 3 && std::string(argv[2]) == "experiments")
                 return list_experiments();
