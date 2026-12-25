@@ -21,6 +21,9 @@ int main() {
         assert(memory.remember("concept", "cpp_raii",
             "RAII ties resource lifetime to object scope and deterministic cleanup in C++.", 0.98,
             "https://isocpp.org/"));
+        assert(memory.remember("concept", "cpp_raii",
+            "RAII ties resource lifetime to object scope and deterministic cleanup in C++.", 0.98,
+            "https://isocpp.org/updated"));
 
         assert(memory.remember("language", "cpp", "C++ is a compiled general-purpose programming language."));
         assert(memory.remember("language", "rust", "Rust is a systems programming language."));
@@ -30,8 +33,9 @@ int main() {
         const auto found = memory.recall("RAII resource lifetime");
         assert(found.size() == 1);
         assert(found.front().key == "cpp_raii");
-        assert(found.front().version == 2);
+        assert(found.front().version == 3);
         assert(found.front().confidence > 0.97);
+        assert(found.front().source == "https://isocpp.org/updated");
 
         const auto links = memory.related("cpp");
         assert(links.size() == 1);
