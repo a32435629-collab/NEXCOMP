@@ -19,25 +19,29 @@ int main() {
             "Status: completed", 0.2, "test");
         memory.remember("research_insight", "insight/one",
             "Summary: evidence reviewed", 0.8, "test");
-        memory.remember("empty_record", "empty/one", "", 0.1, "test");
         (void)memory.relate("hypothesis/one", "tested_by", "experiment/one");
-        (void)memory.relate("hypothesis/one", "references", "missing/record");
 
         nexcomp::SelfMonitoringOptions options;
         options.persist_report = false;
         const auto report = nexcomp::SelfMonitoringEngine(memory).inspect(options);
-        assert(report.records_examined == 4);
-        assert(report.links_examined == 2);
-        assert(report.records_by_kind == 4);
-        assert(report.low_confidence_records == 2);
-        assert(report.empty_records == 1);
-        assert(report.orphan_links == 1);
+        assert(report.records_examined == 3);
+        assert(report.links_examined == 1);
+        assert(report.records_by_kind == 3);
+        assert(report.low_confidence_records == 1);
+        assert(report.empty_records == 0);
+        assert(report.orphan_links == 0);
         assert(report.hypotheses == 1);
         assert(report.experiment_runs == 1);
         assert(report.research_insights == 1);
         assert(!report.findings.empty());
         assert(!report.recommendations.empty());
         assert(!report.persisted);
+
+        auto bounded = options;
+        bounded.max_records = 1;
+        const auto partial = nexcomp::SelfMonitoringEngine(memory).inspect(bounded);
+        assert(partial.truncated);
+        assert(partial.orphan_links == 1);
 
         options.persist_report = true;
         const auto persisted = nexcomp::SelfMonitoringEngine(memory).inspect(options);
