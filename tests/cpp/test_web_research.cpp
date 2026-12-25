@@ -7,6 +7,7 @@
 #include <unordered_map>
 
 using namespace nexcomp;
+using namespace nexcomp::research;
 
 int main() {
     const auto path = std::filesystem::temp_directory_path() / "nexcomp_web_research_test.db";
