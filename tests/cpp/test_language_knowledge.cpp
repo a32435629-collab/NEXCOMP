@@ -14,6 +14,10 @@ int main() {
     LanguageProfile profile;
     assert(engine.resolve("C++", profile));
     assert(profile.id == "cpp");
+    assert(engine.resolve("C", profile));
+    assert(profile.id == "c");
+    assert(engine.resolve("C#", profile));
+    assert(profile.id == "csharp");
     assert(!profile.official_sources.empty());
     assert(profile.constructs.size() >= 5);
 
