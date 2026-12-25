@@ -182,7 +182,9 @@ int analyze_repository(const std::string& repository) {
               << "\n  Architecture layers: " << report.architecture.layers.size()
               << "\n  Architecture hotspots: " << report.architecture.hotspots.size()
               << "\n  Semantic errors: " << report.semantic_architecture.errors
-              << "\n  Semantic warnings: " << report.semantic_architecture.warnings << '\n';
+              << "\n  Semantic warnings: " << report.semantic_architecture.warnings
+              << "\n  Code intelligence errors: " << report.code_intelligence.errors
+              << "\n  Code intelligence warnings: " << report.code_intelligence.warnings << '\n';
 
     std::cout << "\nLanguages:\n";
     for (const auto& [language, count] : report.languages)
@@ -238,6 +240,17 @@ int analyze_repository(const std::string& repository) {
         std::cout << " | " << finding.message << '\n';
     }
     if (report.semantic_architecture.truncated) std::cout << "  Findings truncated by configured limit\n";
+    std::cout << "\nDeep code intelligence issues:\n";
+    if (report.code_intelligence.issues.empty()) std::cout << "  None detected\n";
+    for (const auto& issue : report.code_intelligence.issues) {
+        const char* severity = issue.severity == research::CodeIssueSeverity::Error ? "ERROR" :
+            issue.severity == research::CodeIssueSeverity::Warning ? "WARNING" : "INFO";
+        std::cout << "  [" << severity << "] " << issue.rule << " " << issue.file;
+        if (issue.line) std::cout << ":" << issue.line;
+        if (!issue.symbol.empty()) std::cout << " | " << issue.symbol;
+        std::cout << " | " << issue.message << '\n';
+    }
+    if (report.code_intelligence.truncated) std::cout << "  Issues truncated by configured limit\n";
     if (!report.diagnostics.empty()) {
         std::cout << "\nDiagnostics:\n";
         for (const auto& diagnostic : report.diagnostics)
