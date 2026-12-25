@@ -12,7 +12,7 @@ NEXCOMP is a native C++20 autonomous research and machine-learning platform. Its
 - MSVC toolset compatibility checker.
 - Static local MSVC toolchain scanner (toolset versions, Host/Target architectures, compiler/linker utilities, file versions, Windows SDK version directories).
 - Bounded web research crawler with same-origin link traversal, robots.txt checks, page/depth limits and SQLite FTS5 indexing; deterministic knowledge extraction with source provenance, exact-text corroboration, simple negation conflict detection, fenced-code capture and provenance-backed training candidates; a research-to-model autonomous learning loop with dataset-builder boundary and publication verification; curated official-source catalogs and GitHub repository discovery with relevance/trust ranking; plus the curated MSVC research workflow.
-- Model Factory: common model interface, model lifecycle/ownership, CPU tensors, reverse-mode autograd, SGD/Adam, Linear and MLP layers, stable Softmax, datasets, mini-batch loading, native training/evaluation, versioned model artifacts, runtime connectors and validated linear model pipelines, registry-backed automatic capability-gap discovery, and autonomous MLP/Sequential creation with held-out quality gates.
+- Language Knowledge: a native C++20 catalog of 12 language profiles covering paradigms, type systems, memory and execution models, extensions and core constructs; bounded acquisition of official documentation into the evidence-backed SQLite knowledge base.\n- Model Factory: common model interface, model lifecycle/ownership, CPU tensors, reverse-mode autograd, SGD/Adam, Linear and MLP layers, stable Softmax, datasets, mini-batch loading, native training/evaluation, versioned model artifacts, runtime connectors and validated linear model pipelines, registry-backed automatic capability-gap discovery, and autonomous MLP/Sequential creation with held-out quality gates.
 - Model Factory design and implementation roadmap: [docs/model-factory.md](docs/model-factory.md).
 
 ## Build (Windows, without Visual Studio IDE)
@@ -168,3 +168,16 @@ Findings include severity, rule ID, file, line and symbol. The default cap is 2,
 Repository analysis now builds cross-language symbol candidates from the bounded source inventory. It normalizes identifier spelling (for example, `parse_json` and `parseJson`) and maps compatible declaration kinds into language-neutral categories (callable, class, record, contract, enumeration, module and type). Candidates retain each variant's language, file, signature and line.
 
 The pass is conservative: a matching name and compatible kind are evidence for a possible correspondence, not proof that two symbols have the same behavior or semantics. It does not yet perform AST-based semantic matching, type equivalence, translation or code generation. Output is bounded and integrated into `analyze-repo owner/name`.
+
+
+## Stage 22 — Language Knowledge Acquisition
+
+The native language catalog currently contains C, C++, C#, Java, Python, Rust, Go, JavaScript, TypeScript, Kotlin, Swift and Zig. Each profile records aliases, paradigm, type-system model, memory model, execution model, common source extensions, core language constructs and official documentation seeds.
+
+List the catalog and acquire bounded official documentation:
+
+    .\\build-ninja\\nexcomp.exe languages
+    .\\build-ninja\\nexcomp.exe study-language cpp
+    .\\build-ninja\\nexcomp.exe study-language rust
+
+The acquisition path reuses the bounded same-origin web crawler and stores retrieved pages with source URLs and timestamps in the SQLite knowledge base. The built-in profile is curated baseline metadata, not a claim that every language specification detail has already been learned. Retrieved pages remain untrusted source material; corroboration and semantic validation are separate steps.
