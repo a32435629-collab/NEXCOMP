@@ -40,7 +40,7 @@ DatasetSplit split_dataset(const Dataset& dataset, float train_fraction,
                                std::uint32_t seed) {
     if (!std::isfinite(train_fraction) || !std::isfinite(validation_fraction) ||
         !std::isfinite(test_fraction) || train_fraction <= 0.0F ||
-        validation_fraction < 0.0F || test_fraction < 0.0F ||
+        validation_fraction <= 0.0F || test_fraction <= 0.0F ||
         std::abs((train_fraction + validation_fraction + test_fraction) - 1.0F) > 1.0e-5F)
         throw std::invalid_argument("Dataset split fractions must be non-negative and sum to one");
     const std::size_t count = dataset.size();
