@@ -83,6 +83,11 @@ std::vector<ExperimentReport> ExperimentEngine::run(
     if (experiments.size() > limits.max_runs)
         throw std::invalid_argument("Experiment count exceeds max_runs");
 
+    // Ensure relationship endpoints exist even when the caller supplied
+    // an in-memory hypothesis instead of one produced by HypothesisEngine.
+    (void)memory_.remember("research_hypothesis", hypothesis.id,
+        "Statement: " + hypothesis.statement, 0.8, "experiment-engine");
+
     std::vector<ExperimentReport> reports;
     reports.reserve(experiments.size());
     const auto base_sequence = memory_.stats().first;
