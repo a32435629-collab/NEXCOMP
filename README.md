@@ -310,3 +310,20 @@ The native C++20 `ModelEvolutionEngine` performs bounded multi-generation model 
 API: `nexcomp::models::ModelEvolutionEngine::evolve(...)`.
 
 This is adaptive hyperparameter/architecture selection over the existing MLP and Sequential CPU models. It does not synthesize arbitrary layer graphs, train Transformers/LLMs, acquire labels, or modify NEXCOMP source code. Holdout data must remain independent of training and validation.
+
+
+## Stage 33 — Autonomous Research Planner
+
+The native C++20 `AutonomousResearchPlanner` builds bounded, dependency-ordered research plans from an objective and the current knowledge state:
+
+- Retrieves relevant persistent memories and indexed documents.
+- Discovers candidate official documentation, specifications and GitHub repositories through the existing source-discovery engine.
+- Reports explicit gaps when relevant memory, indexed documents or candidate sources are missing, and flags the need for experimental evidence and independent corroboration.
+- Produces prioritized steps for scoping, recall, source inspection, gap analysis, source discovery/acquisition, claim extraction, evidence validation, experiment design, consolidation and reassessment.
+- Optionally persists plan steps in `PersistentMemory`, preserving the objective, rationale, query, priority and dependency links.
+
+CLI:
+
+    .\\build-ninja\\nexcomp.exe research plan "compiler optimization and code generation"
+
+The planner is bounded (maximum 32 steps, 64 candidate sources and 100 memory results). Source ranking remains heuristic. Planning does not itself fetch candidate pages, establish truth, execute downloaded code, or run experiments; those are execution and validation responsibilities for later stages.
