@@ -126,7 +126,7 @@ bool PersistentMemory::remember(const std::string& kind, const std::string& key,
     try {
         sqlite3_stmt* stmt = nullptr;
         check(sqlite3_prepare_v2(db_,
-            "SELECT id,content,version FROM memories WHERE kind=? AND key=?",
+            "SELECT id,content,confidence,source,version FROM memories WHERE kind=? AND key=?",
             -1, &stmt, nullptr), db_, "prepare memory lookup");
         bind_text(stmt, 1, kind);
         bind_text(stmt, 2, key);
@@ -134,17 +134,21 @@ bool PersistentMemory::remember(const std::string& kind, const std::string& key,
         long long id = 0;
         std::size_t version = 1;
         std::string previous;
+        double previous_confidence = 0.0;
+        std::string previous_source;
         if (rc == SQLITE_ROW) {
             id = sqlite3_column_int64(stmt, 0);
             previous = column_text(stmt, 1);
-            version = static_cast<std::size_t>(sqlite3_column_int64(stmt, 2)) + 1;
+            previous_confidence = sqlite3_column_double(stmt, 2);
+            previous_source = column_text(stmt, 3);
+            version = static_cast<std::size_t>(sqlite3_column_int64(stmt, 4)) + 1;
         } else if (rc != SQLITE_DONE) {
             sqlite3_finalize(stmt);
             check(rc, db_, "lookup memory");
         }
         sqlite3_finalize(stmt);
 
-        if (id != 0 && previous == content) {
+        if (id != 0 && previous == content && previous_confidence == confidence && previous_source == source) {
             check(sqlite3_exec(db_, "COMMIT", nullptr, nullptr, nullptr), db_, "commit unchanged memory");
             return false;
         }
@@ -238,12 +242,16 @@ bool PersistentMemory::relate(const std::string& from_key, const std::string& re
     sqlite3_stmt* stmt = nullptr;
     check(sqlite3_prepare_v2(db_,
         "INSERT OR IGNORE INTO memory_links(from_id,to_id,relation,created_at)"
-        " SELECT a.id,b.id,?,? FROM memories a CROSS JOIN memories b WHERE a.key=? AND b.key=?",
+        " SELECT (SELECT id FROM memories WHERE key=?), (SELECT id FROM memories WHERE key=?), ?, ?"
+        " WHERE (SELECT COUNT(*) FROM memories WHERE key=?)=1"
+        " AND (SELECT COUNT(*) FROM memories WHERE key=?)=1",
         -1, &stmt, nullptr), db_, "prepare memory relation");
-    bind_text(stmt, 1, relation);
-    bind_text(stmt, 2, utc_now());
-    bind_text(stmt, 3, from_key);
-    bind_text(stmt, 4, to_key);
+    bind_text(stmt, 1, from_key);
+    bind_text(stmt, 2, to_key);
+    bind_text(stmt, 3, relation);
+    bind_text(stmt, 4, utc_now());
+    bind_text(stmt, 5, from_key);
+    bind_text(stmt, 6, to_key);
     check(sqlite3_step(stmt), db_, "insert memory relation");
     const bool inserted = sqlite3_changes(db_) > 0;
     sqlite3_finalize(stmt);
