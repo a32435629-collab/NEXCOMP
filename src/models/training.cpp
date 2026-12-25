@@ -61,8 +61,8 @@ TrainingResult Trainer::fit_classifier(MLP& model, const Dataset& training,
         throw std::invalid_argument("Invalid classification training options");
     if (model.input_features() != training.input_features() ||
         model.input_features() != validation.input_features() ||
-        model.output_features() != training.target_features() ||
-        model.output_features() != validation.target_features())
+        training.target_features() != 1 || validation.target_features() != 1 ||
+        model.output_features() < 2)
         throw std::invalid_argument("Classifier and dataset dimensions do not match");
     DataLoader loader(training, options.batch_size, options.shuffle, options.seed);
     auto parameters = model.parameters();
@@ -127,7 +127,7 @@ TrainingResult Trainer::fit_classifier(MLP& model, const Dataset& training,
 float Trainer::evaluate_classification_loss(const MLP& model, const Dataset& dataset,
                                             std::size_t batch_size) const {
     if (batch_size == 0 || model.input_features() != dataset.input_features() ||
-        model.output_features() != dataset.target_features())
+        dataset.target_features() != 1 || model.output_features() < 2)
         throw std::invalid_argument("Invalid classification evaluation dimensions or batch size");
     DataLoader loader(dataset, batch_size, false);
     double total = 0.0;
@@ -145,7 +145,7 @@ float Trainer::evaluate_classification_loss(const MLP& model, const Dataset& dat
 
 float Trainer::accuracy(const MLP& model, const Dataset& dataset, std::size_t batch_size) const {
     if (batch_size == 0 || model.input_features() != dataset.input_features() ||
-        model.output_features() != dataset.target_features())
+        dataset.target_features() != 1 || model.output_features() < 2)
         throw std::invalid_argument("Invalid classification accuracy dimensions or batch size");
     DataLoader loader(dataset, batch_size, false);
     std::size_t correct = 0, seen = 0;
