@@ -656,7 +656,7 @@ int run_console(KnowledgeBase& db) {
             } else if (command == "research" || command == "learn") {
                 if (rest == "experiments") { (void)list_experiments();
                 } else if (rest == "intelligence" || rest.rfind("intelligence ", 0) == 0) {
-                    const auto objective = rest.size() > 12 ? rest.substr(12) : std::string("all research");
+                    const auto objective = rest.size() > 13 ? rest.substr(13) : std::string("all research");
                     (void)analyze_research_intelligence(objective);
                 } else if (rest == "hypotheses" || rest.rfind("hypotheses ", 0) == 0) {
                     const auto objective = rest.size() > 10 ? rest.substr(11) : std::string{};
