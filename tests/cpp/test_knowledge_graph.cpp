@@ -24,7 +24,7 @@ int main() {
         assert(graph.edges_examined == 3);
         assert(graph.connected_components == 2);
         assert(graph.isolated_nodes == 1);
-        assert(graph.cyclic_components >= 1);
+        assert(graph.cycle_back_edges >= 1);
         assert(!graph.hotspots.empty());
         assert(graph.hotspots.front().degree == 2);
         assert(!graph.relation_counts.empty());
