@@ -7,6 +7,16 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(SQLite3 REQUIRED)
 
+add_library(nexcomp_models STATIC
+    src/models/tensor.cpp
+)
+target_include_directories(nexcomp_models PUBLIC include)
+if(MSVC)
+    target_compile_options(nexcomp_models PRIVATE /W4 /permissive- /EHsc /utf-8)
+else()
+    target_compile_options(nexcomp_models PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 add_executable(nexcomp
     src/main.cpp
     src/core/cli.cpp
@@ -19,7 +29,7 @@ add_executable(nexcomp
     src/msvc/toolchain_scanner.cpp
 )
 target_include_directories(nexcomp PRIVATE include)
-target_link_libraries(nexcomp PRIVATE SQLite::SQLite3)
+target_link_libraries(nexcomp PRIVATE SQLite::SQLite3 nexcomp_models)
 
 if(WIN32)
     target_link_libraries(nexcomp PRIVATE winhttp version)
@@ -60,5 +70,13 @@ if(WIN32)
     target_link_libraries(nexcomp_toolchain_tests PRIVATE version)
 endif()
 add_test(NAME nexcomp_toolchain_scanner COMMAND nexcomp_toolchain_tests)
+
+add_executable(nexcomp_tensor_tests tests/cpp/test_tensor.cpp)
+target_link_libraries(nexcomp_tensor_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_tensor COMMAND nexcomp_tensor_tests)
+
+add_executable(nexcomp_model_factory_tests tests/cpp/test_model_factory_core.cpp)
+target_link_libraries(nexcomp_model_factory_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_model_factory_core COMMAND nexcomp_model_factory_tests)
 
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
