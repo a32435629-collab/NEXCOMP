@@ -7,6 +7,7 @@
 #include "nexcomp/core/reasoning.hpp"
 #include "nexcomp/core/self_monitoring.hpp"
 #include "nexcomp/core/autonomous_planning.hpp"
+#include "nexcomp/core/self_improvement.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/msvc/toolchain_scanner.hpp"
 #include "nexcomp/net/http_client.hpp"
@@ -60,6 +61,7 @@ void help() {
         << "  nexcomp self-monitor                   Inspect persistent system state\n"
         << "  nexcomp autoplan [objective]            Generate a state-aware task plan\n"
         << "  nexcomp autoplan --replan <plan-key>    Replan from a previous plan\n"
+        << "  nexcomp improve [objective]              Inspect and evaluate safe improvements\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
@@ -843,6 +845,33 @@ int run_autonomous_planning(const std::string& objective,
     return report.tasks.empty() ? 1 : 0;
 }
 
+int run_self_improvement(const std::string& objective) {
+    PersistentMemory memory(db_path() + ".memory.db");
+    const auto report = SelfImprovementEngine(memory).inspect(objective);
+    std::cout << "[NEXCOMP] Self-improvement report"
+              << "\n  Objective: " << report.objective
+              << "\n  Memories examined: " << report.memories_examined
+              << "\n  Low-confidence records: " << report.low_confidence_records
+              << "\n  Hypotheses: " << report.hypotheses
+              << " | experiment runs: " << report.experiment_runs
+              << "\n  Candidates: " << report.candidates.size()
+              << " | truncated: " << (report.truncated ? "yes" : "no")
+              << " | persisted: " << (report.persisted ? "yes" : "no") << '\n';
+    for (const auto& item : report.candidates) {
+        std::cout << "\n  [" << to_string(item.status) << "] " << item.capability
+                  << " | priority=" << item.priority
+                  << "\n     " << item.proposal
+                  << "\n     " << item.rationale
+                  << "\n     Candidate ID: " << item.id
+                  << "\n     Evidence key required: " << item.evidence_key << '\n';
+    }
+    std::cout << "\nSafety: proposals are not applied automatically. "
+              << "Measured evidence and explicit promotion are required.\n";
+    for (const auto& safeguard : report.safeguards)
+        std::cout << "  - " << safeguard << '\n';
+    return report.candidates.empty() ? 1 : 0;
+}
+
 int run_self_monitoring() {
     PersistentMemory memory(db_path() + ".memory.db");
     const auto report = SelfMonitoringEngine(memory).inspect();
@@ -941,6 +970,14 @@ int run_cli(int argc, char** argv) {
         KnowledgeBase db(db_path());
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "self-monitor") return run_self_monitoring();
+        if (command == "improve") {
+            std::string objective;
+            for (int i = 2; i < argc; ++i) {
+                if (!objective.empty()) objective += ' ';
+                objective += argv[i];
+            }
+            return run_self_improvement(objective);
+        }
         if (command == "autoplan") {
             if (argc >= 4 && std::string(argv[2]) == "--replan")
                 return run_autonomous_planning({}, argv[3]);
