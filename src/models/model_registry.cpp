@@ -5,278 +5,57 @@
 #include <bit>
 #include <cstdint>
 #include <fstream>
-#include <limits>
 #include <stdexcept>
 #include <system_error>
 #include <utility>
 
 namespace nexcomp::models {
 namespace {
-
-constexpr std::uint32_t kSchemaVersion = 1;
-constexpr std::uint64_t kMaxArtifactBytes = 512ULL * 1024ULL * 1024ULL;
-constexpr std::uint64_t kMaxTensorElements = 64ULL * 1024ULL * 1024ULL;
-constexpr std::uint32_t kMaxStringBytes = 1024U * 1024U;
-
-using Bytes = std::vector<std::uint8_t>;
-
-void put_u32(Bytes& out, std::uint32_t value) {
-    for (unsigned i = 0; i < 4; ++i) out.push_back(static_cast<std::uint8_t>(value >> (i * 8)));
-}
-void put_u64(Bytes& out, std::uint64_t value) {
-    for (unsigned i = 0; i < 8; ++i) out.push_back(static_cast<std::uint8_t>(value >> (i * 8)));
-}
-void put_string(Bytes& out, const std::string& value) {
-    if (value.size() > kMaxStringBytes) throw std::runtime_error("Registry string exceeds limit");
-    put_u32(out, static_cast<std::uint32_t>(value.size()));
-    out.insert(out.end(), value.begin(), value.end());
-}
-void put_tensor(Bytes& out, const Tensor& tensor) {
-    if (tensor.rank() > 8 || tensor.size() > kMaxTensorElements)
-        throw std::runtime_error("Tensor exceeds registry limits");
-    put_u32(out, static_cast<std::uint32_t>(tensor.rank()));
-    for (const auto dimension : tensor.shape()) put_u64(out, dimension);
-    put_u64(out, tensor.size());
-    for (const float value : tensor.values()) put_u32(out, std::bit_cast<std::uint32_t>(value));
-}
-
-class Reader {
+constexpr std::uint32_t kSchemaVersion=1, kMaxLayers=1024U, kMaxStringBytes=1024U*1024U;
+constexpr std::uint64_t kMaxArtifactBytes=512ULL*1024ULL*1024ULL, kMaxTensorElements=64ULL*1024ULL*1024ULL;
+using Bytes=std::vector<std::uint8_t>;
+constexpr std::array<char,8> kManifestMagic{'N','X','M','A','N','I','F','1'};
+constexpr std::array<char,8> kConfigMagic{'N','X','C','F','G','0','0','1'};
+constexpr std::array<char,8> kWeightsMagic{'N','X','W','E','I','G','H','1'};
+void put_u32(Bytes& b,std::uint32_t v){for(unsigned i=0;i<4;++i)b.push_back(static_cast<std::uint8_t>(v>>(i*8)));}
+void put_u64(Bytes& b,std::uint64_t v){for(unsigned i=0;i<8;++i)b.push_back(static_cast<std::uint8_t>(v>>(i*8)));}
+void put_string(Bytes& b,const std::string& s){if(s.size()>kMaxStringBytes)throw std::runtime_error("Registry string exceeds limit");put_u32(b,static_cast<std::uint32_t>(s.size()));b.insert(b.end(),s.begin(),s.end());}
+void put_tensor(Bytes& b,const Tensor& t){if(t.rank()==0||t.rank()>8||t.size()>kMaxTensorElements)throw std::runtime_error("Tensor exceeds registry limits");put_u32(b,static_cast<std::uint32_t>(t.rank()));for(auto d:t.shape())put_u64(b,d);put_u64(b,t.size());for(float v:t.values())put_u32(b,std::bit_cast<std::uint32_t>(v));}
+class Reader{
 public:
-    explicit Reader(const Bytes& bytes) : bytes_(bytes) {}
-    std::uint32_t u32() {
-        require(4); std::uint32_t v = 0;
-        for (unsigned i = 0; i < 4; ++i) v |= static_cast<std::uint32_t>(bytes_[position_++]) << (i * 8);
-        return v;
-    }
-    std::uint64_t u64() {
-        require(8); std::uint64_t v = 0;
-        for (unsigned i = 0; i < 8; ++i) v |= static_cast<std::uint64_t>(bytes_[position_++]) << (i * 8);
-        return v;
-    }
-    std::string string() {
-        const auto size = u32();
-        if (size > kMaxStringBytes) throw std::runtime_error("Registry string exceeds limit");
-        require(size);
-        std::string value(bytes_.begin() + static_cast<std::ptrdiff_t>(position_),
-                          bytes_.begin() + static_cast<std::ptrdiff_t>(position_ + size));
-        position_ += size;
-        return value;
-    }
-    Tensor tensor() {
-        const auto rank = u32();
-        if (rank == 0 || rank > 8) throw std::runtime_error("Invalid tensor rank in registry");
-        std::vector<std::size_t> shape;
-        shape.reserve(rank);
-        std::uint64_t expected = 1;
-        for (std::uint32_t i = 0; i < rank; ++i) {
-            const auto dim = u64();
-            if (dim == 0 || dim > kMaxTensorElements || expected > kMaxTensorElements / dim)
-                throw std::runtime_error("Tensor dimensions exceed registry limits");
-            expected *= dim;
-            shape.push_back(static_cast<std::size_t>(dim));
-        }
-        const auto count = u64();
-        if (count != expected || count > kMaxTensorElements)
-            throw std::runtime_error("Tensor element count mismatch");
-        if (count > remaining() / 4) throw std::runtime_error("Truncated tensor payload");
-        std::vector<float> values;
-        values.reserve(static_cast<std::size_t>(count));
-        for (std::uint64_t i = 0; i < count; ++i)
-            values.push_back(std::bit_cast<float>(u32()));
-        return Tensor(std::move(shape), std::move(values));
-    }
-    void finish() const {
-        if (position_ != bytes_.size()) throw std::runtime_error("Unexpected trailing registry data");
-    }
+ explicit Reader(const Bytes& b):b_(b){}
+ std::uint32_t u32(){require(4);std::uint32_t v=0;for(unsigned i=0;i<4;++i)v|=static_cast<std::uint32_t>(b_[p_++])<<(i*8);return v;}
+ std::uint64_t u64(){require(8);std::uint64_t v=0;for(unsigned i=0;i<8;++i)v|=static_cast<std::uint64_t>(b_[p_++])<<(i*8);return v;}
+ std::string string(){auto n=u32();if(n>kMaxStringBytes)throw std::runtime_error("Registry string exceeds limit");require(n);std::string s(b_.begin()+static_cast<std::ptrdiff_t>(p_),b_.begin()+static_cast<std::ptrdiff_t>(p_+n));p_+=n;return s;}
+ Tensor tensor(){auto rank=u32();if(!rank||rank>8)throw std::runtime_error("Invalid tensor rank");std::vector<std::size_t> shape;std::uint64_t count=1;for(std::uint32_t i=0;i<rank;++i){auto d=u64();if(!d||d>kMaxTensorElements||count>kMaxTensorElements/d)throw std::runtime_error("Tensor dimensions exceed limits");count*=d;shape.push_back(static_cast<std::size_t>(d));}if(u64()!=count||count>remaining()/4)throw std::runtime_error("Tensor element count mismatch");std::vector<float> values;values.reserve(static_cast<std::size_t>(count));for(std::uint64_t i=0;i<count;++i)values.push_back(std::bit_cast<float>(u32()));return Tensor(std::move(shape),std::move(values));}
+ void finish()const{if(p_!=b_.size())throw std::runtime_error("Unexpected trailing registry data");}
 private:
-    const Bytes& bytes_;
-    std::size_t position_{0};
-    void require(std::uint64_t count) const {
-        if (count > bytes_.size() - position_) throw std::runtime_error("Truncated registry artifact");
-    }
-    std::size_t remaining() const noexcept { return bytes_.size() - position_; }
+ const Bytes& b_;std::size_t p_{0};void require(std::uint64_t n)const{if(n>b_.size()-p_)throw std::runtime_error("Truncated registry artifact");}std::size_t remaining()const{return b_.size()-p_;}
 };
-
-std::uint64_t checksum(const Bytes& bytes) noexcept {
-    std::uint64_t hash = 14695981039346656037ULL;
-    for (const auto byte : bytes) { hash ^= byte; hash *= 1099511628211ULL; }
-    return hash;
-}
-
-void write_artifact(const std::filesystem::path& path, const std::array<char, 8>& magic,
-                    const Bytes& payload) {
-    if (payload.size() > kMaxArtifactBytes) throw std::runtime_error("Registry artifact exceeds size limit");
-    const auto temporary = path.string() + ".tmp";
-    std::ofstream stream(temporary, std::ios::binary | std::ios::trunc);
-    if (!stream) throw std::runtime_error("Cannot create registry artifact: " + temporary);
-    stream.write(magic.data(), static_cast<std::streamsize>(magic.size()));
-    Bytes header;
-    put_u32(header, kSchemaVersion);
-    put_u64(header, payload.size());
-    put_u64(header, checksum(payload));
-    stream.write(reinterpret_cast<const char*>(header.data()), static_cast<std::streamsize>(header.size()));
-    if (!payload.empty())
-        stream.write(reinterpret_cast<const char*>(payload.data()), static_cast<std::streamsize>(payload.size()));
-    stream.close();
-    if (!stream) throw std::runtime_error("Failed writing registry artifact: " + temporary);
-    std::error_code ec;
-    std::filesystem::rename(temporary, path, ec);
-    if (ec) {
-        std::filesystem::remove(temporary);
-        throw std::runtime_error("Cannot commit registry artifact: " + ec.message());
-    }
-}
-
-Bytes read_artifact(const std::filesystem::path& path, const std::array<char, 8>& magic) {
-    std::error_code ec;
-    const auto file_size = std::filesystem::file_size(path, ec);
-    if (ec || file_size < 28 || file_size > kMaxArtifactBytes + 28)
-        throw std::runtime_error("Invalid registry artifact size: " + path.string());
-    std::ifstream stream(path, std::ios::binary);
-    if (!stream) throw std::runtime_error("Cannot open registry artifact: " + path.string());
-    std::array<char, 8> actual{};
-    stream.read(actual.data(), static_cast<std::streamsize>(actual.size()));
-    if (actual != magic) throw std::runtime_error("Registry artifact magic mismatch");
-    Bytes header(20);
-    stream.read(reinterpret_cast<char*>(header.data()), static_cast<std::streamsize>(header.size()));
-    if (!stream) throw std::runtime_error("Truncated registry header");
-    Reader header_reader(header);
-    const auto schema = header_reader.u32();
-    const auto payload_size = header_reader.u64();
-    const auto expected_checksum = header_reader.u64();
-    header_reader.finish();
-    if (schema != kSchemaVersion) throw std::runtime_error("Unsupported registry schema version");
-    if (payload_size != file_size - 28 || payload_size > kMaxArtifactBytes)
-        throw std::runtime_error("Registry payload length mismatch");
-    Bytes payload(static_cast<std::size_t>(payload_size));
-    if (!payload.empty()) stream.read(reinterpret_cast<char*>(payload.data()), static_cast<std::streamsize>(payload.size()));
-    if (!stream || checksum(payload) != expected_checksum)
-        throw std::runtime_error("Registry checksum mismatch or truncated payload");
-    return payload;
-}
-
-std::string version_string(const ModelMetadata& metadata) {
-    return std::to_string(metadata.version_major) + "." +
-        std::to_string(metadata.version_minor) + "." + std::to_string(metadata.version_patch);
-}
-void validate_component(const std::string& value, const char* label) {
-    if (value.empty() || value == "." || value == ".." || value.size() > 128)
-        throw std::invalid_argument(std::string("Invalid ") + label);
-    for (const unsigned char c : value)
-        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-              (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.'))
-            throw std::invalid_argument(std::string("Unsafe character in ") + label);
-}
-std::filesystem::path version_path(const std::filesystem::path& root,
-                                   const std::string& id, const std::string& version) {
-    validate_component(id, "model id");
-    validate_component(version, "model version");
-    return root / id / version;
-}
-
-constexpr std::array<char, 8> kManifestMagic{'N','X','M','A','N','I','F','1'};
-constexpr std::array<char, 8> kConfigMagic{'N','X','C','F','G','0','0','1'};
-constexpr std::array<char, 8> kWeightsMagic{'N','X','W','E','I','G','H','1'};
-
+std::uint64_t checksum(const Bytes& b){std::uint64_t h=14695981039346656037ULL;for(auto x:b){h^=x;h*=1099511628211ULL;}return h;}
+void write_artifact(const std::filesystem::path& path,const std::array<char,8>& magic,const Bytes& payload){
+ if(payload.size()>kMaxArtifactBytes)throw std::runtime_error("Artifact exceeds size limit");auto tmp=path.string()+".tmp";std::ofstream f(tmp,std::ios::binary|std::ios::trunc);if(!f)throw std::runtime_error("Cannot create artifact: "+tmp);f.write(magic.data(),8);Bytes h;put_u32(h,kSchemaVersion);put_u64(h,payload.size());put_u64(h,checksum(payload));f.write(reinterpret_cast<const char*>(h.data()),static_cast<std::streamsize>(h.size()));if(!payload.empty())f.write(reinterpret_cast<const char*>(payload.data()),static_cast<std::streamsize>(payload.size()));f.close();if(!f)throw std::runtime_error("Artifact write failed");std::error_code ec;std::filesystem::rename(tmp,path,ec);if(ec){std::filesystem::remove(tmp);throw std::runtime_error("Artifact commit failed: "+ec.message());}}
+Bytes read_artifact(const std::filesystem::path& path,const std::array<char,8>& magic){
+ std::error_code ec;auto size=std::filesystem::file_size(path,ec);if(ec||size<28||size>kMaxArtifactBytes+28)throw std::runtime_error("Invalid artifact size");std::ifstream f(path,std::ios::binary);if(!f)throw std::runtime_error("Cannot open artifact");std::array<char,8> got{};f.read(got.data(),8);if(!f||got!=magic)throw std::runtime_error("Artifact magic mismatch");Bytes hb(20);f.read(reinterpret_cast<char*>(hb.data()),20);Reader hr(hb);auto schema=hr.u32();auto n=hr.u64();auto hash=hr.u64();hr.finish();if(schema!=kSchemaVersion||n!=size-28||n>kMaxArtifactBytes)throw std::runtime_error("Artifact header mismatch");Bytes payload(static_cast<std::size_t>(n));if(n)f.read(reinterpret_cast<char*>(payload.data()),static_cast<std::streamsize>(n));if(!f||checksum(payload)!=hash)throw std::runtime_error("Artifact checksum mismatch");return payload;}
+std::string version_string(const ModelMetadata&m){return std::to_string(m.version_major)+"."+std::to_string(m.version_minor)+"."+std::to_string(m.version_patch);}
+void validate_component(const std::string&s,const char* label){if(s.empty()||s=="."||s==".."||s.size()>128)throw std::invalid_argument(std::string("Invalid ")+label);for(unsigned char c:s)if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c=='.'))throw std::invalid_argument(std::string("Unsafe ")+label);}
+std::filesystem::path version_path(const std::filesystem::path&r,const std::string&id,const std::string&v){validate_component(id,"model id");validate_component(v,"model version");return r/id/v;}
+void write_manifest(const std::filesystem::path& dir,const ModelMetadata&m){Bytes b;put_string(b,m.id);put_string(b,m.name);put_string(b,m.task);put_string(b,m.architecture);put_u32(b,m.version_major);put_u32(b,m.version_minor);put_u32(b,m.version_patch);write_artifact(dir/"model.nxm",kManifestMagic,b);}
+ModelMetadata read_manifest(const std::filesystem::path& dir){Reader r(read_artifact(dir/"model.nxm",kManifestMagic));ModelMetadata m;m.id=r.string();m.name=r.string();m.task=r.string();m.architecture=r.string();m.version_major=r.u32();m.version_minor=r.u32();m.version_patch=r.u32();r.finish();if(m.id.empty()||m.name.empty())throw std::runtime_error("Invalid manifest");return m;}
+void validate_metadata(const ModelMetadata&m,const char*a){validate_component(m.id,"model id");if(m.name.empty()||m.architecture!=a)throw std::invalid_argument(std::string("Expected named ")+a+" model metadata");}
+template<class Fn>std::filesystem::path publish(const std::filesystem::path&root,const ModelMetadata&m,Fn fn){auto dst=version_path(root,m.id,version_string(m));if(std::filesystem::exists(dst))throw std::runtime_error("Model versions are immutable; version already exists");auto tmp=dst;tmp+=".staging";std::error_code ec;std::filesystem::remove_all(tmp,ec);std::filesystem::create_directories(tmp);try{write_manifest(tmp,m);fn(tmp);std::filesystem::create_directories(dst.parent_path());std::filesystem::rename(tmp,dst);}catch(...){std::filesystem::remove_all(tmp,ec);throw;}return dst;}
 } // namespace
 
-ModelRegistry::ModelRegistry(std::filesystem::path root) : root_(std::move(root)) {
-    if (root_.empty()) throw std::invalid_argument("Model registry root cannot be empty");
-}
-
-std::filesystem::path ModelRegistry::save_mlp(const ModelMetadata& metadata, const MLP& model) const {
-    validate_component(metadata.id, "model id");
-    if (metadata.name.empty() || metadata.architecture != "MLP")
-        throw std::invalid_argument("Registry requires a named MLP model");
-    const auto destination = version_path(root_, metadata.id, version_string(metadata));
-    if (std::filesystem::exists(destination))
-        throw std::runtime_error("Model versions are immutable; version already exists");
-    auto staging = destination;
-    staging += ".staging";
-    std::error_code ec;
-    std::filesystem::remove_all(staging, ec);
-    std::filesystem::create_directories(staging);
-
-    try {
-        Bytes manifest;
-        put_string(manifest, metadata.id); put_string(manifest, metadata.name);
-        put_string(manifest, metadata.task); put_string(manifest, metadata.architecture);
-        put_u32(manifest, metadata.version_major); put_u32(manifest, metadata.version_minor);
-        put_u32(manifest, metadata.version_patch);
-        write_artifact(staging / "model.nxm", kManifestMagic, manifest);
-
-        Bytes config;
-        put_u64(config, model.input_features());
-        put_u64(config, model.hidden_features());
-        put_u64(config, model.output_features());
-        write_artifact(staging / "model.nxcfg", kConfigMagic, config);
-
-        const auto parameters = model.parameters();
-        if (parameters.size() != 4) throw std::runtime_error("Unexpected MLP parameter layout");
-        Bytes weights;
-        put_u32(weights, static_cast<std::uint32_t>(parameters.size()));
-        for (const auto* parameter : parameters) put_tensor(weights, parameter->data());
-        write_artifact(staging / "model.nxw", kWeightsMagic, weights);
-
-        std::filesystem::create_directories(destination.parent_path());
-        std::filesystem::rename(staging, destination);
-    } catch (...) {
-        std::filesystem::remove_all(staging, ec);
-        throw;
-    }
-    return destination;
-}
-
-RegisteredMLP ModelRegistry::load_mlp(const std::string& model_id, const std::string& version) const {
-    const auto directory = version_path(root_, model_id, version);
-    const auto manifest_bytes = read_artifact(directory / "model.nxm", kManifestMagic);
-    Reader manifest(manifest_bytes);
-    ModelMetadata metadata;
-    metadata.id = manifest.string(); metadata.name = manifest.string();
-    metadata.task = manifest.string(); metadata.architecture = manifest.string();
-    metadata.version_major = manifest.u32(); metadata.version_minor = manifest.u32();
-    metadata.version_patch = manifest.u32(); manifest.finish();
-    if (metadata.id != model_id || version_string(metadata) != version || metadata.architecture != "MLP")
-        throw std::runtime_error("Model manifest identity or architecture mismatch");
-
-    const auto config_bytes = read_artifact(directory / "model.nxcfg", kConfigMagic);
-    Reader config(config_bytes);
-    const auto input = config.u64(), hidden = config.u64(), output = config.u64();
-    config.finish();
-    if (input == 0 || hidden == 0 || output == 0 ||
-        input > kMaxTensorElements || hidden > kMaxTensorElements || output > kMaxTensorElements)
-        throw std::runtime_error("Invalid MLP dimensions in model config");
-
-    const auto weights_bytes = read_artifact(directory / "model.nxw", kWeightsMagic);
-    Reader weights(weights_bytes);
-    if (weights.u32() != 4) throw std::runtime_error("Unexpected MLP weight count");
-    std::array<Tensor, 4> tensors{weights.tensor(), weights.tensor(), weights.tensor(), weights.tensor()};
-    weights.finish();
-    if (tensors[0].shape() != std::vector<std::size_t>{static_cast<std::size_t>(input), static_cast<std::size_t>(hidden)} ||
-        tensors[1].shape() != std::vector<std::size_t>{static_cast<std::size_t>(hidden)} ||
-        tensors[2].shape() != std::vector<std::size_t>{static_cast<std::size_t>(hidden), static_cast<std::size_t>(output)} ||
-        tensors[3].shape() != std::vector<std::size_t>{static_cast<std::size_t>(output)})
-        throw std::runtime_error("MLP weight shapes do not match architecture config");
-
-    auto model = std::make_unique<MLP>(static_cast<std::size_t>(input),
-        static_cast<std::size_t>(hidden), static_cast<std::size_t>(output), 1);
-    auto parameters = model->parameters();
-    for (std::size_t i = 0; i < parameters.size(); ++i)
-        parameters[i]->set_data(std::move(tensors[i]));
-    return {std::move(metadata), std::move(model), directory};
-}
-
-std::vector<std::string> ModelRegistry::versions(const std::string& model_id) const {
-    validate_component(model_id, "model id");
-    std::vector<std::string> result;
-    const auto directory = root_ / model_id;
-    if (!std::filesystem::exists(directory)) return result;
-    for (const auto& entry : std::filesystem::directory_iterator(directory)) {
-        if (entry.is_directory() && std::filesystem::is_regular_file(entry.path() / "model.nxm"))
-            result.push_back(entry.path().filename().string());
-    }
-    std::sort(result.begin(), result.end());
-    return result;
-}
-
+ModelRegistry::ModelRegistry(std::filesystem::path root):root_(std::move(root)){if(root_.empty())throw std::invalid_argument("Registry root cannot be empty");}
+std::filesystem::path ModelRegistry::save_mlp(const ModelMetadata&m,const MLP& model)const{
+ validate_metadata(m,"MLP");return publish(root_,m,[&](const auto&d){Bytes c;put_u64(c,model.input_features());put_u64(c,model.hidden_features());put_u64(c,model.output_features());write_artifact(d/"model.nxcfg",kConfigMagic,c);auto ps=model.parameters();if(ps.size()!=4)throw std::runtime_error("Unexpected MLP parameter layout");Bytes w;put_u32(w,4);for(auto*p:ps)put_tensor(w,p->data());write_artifact(d/"model.nxw",kWeightsMagic,w);});}
+RegisteredMLP ModelRegistry::load_mlp(const std::string&id,const std::string&v)const{
+ auto d=version_path(root_,id,v);auto m=read_manifest(d);if(m.id!=id||version_string(m)!=v||m.architecture!="MLP")throw std::runtime_error("Model identity or architecture mismatch");Reader c(read_artifact(d/"model.nxcfg",kConfigMagic));auto in=c.u64(),hidden=c.u64(),out=c.u64();c.finish();if(!in||!hidden||!out||in>kMaxTensorElements||hidden>kMaxTensorElements||out>kMaxTensorElements)throw std::runtime_error("Invalid MLP dimensions");Reader w(read_artifact(d/"model.nxw",kWeightsMagic));if(w.u32()!=4)throw std::runtime_error("MLP weight count mismatch");std::array<Tensor,4> ts{w.tensor(),w.tensor(),w.tensor(),w.tensor()};w.finish();if(ts[0].shape()!=std::vector<std::size_t>{static_cast<std::size_t>(in),static_cast<std::size_t>(hidden)}||ts[1].shape()!=std::vector<std::size_t>{static_cast<std::size_t>(hidden)}||ts[2].shape()!=std::vector<std::size_t>{static_cast<std::size_t>(hidden),static_cast<std::size_t>(out)}||ts[3].shape()!=std::vector<std::size_t>{static_cast<std::size_t>(out)})throw std::runtime_error("MLP weight shape mismatch");auto model=std::make_unique<MLP>(static_cast<std::size_t>(in),static_cast<std::size_t>(hidden),static_cast<std::size_t>(out),1);auto ps=model->parameters();for(std::size_t i=0;i<ps.size();++i)ps[i]->set_data(std::move(ts[i]));return{std::move(m),std::move(model),d};}
+std::filesystem::path ModelRegistry::save_sequential(const ModelMetadata&m,const SequentialModel&model)const{
+ validate_metadata(m,"Sequential");if(!model.layer_count()||model.layer_count()>kMaxLayers)throw std::invalid_argument("Sequential layer count exceeds limit");return publish(root_,m,[&](const auto&d){Bytes c;put_u64(c,model.input_features());put_u32(c,static_cast<std::uint32_t>(model.layer_count()));for(const auto&l:model.configuration()){put_u64(c,l.units);put_u32(c,static_cast<std::uint32_t>(l.activation));}write_artifact(d/"model.nxcfg",kConfigMagic,c);auto ps=model.parameters();if(ps.size()!=model.layer_count()*2)throw std::runtime_error("Sequential parameter layout mismatch");Bytes w;put_u32(w,static_cast<std::uint32_t>(ps.size()));for(auto*p:ps)put_tensor(w,p->data());write_artifact(d/"model.nxw",kWeightsMagic,w);});}
+RegisteredSequential ModelRegistry::load_sequential(const std::string&id,const std::string&v)const{
+ auto d=version_path(root_,id,v);auto m=read_manifest(d);if(m.id!=id||version_string(m)!=v||m.architecture!="Sequential")throw std::runtime_error("Model identity or architecture mismatch");Reader c(read_artifact(d/"model.nxcfg",kConfigMagic));auto input=c.u64();auto count=c.u32();if(!input||input>kMaxTensorElements||!count||count>kMaxLayers)throw std::runtime_error("Invalid Sequential architecture");std::vector<DenseLayerConfig> cfg;cfg.reserve(count);for(std::uint32_t i=0;i<count;++i){auto units=c.u64();auto act=c.u32();if(!units||units>kMaxTensorElements||act>static_cast<std::uint32_t>(ActivationKind::Softmax))throw std::runtime_error("Invalid Sequential layer config");cfg.push_back({static_cast<std::size_t>(units),static_cast<ActivationKind>(act)});}c.finish();Reader w(read_artifact(d/"model.nxw",kWeightsMagic));if(w.u32()!=count*2U)throw std::runtime_error("Sequential weight count mismatch");std::vector<Tensor> ts;ts.reserve(count*2U);for(std::uint32_t i=0;i<count*2U;++i)ts.push_back(w.tensor());w.finish();auto model=std::make_unique<SequentialModel>(static_cast<std::size_t>(input),cfg,1);auto ps=model->parameters();if(ps.size()!=ts.size())throw std::runtime_error("Sequential parameter count mismatch");for(std::size_t i=0;i<ps.size();++i){if(ps[i]->data().shape()!=ts[i].shape())throw std::runtime_error("Sequential weight shape mismatch");ps[i]->set_data(std::move(ts[i]));}return{std::move(m),std::move(model),d};}
+ModelMetadata ModelRegistry::read_metadata(const std::string&id,const std::string&v)const{auto d=version_path(root_,id,v);auto m=read_manifest(d);if(m.id!=id||version_string(m)!=v)throw std::runtime_error("Manifest identity mismatch");return m;}
+std::vector<std::string> ModelRegistry::model_ids()const{std::vector<std::string> out;if(!std::filesystem::exists(root_))return out;for(const auto&e:std::filesystem::directory_iterator(root_))if(e.is_directory()){auto id=e.path().filename().string();try{validate_component(id,"model id");out.push_back(id);}catch(const std::invalid_argument&){}}std::sort(out.begin(),out.end());return out;}
+std::vector<std::string> ModelRegistry::versions(const std::string&id)const{validate_component(id,"model id");std::vector<std::string> out;auto d=root_/id;if(!std::filesystem::exists(d))return out;for(const auto&e:std::filesystem::directory_iterator(d)){if(!e.is_directory())continue;try{auto m=read_manifest(e.path());if(m.id==id&&version_string(m)==e.path().filename().string())out.push_back(e.path().filename().string());}catch(const std::exception&){}}std::sort(out.begin(),out.end());return out;}
 } // namespace nexcomp::models
