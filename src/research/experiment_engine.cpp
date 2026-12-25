@@ -40,6 +40,7 @@ std::string serialize(const ExperimentReport& report,
         << "Inputs: " << definition.inputs << "\n"
         << "Input fingerprint: " << report.input_fingerprint << "\n"
         << "Status: " << to_string(report.status) << "\n"
+        << "Acceptance criteria met: " << (report.acceptance_criteria_met ? "yes" : "no") << "\n"
         << "Exit code: " << report.exit_code << "\n"
         << "Duration ms: " << report.duration_ms << "\n"
         << "Environment: " << report.environment << "\n"
@@ -84,6 +85,7 @@ std::vector<ExperimentReport> ExperimentEngine::run(
 
     std::vector<ExperimentReport> reports;
     reports.reserve(experiments.size());
+    const auto base_sequence = memory_.stats().first;
     std::size_t sequence = 0;
     for (const auto& definition : experiments) {
         if (definition.id.empty() || definition.hypothesis_id != hypothesis.id ||
@@ -101,7 +103,7 @@ std::vector<ExperimentReport> ExperimentEngine::run(
         report.input_fingerprint = fingerprint(definition);
         report.run_id = "experiment-run/" +
             hex_hash(definition.id + "|" + report.input_fingerprint + "|" +
-                     std::to_string(sequence++));
+                     std::to_string(base_sequence + sequence++));
         try {
             auto execution = runner(definition, limits.max_duration_ms);
             report.exit_code = execution.exit_code;
@@ -123,8 +125,8 @@ std::vector<ExperimentReport> ExperimentEngine::run(
                 if (report.diagnostic.empty())
                     report.diagnostic = "Runner did not complete the experiment.";
             } else {
-                report.status = execution.acceptance_criteria_met
-                    ? ExperimentStatus::Completed : ExperimentStatus::Inconclusive;
+                report.status = ExperimentStatus::Completed;
+                report.acceptance_criteria_met = execution.acceptance_criteria_met;
                 const auto polarity = execution.acceptance_criteria_met
                     ? EvidencePolarity::Supports : EvidencePolarity::Refutes;
                 std::string statement = "Experiment '" + definition.title +
