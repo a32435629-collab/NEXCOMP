@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <string>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -41,6 +42,7 @@ public:
     [[nodiscard]] std::vector<MemoryEntry> recall(
         const std::string& query, std::size_t limit = 10) const;
     [[nodiscard]] std::vector<MemoryEntry> list(std::size_t limit = 50) const;
+    [[nodiscard]] std::optional<MemoryEntry> find_by_key(const std::string& key) const;
     [[nodiscard]] bool relate(const std::string& from_key,
                               const std::string& relation,
                               const std::string& to_key);
