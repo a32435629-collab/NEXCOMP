@@ -44,7 +44,7 @@ int main() {
     CrossLanguageIntelligenceOptions include_single;
     include_single.include_single_language_symbols = true;
     const auto expanded = CrossLanguageIntelligence{}.analyze(code, include_single);
-    assert(expanded.concepts.size() == 4);
+    assert(expanded.concepts.size() == 5);
 
     CrossLanguageIntelligenceOptions limited;
     limited.max_concepts = 1;
