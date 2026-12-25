@@ -18,13 +18,22 @@ namespace nexcomp::msvc {
 namespace {
 
 std::string env_value(const char* name) {
+#ifdef _WIN32
+    char* value = nullptr;
+    size_t length = 0;
+    if (_dupenv_s(&value, &length, name) != 0 || value == nullptr) return {};
+    std::string result(value);
+    std::free(value);
+    return result;
+#else
     if (const char* value = std::getenv(name)) return value;
     return {};
+#endif
 }
 
-bool is_directory(const std::filesystem::path& path) {
+bool path_is_directory(const std::filesystem::path& path) {
     std::error_code ec;
-    return std::filesystem::is_directory(path, ec);
+    return std::filesystem::path_is_directory(path, ec);
 }
 
 std::string version_of(const std::filesystem::path& path) {
@@ -61,17 +70,17 @@ BinaryVersion read_version(const std::filesystem::path& path) {
 
 void add_unique(std::vector<std::filesystem::path>& paths,
                 const std::filesystem::path& candidate) {
-    if (candidate.empty() || !is_directory(candidate)) return;
+    if (candidate.empty() || !path_is_directory(candidate)) return;
     const auto normalized = candidate.lexically_normal();
     if (std::find(paths.begin(), paths.end(), normalized) == paths.end())
         paths.push_back(normalized);
 }
 
 std::filesystem::path toolsets_directory(const std::filesystem::path& root) {
-    if (root.filename() == "MSVC" && is_directory(root)) return root;
+    if (root.filename() == "MSVC" && path_is_directory(root)) return root;
     const auto candidate = root / "VC" / "Tools" / "MSVC";
-    if (is_directory(candidate)) return candidate;
-    if (is_directory(root / "Tools" / "MSVC")) return root / "Tools" / "MSVC";
+    if (path_is_directory(candidate)) return candidate;
+    if (path_is_directory(root / "Tools" / "MSVC")) return root / "Tools" / "MSVC";
     return {};
 }
 
@@ -89,7 +98,7 @@ void scan_toolset(const std::filesystem::path& toolset_root,
 
     std::error_code ec;
     for (const auto& host_entry : std::filesystem::directory_iterator(toolset_root / "bin", ec)) {
-        if (ec || !host_entry.is_directory()) continue;
+        if (ec || !host_entry.path_is_directory()) continue;
         const auto host_name = host_entry.path().filename().string();
         if (host_name.rfind("Host", 0) != 0) continue;
         const auto host_arch = host_name.substr(4);
@@ -97,7 +106,7 @@ void scan_toolset(const std::filesystem::path& toolset_root,
         for (const auto target_arch_view : architectures) {
             const std::string target_arch(target_arch_view);
             const auto target_dir = host_entry.path() / target_arch;
-            if (!is_directory(target_dir)) continue;
+            if (!path_is_directory(target_dir)) continue;
 
             for (const auto tool_name_view : tool_names) {
                 const std::string tool_name(tool_name_view);
@@ -147,7 +156,7 @@ ToolchainReport scan_local_toolchains(const std::filesystem::path& explicit_root
         report.visual_studio_roots.push_back(root);
         std::error_code ec;
         for (const auto& entry : std::filesystem::directory_iterator(directory, ec)) {
-            if (ec || !entry.is_directory()) continue;
+            if (ec || !entry.path_is_directory()) continue;
             if (!scanned_toolsets.insert(entry.path().lexically_normal()).second) continue;
             ToolsetInstallation installation;
             scan_toolset(entry.path(), installation);
@@ -164,7 +173,7 @@ ToolchainReport scan_local_toolchains(const std::filesystem::path& explicit_root
     for (const auto& lib_root : report.windows_sdk_versions) {
         std::error_code ec;
         for (const auto& entry : std::filesystem::directory_iterator(lib_root, ec)) {
-            if (ec || !entry.is_directory()) continue;
+            if (ec || !entry.path_is_directory()) continue;
             sdk_versions.push_back(entry.path());
         }
     }
