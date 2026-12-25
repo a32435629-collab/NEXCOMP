@@ -11,7 +11,7 @@ std::string normalize(std::string value) {
     std::string out;
     out.reserve(value.size());
     for (unsigned char c : value)
-        if (std::isalnum(c)) out.push_back(static_cast<char>(std::tolower(c)));
+        if (std::isalnum(c) || c == '+' || c == '#')\n            out.push_back(static_cast<char>(std::tolower(c)));
     return out;
 }
 
