@@ -19,9 +19,9 @@ int main() {
         KnowledgeBase db(db_path);
         const std::string claim =
             "Rust ownership is a memory management system that guarantees memory safety without garbage collection.";
-        assert(db.save("https://doc-a.example/rust", "Rust memory model", claim + " Additional documentation text that is sufficiently long for indexing."));
-        assert(db.save("https://doc-b.example/rust", "Rust ownership", claim + " More documentation text that is sufficiently long for indexing."));
-        assert(db.save("https://doc-c.example/rust", "Rust syntax",
+        assert(db.save("https://a.doc.rust-lang.org/rust", "Rust memory model", claim + " Additional documentation text that is sufficiently long for indexing."));
+        assert(db.save("https://b.doc.rust-lang.org/rust", "Rust ownership", claim + " More documentation text that is sufficiently long for indexing."));
+        assert(db.save("https://c.doc.rust-lang.org/rust", "Rust syntax",
             "Rust syntax defines expressions and statements using a grammar that describes valid source code. This documentation text is long enough to be indexed and describes the syntax rules in additional detail for the language learner."));
         const auto first = AutonomousLanguageLearningEngine{}.learn(db, "rust", versions_path);
         assert(first.documents_examined == 3);
