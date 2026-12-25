@@ -598,6 +598,7 @@ void console_help() {
         << "  research msvc         Run the MSVC research workflow\n"
         << "  learn msvc            Alias for research msvc\n"
         << "  research web <url>    Crawl a bounded same-origin site\n"
+        << "  research plan <goal>  Build and persist an autonomous research plan\n"
         << "  discover <topic>      Discover official documentation and GitHub repositories\n"
         << "  analyze-repo <owner/name>  Analyze a public GitHub repository\n"
         << "  research discover <topic>  Discover and crawl candidate sources\n"
@@ -641,7 +642,7 @@ int run_console(KnowledgeBase& db) {
                 std::system("clear");
 #endif
             } else if (command == "research" || command == "learn") {
-                if (rest.rfind("plan ", 0) == 0) {
+                if (rest == "plan" || rest.rfind("plan ", 0) == 0) {
                     const auto objective = rest.substr(5);
                     if (objective.empty()) std::cout << "Usage: research plan <objective>\n";
                     else (void)plan_research(db, objective);
@@ -780,7 +781,8 @@ int run_cli(int argc, char** argv) {
         KnowledgeBase db(db_path());
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "research" || command == "learn") {
-            if (argc >= 4 && std::string(argv[2]) == "plan") {
+            if (argc >= 3 && std::string(argv[2]) == "plan") {
+                if (argc < 4) { std::cerr << "Usage: nexcomp research plan <objective>\\n"; return 2; }
                 std::string objective;
                 for (int i = 3; i < argc; ++i) {
                     if (!objective.empty()) objective += ' ';
