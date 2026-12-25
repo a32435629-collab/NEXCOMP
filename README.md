@@ -238,3 +238,13 @@ Run:
     .\build-ninja\nexcomp.exe memory context "C++ RAII resource lifetime"
 
 The retrieval score is a deterministic ranking heuristic, not a calibrated probability or true semantic understanding. Related memories are included because an explicit graph edge connects them; they are not presented as independently matching facts. No external LLM or Python runtime is used.
+
+## Stage 27 — Knowledge Graph & Relationship Intelligence
+
+The native `KnowledgeGraphAnalyzer` inspects explicit relationships stored in persistent memory. It reports bounded node/edge sets, relation-type frequencies, connected components, isolated memories, directed-cycle back-edges, node degree and normalized degree centrality, plus a ranked hotspot list. Duplicate keys that make an edge endpoint ambiguous are excluded from graph resolution and reported.
+
+Run:
+
+    .\build-ninja\nexcomp.exe memory graph
+
+Edges remain explicit stored assertions; graph structure does not prove semantic correctness. Cycle reporting counts DFS back-edges, not strongly connected components. Analysis is deterministic and bounded by configurable node/edge limits. No Python or external LLM is used.
