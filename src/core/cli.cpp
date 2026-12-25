@@ -58,6 +58,8 @@ void help() {
         << "  nexcomp research experiments            List recorded experiment runs\n"
         << "  nexcomp research intelligence [goal]    Synthesize findings and evidence patterns\n"
         << "  nexcomp self-monitor                   Inspect persistent system state\\n"
+        << "  nexcomp autoplan [objective]            Generate a state-aware task plan\\n"
+        << "  nexcomp autoplan --replan <plan-key>    Replan from a previous plan\\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
@@ -633,6 +635,7 @@ int plan_research(KnowledgeBase& db, const std::string& objective);
 int generate_hypotheses(KnowledgeBase& db, const std::string& objective);
 int list_experiments();
 int analyze_research_intelligence(const std::string& objective);
+int run_autonomous_planning(const std::string& objective, const std::string& previous_plan = {});
 
 int run_console(KnowledgeBase& db) {
 #ifdef _WIN32
@@ -688,7 +691,10 @@ int run_console(KnowledgeBase& db) {
                 if (rest.empty()) std::cout << "Usage: discover <topic>\n";
                 else (void)discover_sources(db, rest, false);
             } else if (command == "autoplan") {
-                (void)run_autonomous_planning(rest);
+                if (rest.rfind("--replan ", 0) == 0)
+                    (void)run_autonomous_planning({}, rest.substr(9));
+                else
+                    (void)run_autonomous_planning(rest);
             } else if (command == "memory") {
                 (void)memory_command(rest);
             } else if (command == "extract") {
@@ -936,6 +942,8 @@ int run_cli(int argc, char** argv) {
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "self-monitor") return run_self_monitoring();
         if (command == "autoplan") {
+            if (argc >= 4 && std::string(argv[2]) == "--replan")
+                return run_autonomous_planning({}, argv[3]);
             std::string objective;
             for (int i = 2; i < argc; ++i) {
                 if (!objective.empty()) objective += ' ';
