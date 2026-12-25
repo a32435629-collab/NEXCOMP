@@ -135,7 +135,11 @@ CodeAnalysisReport SourceCodeAnalyzer::analyze(
         }
         if (python && word == "def" &&
             ident_start(static_cast<unsigned char>(t[i + 1].text.empty() ? 0 : t[i + 1].text[0]))) {
-            add_symbol(t[i + 1].text, word == "def" ? "function" : "class", i, i + 1, true);
+            add_symbol(t[i + 1].text, "function", i, i + 1, true);
+            // A Python def signature is a declaration, not a call expression.
+            // Exclude its parameter list from the generic call-reference pass.
+            if (i + 2 < t.size() && t[i + 2].text == "(")
+                declaration_parens.insert(i + 2);
         }
         if (rust && word == "fn" &&
             ident_start(static_cast<unsigned char>(t[i + 1].text.empty() ? 0 : t[i + 1].text[0]))) {
