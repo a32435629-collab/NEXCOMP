@@ -17,7 +17,7 @@ struct ModelCreationRequest {
     float validation_fraction{0.2F};
     float test_fraction{0.2F};
     float minimum_accuracy{0.75F}; // classification quality gate
-    float maximum_test_loss{0.05F}; // regression quality gate
+    float maximum_test_loss{0.05F}; // regression validation-loss gate (legacy field name)
     TrainingOptions training;
 };
 
@@ -25,6 +25,7 @@ struct ModelCreationReport {
     bool published{false};
     std::string rejection_reason;
     float validation_loss{0.0F};
+    float validation_accuracy{0.0F};
     float test_loss{0.0F};
     float test_accuracy{0.0F};
     std::filesystem::path artifact_directory;
