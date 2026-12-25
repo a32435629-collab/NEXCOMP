@@ -5,6 +5,7 @@
 #include "nexcomp/research/architecture_analysis.hpp"
 #include "nexcomp/research/semantic_architecture.hpp"
 #include "nexcomp/research/deep_code_intelligence.hpp"
+#include "nexcomp/research/cross_language_intelligence.hpp"
 
 #include <cstddef>
 #include <functional>
@@ -51,6 +52,7 @@ struct RepositoryAnalysisReport {
     ArchitectureAnalysisReport architecture;
     SemanticArchitectureReport semantic_architecture;
     DeepCodeIntelligenceReport code_intelligence;
+    CrossLanguageIntelligenceReport cross_language_intelligence;
     std::size_t tree_entries{};
     std::size_t source_files{};
     std::size_t header_files{};
