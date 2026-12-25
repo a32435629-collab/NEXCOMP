@@ -11,7 +11,7 @@ NEXCOMP is a native C++20 autonomous research and machine-learning platform. Its
 - Interactive console and evidence-grounded local retrieval.
 - MSVC toolset compatibility checker.
 - Static local MSVC toolchain scanner (toolset versions, Host/Target architectures, compiler/linker utilities, file versions, Windows SDK version directories).
-- Bounded web research crawler with same-origin link traversal, robots.txt checks, page/depth limits and SQLite FTS5 indexing; deterministic knowledge extraction with source provenance, exact-text corroboration, simple negation conflict detection, fenced-code capture and provenance-backed training candidates; plus the curated MSVC research workflow.
+- Bounded web research crawler with same-origin link traversal, robots.txt checks, page/depth limits and SQLite FTS5 indexing; deterministic knowledge extraction with source provenance, exact-text corroboration, simple negation conflict detection, fenced-code capture and provenance-backed training candidates; a research-to-model autonomous learning loop with dataset-builder boundary and publication verification; plus the curated MSVC research workflow.
 - Model Factory: common model interface, model lifecycle/ownership, CPU tensors, reverse-mode autograd, SGD/Adam, Linear and MLP layers, stable Softmax, datasets, mini-batch loading, native training/evaluation, versioned model artifacts, runtime connectors and validated linear model pipelines, registry-backed automatic capability-gap discovery, and autonomous MLP/Sequential creation with held-out quality gates.
 - Model Factory design and implementation roadmap: [docs/model-factory.md](docs/model-factory.md).
 
@@ -63,3 +63,20 @@ Database: %USERPROFILE%\.nexcomp\knowledge.db; override with NEXCOMP_DB.
 ## Current limitations
 
 Web crawling is deliberately bounded to same-origin links and obeys a basic robots.txt policy; it is not a general search engine and does not yet discover seed URLs from open-web search providers. The current extraction pass is deterministic and heuristic: it selects sentence-shaped statements using lexical patterns, groups exact normalized text, detects only simple explicit negation pairs, and retains document URL/title/timestamp provenance in the report. Corroboration means matching text from at least two distinct hosts, not proof of semantic truth. Confidence is a transparent heuristic, not a calibrated probability. Code examples are captured from fenced blocks. Training candidates are generated in memory only from corroborated, non-conflicting statements; they are not yet persisted, semantically reviewed, or used to train model weights. Knowledge ingestion is not model-weight training. Web pages are untrusted input and are indexed as text only; NEXCOMP never executes downloaded content or bypasses access controls.
+
+
+## Stage 14 — Autonomous Learning Loop
+
+`AutonomousLearningLoop` connects the bounded web researcher, knowledge extractor, model capability discovery, domain-specific dataset preparation and the existing quality-gated model creator.
+
+The loop:
+1. Checks whether the requested capability is already present in the model registry and avoids duplicate work when it is.
+2. Runs bounded research against the supplied seed URLs (or an injected deterministic research provider).
+3. Extracts claims and retains provenance; only corroborated, non-conflicting examples are passed onward.
+4. Invokes a domain-specific dataset builder. This boundary is intentional: turning technical prose into numeric features and trustworthy labels is task-specific and must not be guessed by the generic loop.
+5. Trains with the existing native MLP/Sequential trainer and publishes only when the held-out quality gate passes.
+6. Re-runs registry discovery to verify the published capability.
+
+The public API is in `nexcomp/research/learning_loop.hpp`. A caller supplies `LearningGoal` and a `DatasetBuilder`; the latter receives only provenance-backed `TrainingExample` objects and returns an optional native `Dataset`. Research can also be injected for offline tests.
+
+This is an autonomous orchestration loop, not yet autonomous semantic labeling or general LLM self-training. It does not invent labels, convert arbitrary text into embeddings, train Transformers, or silently modify NEXCOMP source code. The current extractor's lexical and exact-text limitations still apply.
