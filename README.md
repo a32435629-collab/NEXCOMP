@@ -371,3 +371,20 @@ Run:
     .\\build-ninja\\nexcomp.exe research intelligence "compiler optimization"
 
 The report is persisted as a `research_insight` record and linked to the hypotheses it summarizes. The current synthesis is deterministic and lexical: recurring terms are co-occurrences, not semantic or causal discoveries. It does not authenticate sources, independently verify claims, or upgrade evidence confidence. All conclusions remain traceable to the underlying persistent records.
+
+
+## Stage 37 — Self-Monitoring Engine
+
+The native C++20 `SelfMonitoringEngine` performs a bounded audit of NEXCOMP's persistent memory:
+- Counts inspected records, distinct record kinds and stored relationships.
+- Identifies empty records and entries below a configurable confidence threshold.
+- Detects relationship endpoints absent from the inspected record window.
+- Reports the number of stored research plans, hypotheses, experiment runs and synthesized insights.
+- Produces severity-tagged findings and concrete follow-up recommendations.
+- Optionally persists an auditable monitoring snapshot in persistent memory.
+
+Run:
+
+    .\\build-ninja\\nexcomp.exe self-monitor
+
+The inspection is read-only apart from its optional report record. It does not monitor Windows processes, CPU/GPU telemetry, live model execution, network availability or source-code integrity. An endpoint missing from a bounded record window is reported as potentially orphaned, not automatically deleted or repaired. The engine never mutates application data during inspection.
