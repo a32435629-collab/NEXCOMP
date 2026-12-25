@@ -346,29 +346,29 @@ int study_language(KnowledgeBase& db, const std::string& name) {
 int learn_language(const KnowledgeBase& db, const std::string& name) {
     research::LanguageProfile profile;
     if (!research::LanguageKnowledgeEngine{}.resolve(name, profile)) {
-        std::cerr << "[NEXCOMP] Unknown language: " << name << "\\nUse: nexcomp languages\\n";
+        std::cerr << "[NEXCOMP] Unknown language: " << name << "\nUse: nexcomp languages\n";
         return 2;
     }
     const auto report = research::AutonomousLanguageLearningEngine{}.learn(
         db, profile.id, db_path() + ".language-versions.db");
     std::cout << "[NEXCOMP] Autonomous language learning: " << profile.name
-              << " [" << profile.id << "]\\n"
-              << "  Documents examined: " << report.documents_examined << "\\n"
-              << "  Facts extracted: " << report.candidate_facts << "\\n"
-              << "  Corroborated: " << report.corroborated_facts << "\\n"
-              << "  Unverified: " << report.unverified_facts << "\\n"
-              << "  Rejected: " << report.rejected_facts << "\\n"
-              << "  New knowledge revisions: " << report.new_versions << "\\n";
+              << " [" << profile.id << "]\n"
+              << "  Documents examined: " << report.documents_examined << "\n"
+              << "  Facts extracted: " << report.candidate_facts << "\n"
+              << "  Corroborated: " << report.corroborated_facts << "\n"
+              << "  Unverified: " << report.unverified_facts << "\n"
+              << "  Rejected: " << report.rejected_facts << "\n"
+              << "  New knowledge revisions: " << report.new_versions << "\n";
     for (const auto& fact : report.facts) {
         std::cout << "  [" << research::language_fact_category_name(fact.category) << "] "
                   << (fact.corroborated ? "CORROBORATED" : "UNVERIFIED")
                   << " v" << fact.version << " confidence=" << fact.confidence
-                  << " sources=" << fact.evidence.size() << " | " << fact.text << "\\n";
+                  << " sources=" << fact.evidence.size() << " | " << fact.text << "\n";
         for (const auto& evidence : fact.evidence)
-            std::cout << "    " << evidence.url << "\\n";
+            std::cout << "    " << evidence.url << "\n";
     }
     for (const auto& diagnostic : report.diagnostics)
-        std::cout << "  Note: " << diagnostic << "\\n";
+        std::cout << "  Note: " << diagnostic << "\n";
     return report.facts.empty() ? 1 : 0;
 }
 
