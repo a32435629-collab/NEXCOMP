@@ -56,6 +56,7 @@ void help() {
         << "  nexcomp research hypotheses <objective> Generate and rank testable hypotheses\n"
         << "  nexcomp research experiments            List recorded experiment runs\n"
         << "  nexcomp research intelligence [goal]    Synthesize findings and evidence patterns\n"
+        << "  nexcomp self-monitor                   Inspect persistent system state\\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
