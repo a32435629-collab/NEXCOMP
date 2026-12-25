@@ -34,9 +34,9 @@ int main() {
             http = true;
             assert(group.variants.size() == 2);
         }
-        if (concept.key == "callable:parsejson") {
+        if (group.key == "callable:parsejson") {
             parse = true;
-            assert(concept.variants.size() == 2);
+            assert(group.variants.size() == 2);
         }
     }
     assert(http && parse);
