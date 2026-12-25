@@ -20,6 +20,7 @@ add_library(nexcomp_models STATIC
     src/models/model_orchestrator.cpp
     src/models/model_discovery.cpp
     src/models/model_creation.cpp
+    src/models/autonomous_training.cpp
     src/models/text_dataset_builder.cpp
 )
 target_include_directories(nexcomp_models PUBLIC include)
