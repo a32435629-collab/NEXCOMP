@@ -123,6 +123,45 @@ int main() {
     assert(trainer.accuracy(classifier, class_split.test) > 0.90F);
     assert(std::isfinite(trainer.evaluate_classification_loss(classifier, class_split.test)));
 
+    // Builder creates arbitrary-depth dense networks and Trainer accepts the common interface.
+    ModelBuilder builder(2, 314);
+    builder.add_dense(12, ActivationKind::ReLU)
+           .add_dense(8, ActivationKind::Tanh)
+           .add_dense(3, ActivationKind::None);
+    auto sequential = builder.build();
+    assert(sequential.layer_count() == 3);
+    assert(sequential.input_features() == 2);
+    assert(sequential.output_features() == 3);
+    assert(sequential.parameters().size() == 6);
+    Variable sample_batch(Tensor({2, 2}, {0.1F, 0.2F, -0.3F, 0.4F}));
+    const auto sample_output = sequential.forward(sample_batch);
+    assert(sample_output.data().shape() == std::vector<std::size_t>({2, 3}));
+
+    ModelBuilder sequential_classifier_builder(2, 42);
+    sequential_classifier_builder.add_dense(16, ActivationKind::ReLU)
+                                 .add_dense(3, ActivationKind::None);
+    auto sequential_classifier = sequential_classifier_builder.build();
+    const auto sequential_result = trainer.fit_classifier(
+        sequential_classifier, class_split.train, class_split.validation, classification_options);
+    assert(sequential_result.epochs_trained > 0);
+    assert(trainer.accuracy(sequential_classifier, class_split.test) > 0.90F);
+
+    bool empty_architecture_rejected = false;
+    try { (void)ModelBuilder(2).build(); }
+    catch (const std::invalid_argument&) { empty_architecture_rejected = true; }
+    assert(empty_architecture_rejected);
+
+    bool zero_layer_rejected = false;
+    try { ModelBuilder invalid_builder(2); invalid_builder.add_dense(0); }
+    catch (const std::invalid_argument&) { zero_layer_rejected = true; }
+    assert(zero_layer_rejected);
+
+    // Differentiable activation gradients.
+    Variable activation_input(Tensor({1, 3}, {-1.0F, 0.0F, 1.0F}), true);
+    auto activation_output = tanh(sigmoid(activation_input));
+    activation_output.backward(Tensor({1, 3}, {1.0F, 1.0F, 1.0F}));
+    for (float gradient : activation_input.grad().values()) assert(std::isfinite(gradient));
+
     bool bad_label = false;
     try { Variable invalid_labels(Tensor({1, 1}, {3.5F})); Variable one_logit(Tensor({1, 3}, {1.0F, 2.0F, 3.0F}), true); (void)cross_entropy_loss(one_logit, invalid_labels); }
     catch (const std::invalid_argument&) { bad_label = true; }
