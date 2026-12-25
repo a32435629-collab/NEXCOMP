@@ -137,6 +137,7 @@ void console_help() {
         << "  research msvc         Run the MSVC research workflow\n"
         << "  learn msvc            Alias for research msvc\n"
         << "  research web <url>    Crawl a bounded same-origin site\n"
+        << "  research web <url>    Crawl a bounded same-origin site\n"
         << "  ask <question>       Ask the reasoning core\n"
         << "  study <url>          Fetch and index a public page\n"
         << "  sources              List stored sources\n"
