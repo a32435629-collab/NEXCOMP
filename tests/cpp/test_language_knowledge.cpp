@@ -38,10 +38,10 @@ int main() {
     std::filesystem::remove(db_path.string() + "-wal", ec);
     std::filesystem::remove(db_path.string() + "-shm", ec);
     {
-        KnowledgeBase db(db_path.string());
+        nexcomp::KnowledgeBase db(db_path.string());
         const auto studied = engine.study(db, "rust",
             [](const std::string& url) {
-                HttpResponse response;
+                nexcomp::HttpResponse response;
                 response.status = 200;
                 response.body = "<html><head><title>Rust docs</title></head><body><p>" +
                     std::string(260, 'R') + "</p></body></html>";
@@ -54,7 +54,7 @@ int main() {
         assert(studied.research.failed == 0);
 
         const auto unknown = engine.study(db, "not-a-language",
-            [](const std::string&) { return HttpResponse{}; });
+            [](const std::string&) { return nexcomp::HttpResponse{}; });
         assert(!unknown.recognized);
         assert(!unknown.diagnostics.empty());
     }
