@@ -55,8 +55,8 @@ int main() {
                 assert(report.steps[i].dependencies.front() == i);
             }
         }
-        const auto stored = memory.recall("research_plan_step", 20);
-        assert(stored.size() == report.steps.size());
+        const auto stored = memory.list(20);
+        assert(stored.size() == report.steps.size() + 1);
         assert(memory.related(report.plan_key + "/step/2").size() == 2);
         assert(std::string(to_string(ResearchAction::ValidateEvidence)) == "validate_evidence");
 
