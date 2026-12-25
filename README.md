@@ -182,3 +182,16 @@ List the catalog and acquire bounded official documentation:
     .\build-ninja\nexcomp.exe study-language rust
 
 The acquisition path reuses the bounded same-origin web crawler and stores retrieved pages with source URLs and timestamps in the SQLite knowledge base. The built-in profile is curated baseline metadata, not a claim that every language specification detail has already been learned. Retrieved pages remain untrusted source material; corroboration and semantic validation are separate steps.
+
+## Stage 23 — Semantic Language Understanding
+
+The native C++20 `SemanticLanguageEngine` analyzes curated language profiles and compares languages across programming paradigm, type system, memory model, execution model and recognized construct categories. Reports preserve the profile descriptions and explicitly mark the comparison as heuristic; category overlap is not proof of equivalent behavior, and textual profile differences are not runtime measurements.
+
+Commands:
+
+    .\\build-ninja\\nexcomp.exe analyze-language cpp
+    .\\build-ninja\\nexcomp.exe compare-languages rust go
+    .\\build-ninja\\nexcomp.exe compare-languages cpp rust
+
+This stage does not parse arbitrary source into compiler-grade ASTs or infer semantics from documentation automatically. It establishes a structured comparison layer over the Stage 22 catalog; later stages can replace curated facts with extracted, validated, provenance-linked knowledge.
+
