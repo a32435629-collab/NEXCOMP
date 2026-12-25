@@ -34,16 +34,16 @@ struct TrainingResult {
 
 class Trainer {
 public:
-    [[nodiscard]] TrainingResult fit(MLP& model, const Dataset& dataset,
+    [[nodiscard]] TrainingResult fit(TrainableModel& model, const Dataset& dataset,
                                      const TrainingOptions& options = {}) const;
-    [[nodiscard]] TrainingResult fit_classifier(MLP& model, const Dataset& training,
+    [[nodiscard]] TrainingResult fit_classifier(TrainableModel& model, const Dataset& training,
                                                 const Dataset& validation,
                                                 const TrainingOptions& options = {}) const;
-    [[nodiscard]] float evaluate_classification_loss(const MLP& model, const Dataset& dataset,
+    [[nodiscard]] float evaluate_classification_loss(const TrainableModel& model, const Dataset& dataset,
                                                      std::size_t batch_size = 128) const;
-    [[nodiscard]] float accuracy(const MLP& model, const Dataset& dataset,
+    [[nodiscard]] float accuracy(const TrainableModel& model, const Dataset& dataset,
                                  std::size_t batch_size = 128) const;
-    [[nodiscard]] float evaluate(const MLP& model, const Dataset& dataset,
+    [[nodiscard]] float evaluate(const TrainableModel& model, const Dataset& dataset,
                                  std::size_t batch_size = 128) const;
 };
 
