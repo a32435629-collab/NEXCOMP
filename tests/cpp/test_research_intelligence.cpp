@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstdio>
 #include <string>
+#include <stdexcept>
 
 int main() {
     const std::string path = "nexcomp_research_intelligence_test.db";
