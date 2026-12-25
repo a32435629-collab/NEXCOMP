@@ -243,3 +243,25 @@ This first orchestrator is deliberately linear. Branching DAGs, parallel executi
 The report contains all matching supported native model versions, their actual input/output dimensions, a satisfaction flag and suggested native architectures. If no match exists, it returns a concrete capability-gap description and recommends creating/training a compatible MLP or Sequential model before publishing it to the registry. Corrupt or unsupported artifacts are not advertised as usable capabilities.
 
 This stage detects gaps; it does not yet synthesize architectures, train a missing model, download datasets or launch research automatically. Those actions require the later model builder/training and autonomous research workflows.
+
+
+## Stage 11 — Autonomous Model Creation
+
+`AutonomousModelCreator` closes the first model-creation loop using the existing native builder, trainer and registry. A request supplies model metadata, a task, optional architecture/hidden width, training options and quality thresholds. The creator currently chooses MLP for `auto`, or builds a two-dense-layer Sequential network when requested.
+
+The supplied dataset is deterministically split into train, validation and test partitions. Classification tasks (task names containing `classification`) use integer class-index labels, validation-loss early stopping and a held-out test-accuracy gate. Other tasks use regression training with MSE and a held-out test-loss gate. A model is published as a new immutable registry version only when it passes its configured gate; rejected models are returned for inspection but are not registered.
+
+```cpp
+ModelCreationRequest request;
+request.metadata = {"code_classifier", "Code Classifier", "code-classification", "MLP", 1, 0, 0};
+request.minimum_accuracy = 0.90F;
+request.training.epochs = 250;
+
+AutonomousModelCreator creator(registry);
+auto result = creator.create(request, dataset);
+if (result.published) {
+    // The versioned model is now available through ModelRegistry.
+}
+```
+
+This is autonomous architecture selection/building/training/evaluation/publication within a bounded native model family. It still requires caller-supplied labeled data and explicit task metadata. It does not yet research the web, collect/label datasets, invent training targets, run experiments on arbitrary downloaded code, or train Transformer-scale models. Those belong to later research/data-acquisition stages.
