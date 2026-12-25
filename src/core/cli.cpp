@@ -11,6 +11,9 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace nexcomp {
 namespace {
@@ -100,6 +103,12 @@ void console_help() {
         << "Natural-language triggers: изучи MSVC, study MSVC, research MSVC.\n";
 }
 int run_console(KnowledgeBase& db) {
+#ifdef _WIN32
+    // Keep std::getline/std::cout in UTF-8 so Russian commands and messages
+    // are interpreted consistently by the Windows console.
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+#endif
     std::cout << "NEXCOMP 0.3.0 | Native C++ console\n"
               << "MSVC research workflow + evidence-grounded retrieval | type 'help'\n";
     std::string line;
