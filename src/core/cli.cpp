@@ -41,6 +41,7 @@ void help() {
         << "  nexcomp research msvc                 Research official MSVC documentation\n"
         << "  nexcomp research web <seed-url>        Crawl a bounded same-origin site\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
+        << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
         << "  nexcomp study <url>                   Download and index one public page\n"
         << "  nexcomp extract                       Extract and validate stored knowledge\n"
@@ -167,21 +168,21 @@ int analyze_repository(const std::string& repository) {
               << "\n  Downloaded source bytes: " << report.downloaded_source_bytes
               << "\n  Include references: " << report.include_references.size() << '\n';
 
-    std::cout << "\nLanguages:\\n";
+    std::cout << "\nLanguages:\n";
     for (const auto& [language, count] : report.languages)
         std::cout << "  " << language << ": " << count << '\n';
-    std::cout << "\nEntry points:\\n";
+    std::cout << "\nEntry points:\n";
     for (const auto& path : report.entry_points) std::cout << "  " << path << '\n';
-    std::cout << "\nBuild manifests:\\n";
+    std::cout << "\nBuild manifests:\n";
     for (const auto& path : report.manifests) std::cout << "  " << path << '\n';
-    std::cout << "\nInclude relationships:\\n";
+    std::cout << "\nInclude relationships:\n";
     for (const auto& edge : report.include_references) {
         std::cout << "  " << edge.from << " -> " << edge.requested;
         if (!edge.resolved.empty()) std::cout << " [" << edge.resolved << ']';
         std::cout << '\n';
     }
     if (!report.diagnostics.empty()) {
-        std::cout << "\nDiagnostics:\\n";
+        std::cout << "\nDiagnostics:\n";
         for (const auto& diagnostic : report.diagnostics)
             std::cout << "  " << diagnostic << '\n';
     }
@@ -247,6 +248,7 @@ void console_help() {
         << "  learn msvc            Alias for research msvc\n"
         << "  research web <url>    Crawl a bounded same-origin site\n"
         << "  discover <topic>      Discover official documentation and GitHub repositories\n"
+        << "  analyze-repo <owner/name>  Analyze a public GitHub repository\n"
         << "  research discover <topic>  Discover and crawl candidate sources\n"
         << "  extract               Extract and validate indexed knowledge\n"
         << "  ask <question>       Ask the reasoning core\n"
@@ -294,6 +296,9 @@ int run_console(KnowledgeBase& db) {
                     else (void)research_web(db, seed);
                 } else if (rest.empty()) std::cout << "Usage: research msvc | research web <seed-url>\n";
                 else (void)research_topic(db, rest);
+            } else if (command == "analyze-repo") {
+                if (rest.empty()) std::cout << "Usage: analyze-repo <owner/name>\n";
+                else (void)analyze_repository(rest);
             } else if (command == "discover") {
                 if (rest.empty()) std::cout << "Usage: discover <topic>\n";
                 else (void)discover_sources(db, rest, false);
@@ -383,6 +388,10 @@ int run_cli(int argc, char** argv) {
             std::string topic;
             for (int i = 2; i < argc; ++i) { if (!topic.empty()) topic += ' '; topic += argv[i]; }
             return discover_sources(db, topic, false);
+        }
+        if (command == "analyze-repo") {
+            if (argc < 3) { std::cerr << "Usage: nexcomp analyze-repo <owner/name>\n"; return 2; }
+            return analyze_repository(argv[2]);
         }
         if (command == "extract") return extract_knowledge(db);
         if (command == "study") {
