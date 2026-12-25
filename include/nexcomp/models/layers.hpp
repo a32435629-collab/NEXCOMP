@@ -30,6 +30,7 @@ public:
     [[nodiscard]] std::vector<Variable*> parameters() noexcept;
     [[nodiscard]] std::size_t input_features() const noexcept;
     [[nodiscard]] std::size_t output_features() const noexcept;
+    [[nodiscard]] std::size_t hidden_features() const noexcept { return hidden_.output_features(); }
 private:
     Linear hidden_;
     Linear output_;
