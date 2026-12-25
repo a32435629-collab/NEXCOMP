@@ -327,3 +327,22 @@ CLI:
     .\build-ninja\nexcomp.exe research plan "compiler optimization and code generation"
 
 The planner is bounded (maximum 32 steps, 64 candidate sources and 100 memory results). Source ranking remains heuristic. Planning does not itself fetch candidate pages, establish truth, execute downloaded code, or run experiments; those are execution and validation responsibilities for later stages.
+
+
+## Stage 34 — Hypothesis Engine
+
+The native C++20 `HypothesisEngine` turns an autonomous research plan into a bounded, prioritized set of falsifiable research propositions:
+
+- Derives provisional hypotheses from identified knowledge gaps, indexed documents and discovered candidate sources without inventing domain facts.
+- Each hypothesis includes a rationale, a concrete test method, an expected observable result, a stable identifier and a priority score.
+- Records supporting, refuting or neutral evidence with source provenance and confidence.
+- Tracks each hypothesis as proposed, supported, refuted or inconclusive. A status changes only after evidence-weight thresholds are met; conflicting evidence remains inconclusive.
+- Persists hypotheses and evidence in `PersistentMemory` and links evidence records to the hypothesis.
+
+Run:
+
+    .\build-ninja\nexcomp.exe research hypotheses "C++ compiler optimization"
+
+API: `nexcomp::research::HypothesisEngine::generate(...)` and `add_evidence(...)`.
+
+The engine does not authenticate sources, prove claims from lexical similarity, or run experiments itself. Evidence polarity and confidence are supplied by the research/experiment workflow and remain auditable inputs, not independently verified truth.
