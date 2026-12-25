@@ -359,3 +359,15 @@ The CLI can inspect persisted runs:
     .\\build-ninja\\nexcomp.exe research experiments
 
 This stage supplies the safe execution boundary and evidence lifecycle. It does not yet provide built-in compiler, benchmark, or language-specific runners; those are supplied by later research integrations.
+
+
+## Stage 36 — Research Intelligence
+
+The native C++20 `ResearchIntelligence` synthesizes an auditable overview from persisted hypotheses and evidence records. It reports hypothesis status distribution, supporting/refuting/neutral evidence totals, mixed-polarity hypotheses, and recurring terms found across distinct evidence records. It produces next-step recommendations for missing evidence, unresolved conflicts, proposed hypotheses, refuted claims and reuse of supported conclusions.
+
+Run:
+
+    .\\build-ninja\\nexcomp.exe research intelligence
+    .\\build-ninja\\nexcomp.exe research intelligence "compiler optimization"
+
+The report is persisted as a `research_insight` record and linked to the hypotheses it summarizes. The current synthesis is deterministic and lexical: recurring terms are co-occurrences, not semantic or causal discoveries. It does not authenticate sources, independently verify claims, or upgrade evidence confidence. All conclusions remain traceable to the underlying persistent records.
