@@ -44,7 +44,7 @@ int main() {
         const auto cpp20 = memory.recall("C++20");
         assert(cpp20.size() == 2);
         assert(cpp20.front().key == "cpp20" || cpp20.back().key == "cpp20");
-        const auto quoted = memory.recall("\\\"quoted\\\"");
+        const auto quoted = memory.recall("\\"quoted\\"");
         assert(quoted.size() == 1);
         assert(quoted.front().key == "quoted_text");
         const auto operator_text = memory.recall("C++20 OR Rust");
