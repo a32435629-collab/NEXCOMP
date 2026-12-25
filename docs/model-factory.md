@@ -225,3 +225,12 @@ ModelPackage::unpack("model.nxpack", "unpacked_model");
 ```
 
 The current `.nxpack` is a native NEXCOMP model-artifact container, not a ZIP archive and not an arbitrary plugin installer. Model metadata and architecture are validated again by `ModelRegistry` when a package is placed into a registry version directory.
+
+
+## Stage 9 — Model Orchestrator
+
+`ModelPipelineBuilder` composes connected native models into a validated linear dataflow pipeline. Each stage records its model ID and configured input/output feature counts. The builder rejects disconnected or non-running models, repeated model IDs, empty pipelines and incompatible adjacent feature dimensions before execution.
+
+`ModelOrchestrator` registers immutable pipeline descriptions, lists/describes/removes them and executes a pipeline by passing each stage's output tensor directly to the next model. Input tensors must be rank-2 with the configured feature count; no implicit reshape or conversion is performed.
+
+This first orchestrator is deliberately linear. Branching DAGs, parallel execution, conditional routing, cross-model tensor transforms and rollback of already completed inference stages are not implemented yet.
