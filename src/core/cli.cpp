@@ -166,7 +166,16 @@ int analyze_repository(const std::string& repository) {
               << "\n  Build manifests: " << report.manifest_files
               << "\n  Analyzed files: " << report.analyzed_source_files
               << "\n  Downloaded source bytes: " << report.downloaded_source_bytes
-              << "\n  Include references: " << report.include_references.size() << '\n';
+              << "\n  Include references: " << report.include_references.size()
+              << "\n  Functions: " << report.code_analysis.functions
+              << "\n  Classes: " << report.code_analysis.classes
+              << "\n  Structs: " << report.code_analysis.structs
+              << "\n  Enums: " << report.code_analysis.enums
+              << "\n  Namespaces/modules: " << report.code_analysis.namespaces
+              << "\n  Function definitions: " << report.code_analysis.definitions
+              << "\n  Function declarations: " << report.code_analysis.declarations
+              << "\n  Call references: " << report.code_analysis.calls.size()
+              << "\n  Type references: " << report.code_analysis.type_references.size() << '\n';
 
     std::cout << "\nLanguages:\n";
     for (const auto& [language, count] : report.languages)
@@ -175,6 +184,14 @@ int analyze_repository(const std::string& repository) {
     for (const auto& path : report.entry_points) std::cout << "  " << path << '\n';
     std::cout << "\nBuild manifests:\n";
     for (const auto& path : report.manifests) std::cout << "  " << path << '\n';
+    std::cout << "\nCode symbols:\n";
+    for (const auto& symbol : report.code_analysis.symbols)
+        std::cout << "  [" << symbol.kind << "] " << symbol.name << " | "
+                  << symbol.file << ':' << symbol.line
+                  << (symbol.definition ? " | definition" : " | declaration") << '\n';
+    std::cout << "\nCall references:\n";
+    for (const auto& call : report.code_analysis.calls)
+        std::cout << "  " << call.file << ':' << call.line << " -> " << call.callee << '\n';
     std::cout << "\nInclude relationships:\n";
     for (const auto& edge : report.include_references) {
         std::cout << "  " << edge.from << " -> " << edge.requested;
