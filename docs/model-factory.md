@@ -190,3 +190,18 @@ The runtime also exposes `state()`, `describe()` (metadata and input/output feat
 The initial runtime serializes operations through an internal mutex, making load/start/stop/unload/inference safe against concurrent runtime API calls. This intentionally favors lifecycle correctness over parallel inference throughput; per-model execution scheduling and backend resource management remain future work.
 
 Current native runtime support: MLP and dense Sequential. External ONNX/GGUF backends, GPU execution, batching queues and model-to-model pipelines are not part of this stage.
+
+
+## Stage 7 — Model Connector
+
+`ModelConnector` is the stable connection facade used by NEXCOMP subsystems. It selects an immutable Registry version, loads and starts it through `ModelRuntime`, and exposes one inference entry point.
+
+```cpp
+ModelConnector connector(registry);
+const auto connection = connector.connect("code_encoder", "1.0.0");
+Tensor result = connector.invoke("code_encoder", input);
+const auto status = connector.describe("code_encoder");
+connector.disconnect("code_encoder");
+```
+
+A connection is keyed by model ID and records the exact semantic version. Duplicate active connections are rejected; multiple different model IDs can be connected simultaneously. If startup fails, the partially loaded runtime instance is unloaded. Disconnect releases the runtime instance. The connector currently uses the native MLP and dense Sequential backends supported by Model Runtime; it does not claim ONNX, GGUF or remote-service compatibility.
