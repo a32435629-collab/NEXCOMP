@@ -1,60 +1,61 @@
 # NEXCOMP
 
-NEXCOMP is a native C++20 research and analysis assistant focused on MSVC 2015–2026, PE32/PE32+, COFF, OBJ/LIB, DLL/EXE, CRT, ABI and compiler/linker internals. Python is not part of the product runtime.
+NEXCOMP is a native C++20 research and analysis assistant focused on MSVC 2015 through the latest available MSVC release, PE32/PE32+, COFF, OBJ/LIB, DLL/EXE, CRT, ABI and compiler/linker internals. Python is not part of the product runtime.
 
-## Current native foundation
+## Native foundation
 
 - C++20 executable and CMake build.
 - SQLite FTS5 knowledge base with source URLs and timestamps.
 - Windows HTTP transport using WinHTTP.
 - HTML text extraction and bounded response reads.
-- Interactive console for research, questions, source listing and diagnostics.
-- Evidence-grounded reasoning core: query tokenization, local retrieval, passage ranking and source-linked responses.
-- Initial MSVC toolset compatibility checker (v140/v141/v142/v143/v145).
+- Interactive console and evidence-grounded local retrieval.
+- MSVC toolset compatibility checker.
+- Bounded MSVC research workflow that downloads and indexes official Microsoft documentation and C++ team release notes.
 
-## Build (Windows / Visual Studio)
+## Build (Windows, without Visual Studio IDE)
 
-Requirements: Visual Studio 2022+ C++ workload, CMake 3.24+, vcpkg and Windows SDK.
+Requirements: MSVC Build Tools, Windows SDK, CMake 3.24+, Ninja, and vcpkg.
 
-    vcpkg install
-    cmake -S . -B build -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
-    cmake --build build --config Release
-    ctest --test-dir build -C Release --output-on-failure
+    $env:VCPKG_ROOT = "D:\DevTools\vcpkg"
+    & "$env:VCPKG_ROOT\vcpkg.exe" install
+    cmd /c '"D:\DevTools\VS2022\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 && cmake -S . -B build-ninja -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=D:/DevTools/vcpkg/scripts/buildsystems/vcpkg.cmake'
+    cmd /c '"D:\DevTools\VS2022\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 && cmake --build build-ninja'
+    cmd /c '"D:\DevTools\VS2022\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 && ctest --test-dir build-ninja --output-on-failure'
 
-## Console
+Run every MSVC/Ninja build or test command inside the VsDevCmd environment. Visual Studio IDE is not required.
 
-    .\build\Release\nexcomp.exe console
+## Research workflow
 
-Inside the console:
+Start the console:
 
-    help
-    study https://learn.microsoft.com/en-us/cpp/build/reference/compiler-options
-    ask MSVC compiler options
-    sources
-    stats
-    compat v140 v142 v143
-    exit
+    .\build-ninja\nexcomp.exe console
 
-A line that is not a command is treated as a question. The reasoning core currently answers from the local indexed corpus only. It does not claim to be a trained language model: it retrieves evidence, ranks passages and shows source URLs. When evidence is missing, it says so instead of fabricating facts.
+Then run:
 
-## One-shot commands
+    research msvc
 
-    .\build\Release\nexcomp.exe --help
-    .\build\Release\nexcomp.exe study https://learn.microsoft.com/en-us/cpp/build/reference/compiler-options
-    .\build\Release\nexcomp.exe ask "MSVC compiler options"
-    .\build\Release\nexcomp.exe compat v140 v142 v143
-    .\build\Release\nexcomp.exe sources
-    .\build\Release\nexcomp.exe stats
+Or start the research pass directly:
+
+    .\build-ninja\nexcomp.exe research msvc
+
+Natural-language console triggers are also accepted:
+
+    изучи MSVC
+    study MSVC
+    research MSVC
+
+The current research pass uses a curated list of official Microsoft sources covering compiler/toolset versions, release notes, binary compatibility, compiler options, command-line syntax, linker inputs, /GL, /LTCG, /Bv, DUMPBIN, LIB, MASM, resource compilation, PE format, CRT and the C++ standard library. It includes the latest stable and preview release notes available when the source list is updated.
+
+After research, query the indexed corpus:
+
+    .\build-ninja\nexcomp.exe ask "MSVC versions from 2015 to the latest release"
+    .\build-ninja\nexcomp.exe ask "How do cl.exe, link.exe and lib.exe work?"
+    .\build-ninja\nexcomp.exe ask "Explain /GL and /LTCG compatibility"
+    .\build-ninja\nexcomp.exe sources
+    .\build-ninja\nexcomp.exe stats
 
 Database: %USERPROFILE%\.nexcomp\knowledge.db; override with NEXCOMP_DB.
 
-## Planned reasoning upgrades
+## Current limitations
 
-1. Search-provider integration, robots.txt enforcement and bounded topic research.
-2. Claim extraction and contradiction detection across independent sources.
-3. Persistent concepts, entities, relationships and provenance graph.
-4. Planning loop: formulate subquestions, gather evidence, verify and produce a cited answer.
-5. Optional local or remote language model for natural-language synthesis, grounded in retrieved evidence.
-6. PE32/PE32+, COFF object/archive and PE import/export/relocation analyzers.
-
-NEXCOMP accumulates and retrieves sources; it does not silently retrain model weights. Web pages are untrusted input and are never executed. Do not bypass authentication, paywalls, CAPTCHAs, robots.txt or access controls.
+This first research executor downloads a fixed, bounded set of Microsoft pages. It does not yet crawl arbitrary link graphs, inspect local compiler installations, parse PE/COFF/OBJ/LIB binaries, extract structured claims, or autonomously verify contradictions. Those are separate implementation stages. Web pages are untrusted input and are indexed as text only; NEXCOMP never executes downloaded content or bypasses access controls.
