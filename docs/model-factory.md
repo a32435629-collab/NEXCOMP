@@ -169,3 +169,24 @@ auto metadata = registry.read_metadata("code_encoder", "1.0.0");
 The registry validates model identity, version, architecture, layer count, activation IDs, tensor dimensions and parameter shapes. Every artifact has a magic value, schema version, bounded payload length and FNV-1a checksum. Staging directories prevent partially written versions from appearing as published versions. Existing versions cannot be overwritten.
 
 Release test targets explicitly undefine `NDEBUG`, so C/C++ `assert` checks remain active in Release builds.
+
+
+## Stage 6 — Model Runtime
+
+`ModelRuntime` loads immutable model versions from `ModelRegistry` and exposes a common inference and lifecycle API for native MLP and Sequential models.
+
+```cpp
+ModelRuntime runtime(registry);
+runtime.load("code_encoder", "1.0.0"); // Created -> Ready
+runtime.start("code_encoder");        // Ready -> Running
+Tensor output = runtime.infer("code_encoder", input);
+runtime.stop("code_encoder");         // Running -> Stopped
+runtime.start("code_encoder");        // Stopped -> Running
+runtime.unload("code_encoder");       // releases the loaded instance
+```
+
+The runtime also exposes `state()`, `describe()` (metadata and input/output feature shapes) and `loaded_models()`. Inference requires a rank-2 `[batch, features]` tensor with the exact configured feature count. Invalid input is rejected before execution. An exception raised inside the model marks that instance as `Failed`; a failed instance cannot be restarted and must be unloaded.
+
+The initial runtime serializes operations through an internal mutex, making load/start/stop/unload/inference safe against concurrent runtime API calls. This intentionally favors lifecycle correctness over parallel inference throughput; per-model execution scheduling and backend resource management remain future work.
+
+Current native runtime support: MLP and dense Sequential. External ONNX/GGUF backends, GPU execution, batching queues and model-to-model pipelines are not part of this stage.
