@@ -20,6 +20,7 @@
 #include "nexcomp/research/autonomous_research_planner.hpp"
 #include "nexcomp/research/hypothesis_engine.hpp"
 #include "nexcomp/research/experiment_engine.hpp"
+#include "nexcomp/research/research_intelligence.hpp"
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -626,6 +627,7 @@ void console_help() {
 int plan_research(KnowledgeBase& db, const std::string& objective);
 int generate_hypotheses(KnowledgeBase& db, const std::string& objective);
 int list_experiments();
+int analyze_research_intelligence(const std::string& objective);
 
 int run_console(KnowledgeBase& db) {
 #ifdef _WIN32
@@ -653,6 +655,9 @@ int run_console(KnowledgeBase& db) {
 #endif
             } else if (command == "research" || command == "learn") {
                 if (rest == "experiments") { (void)list_experiments();
+                } else if (rest == "intelligence" || rest.rfind("intelligence ", 0) == 0) {
+                    const auto objective = rest.size() > 12 ? rest.substr(12) : std::string("all research");
+                    (void)analyze_research_intelligence(objective);
                 } else if (rest == "hypotheses" || rest.rfind("hypotheses ", 0) == 0) {
                     const auto objective = rest.size() > 10 ? rest.substr(11) : std::string{};
                     if (objective.empty()) std::cout << "Usage: research hypotheses <objective>\n";
@@ -789,6 +794,36 @@ int generate_hypotheses(KnowledgeBase& db, const std::string& objective) {
     return hypotheses.empty() ? 1 : 0;
 }
 
+int analyze_research_intelligence(const std::string& objective) {
+    PersistentMemory memory(db_path() + ".memory.db");
+    const auto report = research::ResearchIntelligence(memory).analyze(objective);
+    std::cout << "[NEXCOMP] Research intelligence synthesis"
+              << "\n  Objective: " << report.objective
+              << "\n  Memories examined: " << report.memories_examined
+              << "\n  Hypotheses: " << report.hypotheses_examined
+              << " | supported=" << report.supported_hypotheses
+              << " refuted=" << report.refuted_hypotheses
+              << " inconclusive=" << report.inconclusive_hypotheses
+              << " proposed=" << report.proposed_hypotheses
+              << "\n  Evidence: " << report.evidence_examined
+              << " | supports=" << report.supporting_evidence
+              << " refutes=" << report.refuting_evidence
+              << " neutral=" << report.neutral_evidence
+              << "\n  Conflicting hypotheses: " << report.conflicting_hypotheses
+              << "\n  Insight key: " << report.insight_key
+              << "\n  Persisted: " << (report.persisted ? "yes" : "no") << '\\n';
+    if (!report.recurring_patterns.empty()) {
+        std::cout << "\\nRecurring evidence terms:\\n";
+        for (const auto& pattern : report.recurring_patterns)
+            std::cout << "  " << pattern.term << " (" << pattern.evidence_count << ")\\n";
+    }
+    for (const auto& item : report.recommendations)
+        std::cout << "Next: " << item << '\\n';
+    for (const auto& item : report.diagnostics)
+        std::cout << "Note: " << item << '\\n';
+    return 0;
+}
+
 int list_experiments() {
     PersistentMemory memory(db_path() + ".memory.db");
     const auto entries = memory.list(500);
@@ -835,6 +870,17 @@ int run_cli(int argc, char** argv) {
         if (command == "research" || command == "learn") {
             if (argc == 3 && std::string(argv[2]) == "experiments")
                 return list_experiments();
+            if (argc >= 3 && std::string(argv[2]) == "intelligence") {
+                std::string objective = "all research";
+                if (argc >= 4) {
+                    objective.clear();
+                    for (int i = 3; i < argc; ++i) {
+                        if (!objective.empty()) objective += ' ';
+                        objective += argv[i];
+                    }
+                }
+                return analyze_research_intelligence(objective);
+            }
             if (argc >= 3 && std::string(argv[2]) == "hypotheses") {
                 if (argc < 4) { std::cerr << "Usage: nexcomp research hypotheses <objective>\n"; return 2; }
                 std::string objective;
