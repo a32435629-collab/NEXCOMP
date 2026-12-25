@@ -69,5 +69,55 @@ int main() {
     } catch (const std::invalid_argument&) { shape_error = true; }
     assert(shape_error);
 
+    // Stable fused cross-entropy and its logits gradient.
+    Variable extreme_logits(Tensor({2, 3}, {10000.0F, 9999.0F, 9998.0F, -10000.0F, -9998.0F, -9999.0F}), true);
+    Variable class_ids(Tensor({2, 1}, {0.0F, 1.0F}));
+    auto classification_loss = cross_entropy_loss(extreme_logits, class_ids);
+    assert(std::isfinite(classification_loss.data()[0]));
+    classification_loss.backward();
+    for (float value : extreme_logits.grad().values()) assert(std::isfinite(value));
+
+    // Deterministic split: every sample appears in exactly one partition.
+    std::vector<float> split_x, split_y;
+    for (int i = 0; i < 100; ++i) { split_x.push_back(static_cast<float>(i)); split_y.push_back(static_cast<float>(i % 3)); }
+    Dataset split_source(Tensor({100, 1}, std::move(split_x)), Tensor({100, 1}, std::move(split_y)));
+    const auto partition = split_dataset(split_source, 0.7F, 0.15F, 0.15F, 77);
+    assert(partition.train.size() == 70 && partition.validation.size() == 15 && partition.test.size() == 15);
+    std::vector<int> seen(100, 0);
+    const auto mark = [&](const Dataset& part) { for (float value : part.inputs().values()) ++seen[static_cast<std::size_t>(value)]; };
+    mark(partition.train); mark(partition.validation); mark(partition.test);
+    for (int count : seen) assert(count == 1);
+    const auto partition_again = split_dataset(split_source, 0.7F, 0.15F, 0.15F, 77);
+    for (std::size_t i = 0; i < partition.train.size(); ++i) assert(partition.train.inputs()[i] == partition_again.train.inputs()[i]);
+
+    // Train a three-class classifier on separable synthetic clusters.
+    std::vector<float> class_x, class_y;
+    for (int i = 0; i < 180; ++i) {
+        const int category = i % 3;
+        const float offset = static_cast<float>((i / 3) % 20) * 0.015F;
+        if (category == 0) { class_x.push_back(-1.0F + offset); class_x.push_back(-0.8F - offset); }
+        else if (category == 1) { class_x.push_back(1.0F - offset); class_x.push_back(-0.8F + offset); }
+        else { class_x.push_back(offset); class_x.push_back(1.0F - offset); }
+        class_y.push_back(static_cast<float>(category));
+    }
+    Dataset all_classes(Tensor({180, 2}, std::move(class_x)), Tensor({180, 1}, std::move(class_y)));
+    const auto class_split = split_dataset(all_classes, 0.7F, 0.15F, 0.15F, 2026);
+    MLP classifier(2, 16, 3, 42);
+    TrainingOptions classification_options;
+    classification_options.epochs = 180; classification_options.batch_size = 16;
+    classification_options.learning_rate = 0.02F; classification_options.optimizer = OptimizerKind::Adam;
+    classification_options.seed = 19; classification_options.early_stopping_patience = 20;
+    classification_options.min_delta = 1.0e-4F;
+    const auto classification_result = trainer.fit_classifier(classifier, class_split.train, class_split.validation, classification_options);
+    assert(classification_result.epochs_trained > 0 && classification_result.epochs_trained <= classification_options.epochs);
+    assert(classification_result.validation_losses.size() == classification_result.epochs_trained);
+    assert(classification_result.validation_accuracies.size() == classification_result.epochs_trained);
+    assert(trainer.accuracy(classifier, class_split.test) > 0.90F);
+    assert(std::isfinite(trainer.evaluate_classification_loss(classifier, class_split.test)));
+
+    bool bad_label = false;
+    try { Variable invalid_labels(Tensor({1, 1}, {3.5F})); Variable one_logit(Tensor({1, 3}, {1.0F, 2.0F, 3.0F}), true); (void)cross_entropy_loss(one_logit, invalid_labels); }
+    catch (const std::invalid_argument&) { bad_label = true; }
+    assert(bad_label);
     return 0;
 }
