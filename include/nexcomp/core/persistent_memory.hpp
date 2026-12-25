@@ -47,6 +47,7 @@ public:
                               const std::string& relation,
                               const std::string& to_key);
     [[nodiscard]] std::vector<MemoryLink> related(const std::string& key) const;
+    [[nodiscard]] std::vector<MemoryLink> all_links(std::size_t limit = 2000) const;
     [[nodiscard]] std::pair<std::size_t, std::size_t> stats() const;
 
 private:
