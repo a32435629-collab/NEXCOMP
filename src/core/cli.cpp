@@ -2,6 +2,7 @@
 #include "nexcomp/core/knowledge_base.hpp"
 #include "nexcomp/core/persistent_memory.hpp"
 #include "nexcomp/core/knowledge_retrieval.hpp"
+#include "nexcomp/core/knowledge_graph.hpp"
 #include "nexcomp/core/reasoning.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/msvc/toolchain_scanner.hpp"
@@ -59,7 +60,7 @@ void help() {
         << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
         << "  nexcomp toolchains [vs-root]           Scan installed MSVC toolchains\n"
         << "  nexcomp sources                       List indexed pages\n"
-        << "  nexcomp memory <add|search|context|list|relate|stats>  Manage persistent memory\n"
+        << "  nexcomp memory <add|search|context|graph|list|relate|stats>  Manage persistent memory\n"
         << "  nexcomp stats                         Show database statistics\n"
         << "  nexcomp --version                     Show version\n";
 }
@@ -474,6 +475,25 @@ int memory_command(const std::string& command_line) {
             std::cout << "Note: " << diagnostic << '\n';
         return 0;
     }
+    if (action == "graph") {
+        const auto report = KnowledgeGraphAnalyzer{}.analyze(memory);
+        std::cout << "[NEXCOMP] Knowledge graph: " << report.nodes_examined << " nodes, "
+                  << report.edges_examined << " edges, " << report.connected_components
+                  << " components, " << report.isolated_nodes << " isolated, "
+                  << report.cyclic_components << " cycle back-edges"
+                  << (report.truncated ? " | truncated" : "") << "\n";
+        std::cout << "Relationship types:\n";
+        for (const auto& item : report.relation_counts)
+            std::cout << "  " << item.first << ": " << item.second << "\n";
+        std::cout << "Central nodes:\n";
+        for (const auto& node : report.hotspots)
+            std::cout << "  [" << node.memory.kind << "] " << node.memory.key
+                      << " | in=" << node.incoming << " out=" << node.outgoing
+                      << " degree=" << node.degree << " centrality=" << node.centrality << "\n";
+        for (const auto& diagnostic : report.diagnostics)
+            std::cout << "Note: " << diagnostic << "\n";
+        return 0;
+    }
     if (action == "list") {
         const auto entries = memory.list();
         for (const auto& entry : entries)
@@ -546,7 +566,7 @@ void console_help() {
         << "  study-language <name> Acquire official language documentation\n"
         << "  learn-language <name> Extract and version validated language facts\n"
         << "  sources              List stored sources\n"
-        << "  memory <add|search|context|list|relate|stats> Manage persistent memory\n"
+        << "  memory <add|search|context|graph|list|relate|stats> Manage persistent memory\n"
         << "  stats                Show knowledge base statistics\n"
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
         << "  toolchains [vs-root] Scan local MSVC toolchains\n"
