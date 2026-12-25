@@ -49,6 +49,7 @@ struct ExperimentReport {
     std::string output;
     std::string environment;
     std::string diagnostic;
+    bool acceptance_criteria_met{false};
     bool evidence_recorded{false};
 };
 
