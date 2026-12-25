@@ -281,3 +281,17 @@ The native C++20 `AutonomousTrainingEngine` runs a bounded Cartesian search over
 API: `nexcomp::models::AutonomousTrainingEngine::train(request, dataset, search_space)`.
 
 The search space has an explicit trial cap (hard maximum 256). Inputs and hyperparameters are validated. A failed search publishes nothing. This is bounded hyperparameter search over the existing MLP/Sequential CPU trainer, not unrestricted architecture synthesis, GPU training or Transformer/LLM training. Dataset labels and provenance remain caller responsibilities.
+
+
+## Stage 31 — Model Evaluation & Benchmarking
+
+The native C++20 `ModelBenchmarkEngine` evaluates immutable registered MLP and Sequential versions against the same caller-supplied holdout dataset:
+
+- Classification: cross-entropy loss and accuracy.
+- Regression: mean-squared error.
+- Version comparison: bounded scan of a model ID's registered versions, with best-version selection by lowest loss (accuracy breaks classification ties).
+- Reports include architecture, version, sample count, validity and diagnostics. Invalid metrics and load/evaluation failures are counted rather than silently selected.
+
+API: `nexcomp::models::ModelBenchmarkEngine::evaluate(...)` and `compare_versions(...)`.
+
+The evaluator never trains or modifies a model. The holdout dataset must be kept separate from training and hyperparameter selection by the caller; benchmark results are only meaningful when every compared version receives the same representative data. This is a deterministic metric runner, not a statistical significance test or an automated production-promotion policy.
