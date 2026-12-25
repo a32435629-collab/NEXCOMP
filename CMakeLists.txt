@@ -42,6 +42,7 @@ add_executable(nexcomp
     src/research/source_discovery.cpp
     src/research/repository_analysis.cpp
     src/research/code_analysis.cpp
+    src/research/architecture_analysis.cpp
     src/msvc/compatibility.cpp
     src/msvc/toolchain_scanner.cpp
 )
@@ -157,10 +158,18 @@ add_executable(nexcomp_code_analysis_tests
 target_include_directories(nexcomp_code_analysis_tests PRIVATE include)
 add_test(NAME nexcomp_code_analysis COMMAND nexcomp_code_analysis_tests)
 
+add_executable(nexcomp_architecture_analysis_tests
+    tests/cpp/test_architecture_analysis.cpp
+    src/research/architecture_analysis.cpp
+)
+target_include_directories(nexcomp_architecture_analysis_tests PRIVATE include)
+add_test(NAME nexcomp_architecture_analysis COMMAND nexcomp_architecture_analysis_tests)
+
 add_executable(nexcomp_repository_analysis_tests
     tests/cpp/test_repository_analysis.cpp
     src/research/repository_analysis.cpp
     src/research/code_analysis.cpp
+    src/research/architecture_analysis.cpp
     src/net/http_client.cpp
 )
 target_include_directories(nexcomp_repository_analysis_tests PRIVATE include)
@@ -238,6 +247,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_learning_loop_tests
     nexcomp_source_discovery_tests
     nexcomp_repository_analysis_tests
+    nexcomp_architecture_analysis_tests
     nexcomp_code_analysis_tests
 )
 if(MSVC)
