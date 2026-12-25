@@ -2,7 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
-#include <functional>\n#include <limits>
+#include <functional>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -246,7 +247,8 @@ Variable softmax(const Variable& input) {
     }
     return Variable(make_node(std::move(output), input.node_->requires_gradient, std::move(edges)));
 }
-\nVariable mean_squared_error(const Variable& prediction, const Variable& target) {
+
+Variable mean_squared_error(const Variable& prediction, const Variable& target) {
     if (!prediction.node_ || !target.node_) throw std::invalid_argument("Autograd variable is empty");
     const Tensor difference = subtract(prediction.data(), target.data());
     float sum = 0.0F;
