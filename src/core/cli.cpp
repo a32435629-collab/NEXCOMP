@@ -59,7 +59,7 @@ void help() {
         << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
         << "  nexcomp toolchains [vs-root]           Scan installed MSVC toolchains\n"
         << "  nexcomp sources                       List indexed pages\n"
-        << "  nexcomp memory <add|search|list|relate|stats>  Manage persistent memory\n"
+        << "  nexcomp memory <add|search|context|list|relate|stats>  Manage persistent memory\n"
         << "  nexcomp stats                         Show database statistics\n"
         << "  nexcomp --version                     Show version\n";
 }
@@ -454,24 +454,24 @@ int memory_command(const std::string& command_line) {
     if (action == "context") {
         std::string query;
         std::getline(input >> std::ws, query);
-        if (query.empty()) { std::cout << "Usage: memory context <query>\\n"; return 2; }
+        if (query.empty()) { std::cout << "Usage: memory context <query>\n"; return 2; }
         const auto context = KnowledgeRetriever{}.retrieve(memory, query);
         std::cout << "[NEXCOMP] Context retrieval: " << context.memories.size()
                   << " memories from " << context.candidates_examined << " lexical candidates"
                   << " | bytes=" << context.context_bytes
-                  << (context.truncated ? " | truncated" : "") << "\\n";
+                  << (context.truncated ? " | truncated" : "") << "\n";
         for (const auto& item : context.memories) {
-            std::cout << "\\n[" << item.entry.kind << "] " << item.entry.key
+            std::cout << "\n[" << item.entry.kind << "] " << item.entry.key
                       << " | relevance=" << item.relevance
                       << " | confidence=" << item.entry.confidence;
             if (item.expanded_from_link)
                 std::cout << " | via " << item.linked_from << " (" << item.relation << ")";
-            std::cout << "\\n" << item.entry.content;
-            if (!item.entry.source.empty()) std::cout << "\\nSource: " << item.entry.source;
-            std::cout << '\\n';
+            std::cout << "\n" << item.entry.content;
+            if (!item.entry.source.empty()) std::cout << "\nSource: " << item.entry.source;
+            std::cout << '\n';
         }
         for (const auto& diagnostic : context.diagnostics)
-            std::cout << "Note: " << diagnostic << '\\n';
+            std::cout << "Note: " << diagnostic << '\n';
         return 0;
     }
     if (action == "list") {
@@ -546,7 +546,7 @@ void console_help() {
         << "  study-language <name> Acquire official language documentation\n"
         << "  learn-language <name> Extract and version validated language facts\n"
         << "  sources              List stored sources\n"
-        << "  memory <add|search|list|relate|stats> Manage persistent memory\n"
+        << "  memory <add|search|context|list|relate|stats> Manage persistent memory\n"
         << "  stats                Show knowledge base statistics\n"
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
         << "  toolchains [vs-root] Scan local MSVC toolchains\n"
