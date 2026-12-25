@@ -150,40 +150,40 @@ int analyze_repository(const std::string& repository) {
     const auto report = research::RepositoryAnalyzer{}.analyze(repository, options);
     if (!report.diagnostics.empty() && report.tree_entries == 0) {
         for (const auto& diagnostic : report.diagnostics)
-            std::cerr << "[NEXCOMP] " << diagnostic << '\\n';
+            std::cerr << "[NEXCOMP] " << diagnostic << '\n';
         return 1;
     }
 
     std::cout << "[NEXCOMP] Repository analysis: " << report.repository
-              << "\\n  Default branch: " << report.default_branch
-              << "\\n  Tree entries: " << report.tree_entries
-              << "\\n  Directories: " << report.directories.size()
-              << "\\n  Source files: " << report.source_files
-              << "\\n  Headers: " << report.header_files
-              << "\\n  Documentation: " << report.documentation_files
-              << "\\n  Specifications: " << report.specification_files
-              << "\\n  Build manifests: " << report.manifest_files
-              << "\\n  Analyzed files: " << report.analyzed_source_files
-              << "\\n  Downloaded source bytes: " << report.downloaded_source_bytes
-              << "\\n  Include references: " << report.include_references.size() << '\\n';
+              << "\n  Default branch: " << report.default_branch
+              << "\n  Tree entries: " << report.tree_entries
+              << "\n  Directories: " << report.directories.size()
+              << "\n  Source files: " << report.source_files
+              << "\n  Headers: " << report.header_files
+              << "\n  Documentation: " << report.documentation_files
+              << "\n  Specifications: " << report.specification_files
+              << "\n  Build manifests: " << report.manifest_files
+              << "\n  Analyzed files: " << report.analyzed_source_files
+              << "\n  Downloaded source bytes: " << report.downloaded_source_bytes
+              << "\n  Include references: " << report.include_references.size() << '\n';
 
-    std::cout << "\\nLanguages:\\n";
+    std::cout << "\nLanguages:\\n";
     for (const auto& [language, count] : report.languages)
-        std::cout << "  " << language << ": " << count << '\\n';
-    std::cout << "\\nEntry points:\\n";
-    for (const auto& path : report.entry_points) std::cout << "  " << path << '\\n';
-    std::cout << "\\nBuild manifests:\\n";
-    for (const auto& path : report.manifests) std::cout << "  " << path << '\\n';
-    std::cout << "\\nInclude relationships:\\n";
+        std::cout << "  " << language << ": " << count << '\n';
+    std::cout << "\nEntry points:\\n";
+    for (const auto& path : report.entry_points) std::cout << "  " << path << '\n';
+    std::cout << "\nBuild manifests:\\n";
+    for (const auto& path : report.manifests) std::cout << "  " << path << '\n';
+    std::cout << "\nInclude relationships:\\n";
     for (const auto& edge : report.include_references) {
         std::cout << "  " << edge.from << " -> " << edge.requested;
         if (!edge.resolved.empty()) std::cout << " [" << edge.resolved << ']';
-        std::cout << '\\n';
+        std::cout << '\n';
     }
     if (!report.diagnostics.empty()) {
-        std::cout << "\\nDiagnostics:\\n";
+        std::cout << "\nDiagnostics:\\n";
         for (const auto& diagnostic : report.diagnostics)
-            std::cout << "  " << diagnostic << '\\n';
+            std::cout << "  " << diagnostic << '\n';
     }
     return 0;
 }
