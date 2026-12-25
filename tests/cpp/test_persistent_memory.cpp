@@ -27,6 +27,10 @@ int main() {
 
         assert(memory.remember("language", "cpp", "C++ is a compiled general-purpose programming language."));
         assert(memory.remember("language", "rust", "Rust is a systems programming language."));
+        assert(memory.remember("language", "cpp20",
+            "C++20 supports concepts, coroutines, modules and ranges."));
+        assert(memory.remember("syntax", "quoted_text",
+            "The parser accepts \\"quoted\\" identifiers and C++20 tokens."));
         assert(memory.relate("cpp", "compared_with", "rust"));
         assert(!memory.relate("cpp", "compared_with", "rust"));
 
@@ -36,6 +40,15 @@ int main() {
         assert(found.front().version == 3);
         assert(found.front().confidence > 0.97);
         assert(found.front().source == "https://isocpp.org/updated");
+
+        const auto cpp20 = memory.recall("C++20");
+        assert(cpp20.size() == 2);
+        assert(cpp20.front().key == "cpp20" || cpp20.back().key == "cpp20");
+        const auto quoted = memory.recall("\\\"quoted\\\"");
+        assert(quoted.size() == 1);
+        assert(quoted.front().key == "quoted_text");
+        const auto operator_text = memory.recall("C++20 OR Rust");
+        assert(operator_text.empty());
 
         const auto links = memory.related("cpp");
         assert(links.size() == 1);
