@@ -23,7 +23,7 @@ int main() {
         memory.remember("detail", "cpp_destructor",
             "Scope cleanup releases an object-held handle deterministically.",
             0.90, "https://en.cppreference.com");
-        memory.relate("cpp_raii", "explained_by", "cpp_destructor");
+        (void)memory.relate("cpp_raii", "explained_by", "cpp_destructor");
 
         KnowledgeRetriever retriever;
         const auto result = retriever.retrieve(memory, "C++ RAII resource lifetime");
