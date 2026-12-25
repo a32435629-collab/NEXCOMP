@@ -37,6 +37,8 @@ void help() {
         << "  nexcomp console                       Start interactive console\n"
         << "  nexcomp research msvc                 Research official MSVC documentation\n"
         << "  nexcomp research web <seed-url>        Crawl a bounded same-origin site\n"
+        << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
+        << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
         << "  nexcomp study <url>                   Download and index one public page\n"
         << "  nexcomp extract                       Extract and validate stored knowledge\n"
         << "  nexcomp ask <query>                   Ask the evidence-grounded reasoning core\n"
@@ -101,6 +103,40 @@ int research_web(KnowledgeBase& db, const std::string& seed_url) {
     return report.indexed > 0 || report.skipped > 0 ? 0 : 1;
 }
 
+
+int discover_sources(KnowledgeBase& db, const std::string& topic, bool crawl) {
+    research::SourceDiscoveryOptions discovery_options;
+    discovery_options.max_results = 12;
+    const auto report = research::SourceDiscoveryEngine{}.discover(topic, discovery_options);
+    std::cout << "[NEXCOMP] Source discovery: " << report.topic << '\n'
+              << "  Curated catalog: " << (report.catalog_searched ? "yes" : "no") << '\n'
+              << "  GitHub Search: " << (report.github_succeeded ? "available" :
+                    (report.github_searched ? "unavailable" : "disabled")) << '\n';
+    if (!report.diagnostic.empty()) std::cout << "  Note: " << report.diagnostic << '\n';
+    for (std::size_t i = 0; i < report.candidates.size(); ++i) {
+        const auto& item = report.candidates[i];
+        std::cout << "  [" << (i + 1) << "] " << item.title
+                  << " | relevance=" << item.relevance
+                  << " trust=" << item.trust;
+        if (item.popularity) std::cout << " stars=" << item.popularity;
+        std::cout << "\n     " << item.url << '\n';
+    }
+    if (!crawl) return report.candidates.empty() ? 1 : 0;
+    if (report.candidates.empty()) return 1;
+
+    std::vector<std::string> seeds;
+    for (const auto& item : report.candidates) seeds.push_back(item.url);
+    research::WebResearchOptions options;
+    options.max_pages = 12;
+    options.max_depth = 1;
+    const auto crawled = research::WebResearchEngine(db).run(seeds, options);
+    std::cout << "\nResearch results: indexed=" << crawled.indexed
+              << " skipped=" << crawled.skipped
+              << " blocked=" << crawled.blocked
+              << " failed=" << crawled.failed << '\n';
+    return crawled.indexed > 0 || crawled.skipped > 0 ? 0 : 1;
+}
+
 int extract_knowledge(const KnowledgeBase& db) {
     const auto report = research::KnowledgeExtractionEngine(db).run();
     std::cout << "[NEXCOMP] Knowledge extraction report\n"
@@ -159,6 +195,8 @@ void console_help() {
         << "  research msvc         Run the MSVC research workflow\n"
         << "  learn msvc            Alias for research msvc\n"
         << "  research web <url>    Crawl a bounded same-origin site\n"
+        << "  discover <topic>      Discover official documentation and GitHub repositories\n"
+        << "  research discover <topic>  Discover and crawl candidate sources\n"
         << "  extract               Extract and validate indexed knowledge\n"
         << "  ask <question>       Ask the reasoning core\n"
         << "  study <url>          Fetch and index a public page\n"
@@ -195,12 +233,19 @@ int run_console(KnowledgeBase& db) {
                 std::system("clear");
 #endif
             } else if (command == "research" || command == "learn") {
-                if (rest.rfind("web ", 0) == 0) {
+                if (rest.rfind("discover ", 0) == 0) {
+                    const auto topic = rest.substr(9);
+                    if (topic.empty()) std::cout << "Usage: research discover <topic>\n";
+                    else (void)discover_sources(db, topic, true);
+                } else if (rest.rfind("web ", 0) == 0) {
                     const auto seed = rest.substr(4);
                     if (seed.empty()) std::cout << "Usage: research web <seed-url>\n";
                     else (void)research_web(db, seed);
                 } else if (rest.empty()) std::cout << "Usage: research msvc | research web <seed-url>\n";
                 else (void)research_topic(db, rest);
+            } else if (command == "discover") {
+                if (rest.empty()) std::cout << "Usage: discover <topic>\n";
+                else (void)discover_sources(db, rest, false);
             } else if (command == "extract") {
                 (void)extract_knowledge(db);
             } else if (command == "study") {
@@ -274,8 +319,19 @@ int run_cli(int argc, char** argv) {
         if (command == "research" || command == "learn") {
             if (argc >= 4 && std::string(argv[2]) == "web")
                 return research_web(db, argv[3]);
+            if (argc >= 4 && std::string(argv[2]) == "discover") {
+                std::string topic;
+                for (int i = 3; i < argc; ++i) { if (!topic.empty()) topic += ' '; topic += argv[i]; }
+                return discover_sources(db, topic, true);
+            }
             if (argc < 3) { std::cerr << "Usage: nexcomp research msvc | research web <seed-url>\n"; return 2; }
             return research_topic(db, argv[2]);
+        }
+        if (command == "discover") {
+            if (argc < 3) { std::cerr << "Usage: nexcomp discover <topic>\n"; return 2; }
+            std::string topic;
+            for (int i = 2; i < argc; ++i) { if (!topic.empty()) topic += ' '; topic += argv[i]; }
+            return discover_sources(db, topic, false);
         }
         if (command == "extract") return extract_knowledge(db);
         if (command == "study") {
