@@ -32,6 +32,7 @@ add_executable(nexcomp
     src/main.cpp
     src/core/cli.cpp
     src/core/knowledge_base.cpp
+    src/core/persistent_memory.cpp
     src/core/reasoning.cpp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
@@ -84,6 +85,14 @@ add_executable(nexcomp_reasoning_tests
 target_include_directories(nexcomp_reasoning_tests PRIVATE include)
 target_link_libraries(nexcomp_reasoning_tests PRIVATE SQLite::SQLite3)
 add_test(NAME nexcomp_reasoning COMMAND nexcomp_reasoning_tests)
+
+add_executable(nexcomp_persistent_memory_tests
+    tests/cpp/test_persistent_memory.cpp
+    src/core/persistent_memory.cpp
+)
+target_include_directories(nexcomp_persistent_memory_tests PRIVATE include)
+target_link_libraries(nexcomp_persistent_memory_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_persistent_memory COMMAND nexcomp_persistent_memory_tests)
 
 add_executable(nexcomp_toolchain_tests
     tests/cpp/test_toolchain_scanner.cpp
