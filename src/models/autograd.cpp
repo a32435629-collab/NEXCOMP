@@ -275,7 +275,7 @@ Variable cross_entropy_loss(const Variable& logits, const Variable& class_indice
         }
         double exp_sum = 0.0;
         for (std::size_t col = 0; col < columns; ++col)
-            exp_sum += std::exp(static_cast<double>(scores.at(row, col) - maximum));
+            exp_sum += std::exp(static_cast<double>(scores.at(row, col)) - static_cast<double>(maximum));
         const double log_partition = static_cast<double>(maximum) + std::log(exp_sum);
         total_loss += log_partition - static_cast<double>(scores.at(row, label));
         for (std::size_t col = 0; col < columns; ++col) {
