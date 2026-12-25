@@ -15,6 +15,7 @@ add_library(nexcomp_models STATIC
     src/models/training.cpp
     src/models/model_registry.cpp
     src/models/model_runtime.cpp
+    src/models/model_connector.cpp
 )
 target_include_directories(nexcomp_models PUBLIC include)
 if(MSVC)
@@ -107,6 +108,10 @@ add_executable(nexcomp_model_runtime_tests tests/cpp/test_model_runtime.cpp)
 target_link_libraries(nexcomp_model_runtime_tests PRIVATE nexcomp_models)
 add_test(NAME nexcomp_model_runtime COMMAND nexcomp_model_runtime_tests)
 
+add_executable(nexcomp_model_connector_tests tests/cpp/test_model_connector.cpp)
+target_link_libraries(nexcomp_model_connector_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_model_connector COMMAND nexcomp_model_connector_tests)
+
 # Keep test assertions active in Release builds (MSVC /O2 and other release
 # configurations normally define NDEBUG, which would otherwise erase assert()).
 set(NEXCOMP_TEST_TARGETS
@@ -120,6 +125,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_model_registry_tests
     nexcomp_model_registry_sequential_tests
     nexcomp_model_runtime_tests
+    nexcomp_model_connector_tests
 )
 if(MSVC)
     foreach(test_target IN LISTS NEXCOMP_TEST_TARGETS)
