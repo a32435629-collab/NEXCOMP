@@ -30,6 +30,10 @@ Variable Linear::forward(const Variable& input) const {
 
 std::vector<Variable*> Linear::parameters() noexcept { return {&weights_, &bias_}; }
 
+std::vector<const Variable*> Linear::parameters() const noexcept {
+    return {&weights_, &bias_};
+}
+
 MLP::MLP(std::size_t input_features, std::size_t hidden_features,
          std::size_t output_features, std::uint32_t seed)
     : hidden_(input_features, hidden_features, seed),
@@ -40,6 +44,13 @@ Variable MLP::forward(const Variable& input) const {
 }
 
 std::vector<Variable*> MLP::parameters() noexcept {
+    auto result = hidden_.parameters();
+    auto output_parameters = output_.parameters();
+    result.insert(result.end(), output_parameters.begin(), output_parameters.end());
+    return result;
+}
+
+std::vector<const Variable*> MLP::parameters() const noexcept {
     auto result = hidden_.parameters();
     auto output_parameters = output_.parameters();
     result.insert(result.end(), output_parameters.begin(), output_parameters.end());
