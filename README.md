@@ -406,3 +406,21 @@ CLI:
     .\\build-ninja\\nexcomp.exe autoplan "Improve compiler optimization research"
 
 The planner records intentions only. It does not execute tasks, launch processes, download or run code, modify source files, or mark tasks complete. Priorities and task selection are deterministic heuristics based on observable memory state, not a learned policy.
+
+
+## Stage 39 — Guarded Self-Improvement Engine
+
+The native C++20 `SelfImprovementEngine` identifies measurable improvement opportunities from persistent system state and records proposals:
+- Inspects memory health, low-confidence knowledge, research hypotheses and experiment history.
+- Produces bounded, prioritized improvement candidates with rationale and evidence requirements.
+- Evaluates a candidate against an unchanged baseline using finite normalized scores, a minimum sample count, minimum relative gain and maximum permitted regression.
+- Records accepted, rejected or inconclusive evaluations with provenance in SQLite.
+- Requires persisted evidence by default; insufficient samples or missing evidence remain inconclusive.
+- Never changes source code, model weights, configuration or production state. Promotion is a separate explicit operation and is not implemented by this stage.
+
+CLI:
+
+    .\\build-ninja\\nexcomp.exe improve
+    .\\build-ninja\\nexcomp.exe improve "Improve compiler optimization quality"
+
+Evaluation API: `SelfImprovementEngine::evaluate` and `record_evaluation`. Scores are normalized to [0,1] with higher values representing better outcomes; callers must supply comparable baseline/candidate measurements and the evidence record.
