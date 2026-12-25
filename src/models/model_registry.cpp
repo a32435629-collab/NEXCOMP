@@ -1,5 +1,6 @@
 #include "nexcomp/models/model_registry.hpp"
 
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <cstdint>
