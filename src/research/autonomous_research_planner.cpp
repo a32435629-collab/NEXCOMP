@@ -9,6 +9,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
+#include <unordered_set>
 #include <utility>
 
 namespace nexcomp::research {
@@ -18,6 +19,32 @@ std::string trim(std::string value) {
     const auto first = value.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return {};
     return value.substr(first, value.find_last_not_of(" \t\r\n") - first + 1);
+}
+
+std::string safe_fts_query(const std::string& value) {
+    std::vector<std::string> terms;
+    std::unordered_set<std::string> seen;
+    std::string token;
+    auto flush = [&] {
+        if (token.size() > 1 && seen.insert(token).second && terms.size() < 16)
+            terms.push_back(token);
+        token.clear();
+    };
+    for (const unsigned char ch : value) {
+        if (std::isalnum(ch) || ch >= 0x80)
+            token.push_back(static_cast<char>(ch < 0x80 ? std::tolower(ch) : ch));
+        else
+            flush();
+    }
+    flush();
+    std::string query;
+    for (const auto& term : terms) {
+        if (!query.empty()) query += " OR ";
+        query += '"';
+        query += term;
+        query += '"';
+    }
+    return query;
 }
 
 std::uint64_t stable_hash(std::string_view value) {
@@ -120,7 +147,9 @@ ResearchPlan AutonomousResearchPlanner::plan(
     report.diagnostics.insert(report.diagnostics.end(),
         context.diagnostics.begin(), context.diagnostics.end());
 
-    report.relevant_documents = knowledge_.search(report.objective, 20);
+    const auto document_query = safe_fts_query(report.objective);
+    if (!document_query.empty())
+        report.relevant_documents = knowledge_.search(document_query, 20);
     report.indexed_documents = report.relevant_documents.size();
 
     SourceDiscoveryOptions discovery_options;
