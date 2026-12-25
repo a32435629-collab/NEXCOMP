@@ -114,7 +114,8 @@ AutonomousPlan AutonomousPlanningEngine::build(
     fingerprint << report.objective << '|' << report.memories_examined << '|'
                 << report.low_confidence_records << '|' << report.hypotheses << '|'
                 << report.experiment_runs << '|' << report.research_insights << '|'
-                << (records.empty() ? std::string{} : records.front().updated_at)
+                << (records.empty() ? std::string{} : records.front().updated_at) << '|'
+                << (records.empty() ? std::string{} : records.front().key)
                 << '|' << previous_plan_key;
     std::ostringstream key;
     key << "autonomous-plan/" << std::hex << hash_text(fingerprint.str());
