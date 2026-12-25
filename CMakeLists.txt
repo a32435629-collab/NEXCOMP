@@ -39,6 +39,7 @@ add_executable(nexcomp
     src/research/web_research.cpp
     src/research/knowledge_extraction.cpp
     src/research/learning_loop.cpp
+    src/research/source_discovery.cpp
     src/msvc/compatibility.cpp
     src/msvc/toolchain_scanner.cpp
 )
@@ -133,6 +134,19 @@ if(WIN32)
 endif()
 add_test(NAME nexcomp_learning_loop COMMAND nexcomp_learning_loop_tests)
 
+
+add_executable(nexcomp_source_discovery_tests
+    tests/cpp/test_source_discovery.cpp
+    src/research/source_discovery.cpp
+    src/net/http_client.cpp
+)
+target_include_directories(nexcomp_source_discovery_tests PRIVATE include)
+if(WIN32)
+    target_link_libraries(nexcomp_source_discovery_tests PRIVATE winhttp)
+    target_compile_definitions(nexcomp_source_discovery_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+add_test(NAME nexcomp_source_discovery COMMAND nexcomp_source_discovery_tests)
+
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
 
 add_executable(nexcomp_model_registry_sequential_tests tests/cpp/test_model_registry_sequential.cpp)
@@ -199,6 +213,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_web_research_tests
     nexcomp_knowledge_extraction_tests
     nexcomp_learning_loop_tests
+    nexcomp_source_discovery_tests
 )
 if(MSVC)
     foreach(test_target IN LISTS NEXCOMP_TEST_TARGETS)
