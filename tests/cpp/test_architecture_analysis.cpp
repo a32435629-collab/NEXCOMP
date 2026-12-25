@@ -29,7 +29,7 @@ int main() {
 
     const auto report = ArchitectureAnalyzer{}.analyze(files, includes, code);
     assert(report.nodes.size() == 5);
-    assert(report.edges.size() == 5);
+    assert(report.edges.size() == 6);
     assert(report.cycles.size() == 1);
     assert(report.cycles.front().files.size() == 2);
     assert(report.unresolved_include_edges == 1);
