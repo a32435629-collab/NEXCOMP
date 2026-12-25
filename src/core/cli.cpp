@@ -103,13 +103,13 @@ int research_web(KnowledgeBase& db, const std::string& seed_url) {
 
 int extract_knowledge(const KnowledgeBase& db) {
     const auto report = research::KnowledgeExtractionEngine(db).run();
-    std::cout << "[NEXCOMP] Knowledge extraction report\\n"
-              << "  Claims: " << report.claims.size() << "\\n"
-              << "  Corroborated: " << report.corroborated << "\\n"
-              << "  Contradicted: " << report.contradicted << "\\n"
-              << "  Unverified: " << report.unverified << "\\n"
-              << "  Code examples: " << report.code_examples.size() << "\\n"
-              << "  Training candidates: " << report.training_examples.size() << "\\n";
+    std::cout << "[NEXCOMP] Knowledge extraction report\n"
+              << "  Claims: " << report.claims.size() << "\n"
+              << "  Corroborated: " << report.corroborated << "\n"
+              << "  Contradicted: " << report.contradicted << "\n"
+              << "  Unverified: " << report.unverified << "\n"
+              << "  Code examples: " << report.code_examples.size() << "\n"
+              << "  Training candidates: " << report.training_examples.size() << "\n";
     for (const auto& claim : report.claims) {
         const char* status = claim.status == research::ClaimStatus::Corroborated ? "CORROBORATED" :
             claim.status == research::ClaimStatus::Contradicted ? "CONTRADICTED" : "UNVERIFIED";
