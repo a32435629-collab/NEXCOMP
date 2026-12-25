@@ -354,3 +354,12 @@ else()
         target_compile_options(${test_target} PRIVATE -UNDEBUG)
     endforeach()
 endif()
+
+add_executable(nexcomp_knowledge_retrieval_tests
+    tests/cpp/test_knowledge_retrieval.cpp
+    src/core/knowledge_retrieval.cpp
+    src/core/persistent_memory.cpp
+)
+target_include_directories(nexcomp_knowledge_retrieval_tests PRIVATE include)
+target_link_libraries(nexcomp_knowledge_retrieval_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_knowledge_retrieval COMMAND nexcomp_knowledge_retrieval_tests)
