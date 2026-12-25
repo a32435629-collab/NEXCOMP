@@ -1,6 +1,7 @@
 #include "nexcomp/core/cli.hpp"
 #include "nexcomp/core/knowledge_base.hpp"
 #include "nexcomp/core/persistent_memory.hpp"
+#include "nexcomp/core/knowledge_retrieval.hpp"
 #include "nexcomp/core/reasoning.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/msvc/toolchain_scanner.hpp"
@@ -450,6 +451,29 @@ int memory_command(const std::string& command_line) {
         std::cout << "Matches: " << entries.size() << '\n';
         return 0;
     }
+    if (action == "context") {
+        std::string query;
+        std::getline(input >> std::ws, query);
+        if (query.empty()) { std::cout << "Usage: memory context <query>\\n"; return 2; }
+        const auto context = KnowledgeRetriever{}.retrieve(memory, query);
+        std::cout << "[NEXCOMP] Context retrieval: " << context.memories.size()
+                  << " memories from " << context.candidates_examined << " lexical candidates"
+                  << " | bytes=" << context.context_bytes
+                  << (context.truncated ? " | truncated" : "") << "\\n";
+        for (const auto& item : context.memories) {
+            std::cout << "\\n[" << item.entry.kind << "] " << item.entry.key
+                      << " | relevance=" << item.relevance
+                      << " | confidence=" << item.entry.confidence;
+            if (item.expanded_from_link)
+                std::cout << " | via " << item.linked_from << " (" << item.relation << ")";
+            std::cout << "\\n" << item.entry.content;
+            if (!item.entry.source.empty()) std::cout << "\\nSource: " << item.entry.source;
+            std::cout << '\\n';
+        }
+        for (const auto& diagnostic : context.diagnostics)
+            std::cout << "Note: " << diagnostic << '\\n';
+        return 0;
+    }
     if (action == "list") {
         const auto entries = memory.list();
         for (const auto& entry : entries)
@@ -474,7 +498,7 @@ int memory_command(const std::string& command_line) {
         std::cout << "Persistent memory: " << count << " entries, " << bytes << " content bytes\n";
         return 0;
     }
-    std::cout << "Usage: memory add <kind> <key> <content> | search <query> | list | relate <from> <relation> <to> | stats\n";
+    std::cout << "Usage: memory add <kind> <key> <content> | search <query> | context <query> | list | relate <from> <relation> <to> | stats\n";
     return 2;
 }
 
