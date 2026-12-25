@@ -16,12 +16,16 @@ int main() {
 
     const std::string root = R"(<html><head><title>Compiler overview</title></head><body>
       <p>Compiler architecture includes parsing, semantic analysis, optimization and code generation.
-      A compiler translates source programs into executable representations using several stages.</p>
+      A compiler translates source programs into executable representations using several stages.
+      Each stage transforms structured input into a representation that later stages can inspect and validate.
+      Compiler implementations commonly separate parsing, semantic checks, optimization and final code emission.</p>
       <a href="/guide">Guide</a><a href="https://outside.example/ignore">Outside</a>
     </body></html>)";
     const std::string guide = R"(<html><head><title>Compiler guide</title></head><body>
       <p>Semantic analysis validates types, scopes and declarations before intermediate representation
-      generation. Optimization improves generated code while preserving program behavior.</p>
+      generation. Optimization improves generated code while preserving program behavior.
+      A compiler may apply data-flow analysis, constant propagation and dead-code elimination before emission.
+      The resulting executable representation is then consumed by a linker or runtime environment.</p>
     </body></html>)";
 
     std::unordered_map<std::string, HttpResponse> pages{
