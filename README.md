@@ -388,3 +388,21 @@ Run:
     .\\build-ninja\\nexcomp.exe self-monitor
 
 The inspection is read-only apart from its optional report record. It does not monitor Windows processes, CPU/GPU telemetry, live model execution, network availability or source-code integrity. An endpoint missing from a bounded record window is reported as potentially orphaned, not automatically deleted or repaired. The engine never mutates application data during inspection.
+
+
+## Stage 38 — Autonomous Planning Engine
+
+The native C++20 `AutonomousPlanningEngine` builds bounded, dependency-ordered task plans from persistent system state:
+- Inspects current memory health and counts persisted hypotheses, experiment runs and research syntheses.
+- Derives follow-up tasks for low-confidence knowledge, proposed/inconclusive hypotheses, missing experiments and research consolidation.
+- Accepts an explicit objective or derives a default improvement objective from current state.
+- Assigns normalized priorities, stable task IDs, dependency edges and external-access annotations.
+- Persists plans and individual tasks in SQLite with `contains_task`, `depends_on` and `supersedes` relationships.
+- Supports replanning from a prior persisted plan while preserving its objective and linking the new plan to the previous one.
+
+CLI:
+
+    .\\build-ninja\\nexcomp.exe autoplan
+    .\\build-ninja\\nexcomp.exe autoplan "Improve compiler optimization research"
+
+The planner records intentions only. It does not execute tasks, launch processes, download or run code, modify source files, or mark tasks complete. Priorities and task selection are deterministic heuristics based on observable memory state, not a learned policy.
