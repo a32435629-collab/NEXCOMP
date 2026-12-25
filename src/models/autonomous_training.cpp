@@ -22,8 +22,6 @@ bool better_trial(const TrainingTrialResult& candidate,
                   const TrainingTrialResult& current) noexcept {
     if (candidate.validation_loss != current.validation_loss)
         return candidate.validation_loss < current.validation_loss;
-    if (candidate.test_accuracy != current.test_accuracy)
-        return candidate.test_accuracy > current.test_accuracy;
     return candidate.index < current.index;
 }
 
