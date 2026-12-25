@@ -1,6 +1,7 @@
 #include "nexcomp/models/dataset.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <numeric>
 #include <random>
 #include <stdexcept>
@@ -32,6 +33,35 @@ Tensor Dataset::select_rows(const Tensor& source, const std::vector<std::size_t>
 std::pair<Tensor, Tensor> Dataset::batch(const std::vector<std::size_t>& indices) const {
     if (indices.empty()) throw std::invalid_argument("Cannot create an empty batch");
     return {select_rows(inputs_, indices), select_rows(targets_, indices)};
+}
+
+DatasetSplit split_dataset(const Dataset& dataset, float train_fraction,
+                               float validation_fraction, float test_fraction,
+                               std::uint32_t seed) {
+    if (!std::isfinite(train_fraction) || !std::isfinite(validation_fraction) ||
+        !std::isfinite(test_fraction) || train_fraction <= 0.0F ||
+        validation_fraction < 0.0F || test_fraction < 0.0F ||
+        std::abs((train_fraction + validation_fraction + test_fraction) - 1.0F) > 1.0e-5F)
+        throw std::invalid_argument("Dataset split fractions must be non-negative and sum to one");
+    const std::size_t count = dataset.size();
+    const auto train_count = static_cast<std::size_t>(std::floor(train_fraction * count));
+    const auto validation_count = static_cast<std::size_t>(std::floor(validation_fraction * count));
+    const std::size_t test_count = count - train_count - validation_count;
+    if (train_count == 0 || (validation_fraction > 0.0F && validation_count == 0) ||
+        (test_fraction > 0.0F && test_count == 0))
+        throw std::invalid_argument("Dataset is too small for the requested split fractions");
+    std::vector<std::size_t> indices(count);
+    std::iota(indices.begin(), indices.end(), 0);
+    std::mt19937 generator(seed);
+    std::shuffle(indices.begin(), indices.end(), generator);
+    const auto make = [&](std::size_t begin, std::size_t size) {
+        std::vector<std::size_t> selected(indices.begin() + static_cast<std::ptrdiff_t>(begin),
+            indices.begin() + static_cast<std::ptrdiff_t>(begin + size));
+        return Dataset(dataset.select_rows(dataset.inputs(), selected),
+                       dataset.select_rows(dataset.targets(), selected));
+    };
+    return {make(0, train_count), make(train_count, validation_count),
+            make(train_count + validation_count, test_count)};
 }
 
 DataLoader::DataLoader(const Dataset& dataset, std::size_t batch_size, bool shuffle, std::uint32_t seed)
