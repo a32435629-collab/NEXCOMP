@@ -324,6 +324,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_cross_language_intelligence_tests
     nexcomp_language_knowledge_tests
     nexcomp_semantic_language_tests
+    nexcomp_autonomous_language_learning_tests
     nexcomp_code_analysis_tests
 )
 if(MSVC)
