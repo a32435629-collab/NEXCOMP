@@ -8,14 +8,37 @@ The Model Factory is a native C++20 subsystem owned by NEXCOMP Core. It is desig
 - `ModelFactoryCore`: in-memory ownership, lookup, duplicate-ID protection and detach/stop.
 - `Tensor`: dense row-major CPU tensor with shape validation and checked indexing.
 - CPU tensor operations: add, subtract, element-wise multiplication, matrix multiplication, transpose, ReLU and sigmoid.
-- Reverse-mode automatic differentiation through a dynamically recorded computation graph.
-- Gradient propagation for add, element-wise multiply, matrix multiply, ReLU and mean-squared error.
-- SGD and Adam optimizers with parameter-shape validation.
-- Deterministic regression tests include analytical gradient checks and learning a one-variable linear function.
+- Reverse-mode automatic differentiation for add, element-wise multiply, matrix multiply, ReLU, bias broadcasting, softmax and mean-squared error.
+- SGD and Adam optimizers.
+- `Linear` layer with deterministic Xavier-uniform initialization and trainable weights/biases.
+- `MLP` with a ReLU hidden layer and linear output layer.
+- `Dataset` and deterministic `DataLoader` with mini-batches and optional seeded shuffling.
+- `Trainer` with training/evaluation loops, mini-batch gradient updates and selectable SGD/Adam.
+- Regression tests check analytical gradients, softmax stability, partial batches and actual loss reduction on a generated dataset.
+
+## Example API
+
+```cpp
+using namespace nexcomp::models;
+
+Dataset dataset(inputs, targets);
+MLP model(input_features, hidden_features, output_features, seed);
+
+TrainingOptions options;
+options.epochs = 500;
+options.batch_size = 32;
+options.learning_rate = 0.001F;
+options.optimizer = OptimizerKind::Adam;
+
+Trainer trainer;
+const TrainingResult result = trainer.fit(model, dataset, options);
+```
+
+Inputs and targets are rank-2 float tensors: `[samples, features]`. The first MLP implementation is a CPU dense network with one ReLU hidden layer and a linear output. Use the differentiable `softmax()` operation for normalized class probabilities; a dedicated cross-entropy classification objective is a subsequent addition.
 
 ## Current limitations
 
-This slice is a CPU training foundation, not yet a complete model-training platform. It does not include batched dataset loaders, serialization, GPU kernels, automatic architecture search, or Transformer-scale training. Gradients accumulate until `zero_grad()` is called on parameters. Each forward pass builds a new graph; training loops should build a fresh graph each iteration.
+This is a working CPU training foundation, not yet a complete model-training platform. It does not include data-file readers, validation/test split management, checkpoint persistence, GPU kernels, convolution/recurrent layers, automatic architecture search or Transformer-scale training. Gradients accumulate until `zero_grad()` is called on parameters. Each forward pass builds a new graph; training loops should build a fresh graph each iteration.
 
 ## Model Factory components
 
@@ -32,7 +55,7 @@ This slice is a CPU training foundation, not yet a complete model-training platf
 
 ## Native model contract
 
-Every backend is adapted to `nexcomp::models::IModel`. The first API uses dense float tensors and explicit input/output shapes. Runtime adapters must validate model inputs and report errors; they must not silently reshape incompatible data.
+Every backend is adapted to `nexcomp::models::IModel`. The current training API uses dense float tensors and explicit input/output shapes. Runtime adapters must validate model inputs and report errors; they must not silently reshape incompatible data.
 
 ## Artifact formats
 
@@ -46,12 +69,11 @@ Formats will use explicit magic bytes, schema versions, bounded lengths and chec
 
 ## Next implementation stages
 
-1. Dense and batched neural-network layers (Linear, activation, Softmax).
-2. Sequential/MLP architecture builder and training API.
-3. Dataset abstraction, batching, validation and evaluation metrics.
-4. Model Registry and versioned artifact serialization.
-5. Runtime lifecycle, connectors and orchestration.
-6. CNN, RNN/LSTM and Transformer research prototypes.
-7. ONNX/GGUF adapters where a compatible native runtime is available.
+1. Classification objectives (cross-entropy), accuracy and validation/test splits.
+2. Configurable sequential architectures and deeper MLPs.
+3. Versioned Model Registry and safe model/dataset serialization.
+4. Runtime lifecycle, connectors and model orchestration.
+5. CNN, RNN/LSTM and Transformer research prototypes.
+6. ONNX/GGUF adapters where a compatible native runtime is available.
 
 Large language-model training requires suitable datasets, memory bandwidth, compute and validation infrastructure. This implementation does not claim otherwise.
