@@ -1,4 +1,5 @@
 #include "nexcomp/research/repository_analysis.hpp"
+#include "nexcomp/research/code_analysis.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -349,6 +350,20 @@ RepositoryAnalysisReport RepositoryAnalyzer::analyze(
             source.body.size() > max_total_bytes - report.downloaded_source_bytes) continue;
         report.downloaded_source_bytes += source.body.size();
         ++report.analyzed_source_files;
+
+        const auto parsed = SourceCodeAnalyzer{}.analyze(file.path, file.language, source.body);
+        report.code_analysis.functions += parsed.functions;
+        report.code_analysis.classes += parsed.classes;
+        report.code_analysis.structs += parsed.structs;
+        report.code_analysis.enums += parsed.enums;
+        report.code_analysis.namespaces += parsed.namespaces;
+        report.code_analysis.declarations += parsed.declarations;
+        report.code_analysis.definitions += parsed.definitions;
+        report.code_analysis.unresolved_calls += parsed.unresolved_calls;
+        report.code_analysis.symbols.insert(report.code_analysis.symbols.end(), parsed.symbols.begin(), parsed.symbols.end());
+        report.code_analysis.calls.insert(report.code_analysis.calls.end(), parsed.calls.begin(), parsed.calls.end());
+        report.code_analysis.type_references.insert(report.code_analysis.type_references.end(), parsed.type_references.begin(), parsed.type_references.end());
+        report.code_analysis.diagnostics.insert(report.code_analysis.diagnostics.end(), parsed.diagnostics.begin(), parsed.diagnostics.end());
 
         std::size_t line_start = 0;
         while (line_start < source.body.size()) {
