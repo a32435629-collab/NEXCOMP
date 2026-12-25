@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(NEXCOMP VERSION 0.2.0 LANGUAGES CXX)
+project(NEXCOMP VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,6 +14,7 @@ add_executable(nexcomp
     src/core/reasoning.cpp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
+    src/research/msvc_research.cpp
     src/msvc/compatibility.cpp
 )
 target_include_directories(nexcomp PRIVATE include)
@@ -25,7 +26,7 @@ if(WIN32)
 endif()
 
 if(MSVC)
-    target_compile_options(nexcomp PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(nexcomp PRIVATE /W4 /permissive- /EHsc /utf-8)
 else()
     target_compile_options(nexcomp PRIVATE -Wall -Wextra -Wpedantic)
 endif()
