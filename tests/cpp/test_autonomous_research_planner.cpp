@@ -22,7 +22,7 @@ int main() {
         PersistentMemory memory(memory_path);
         assert(knowledge.save("https://docs.example.test/compiler",
                               "Compiler architecture",
-                              "A compiler translates source programs into target representations."));
+                              "A compiler translates source programs into target representations. Compiler architecture includes lexical analysis, parsing, semantic analysis, intermediate representation, optimization and code generation. Compiler implementations also validate inputs and report diagnostics for invalid programs."));
         assert(memory.remember("fact", "compiler.pipeline",
             "Compiler pipelines commonly include parsing, semantic analysis and code generation.",
             0.9, "https://docs.example.test/compiler"));
