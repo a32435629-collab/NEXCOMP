@@ -168,6 +168,45 @@ Variable relu(const Variable& input) {
 }
 
 
+Variable sigmoid(const Variable& input) {
+    if (!input.node_) throw std::invalid_argument("Autograd variable is empty");
+    Tensor output(input.data().shape(), 0.0F);
+    for (std::size_t i = 0; i < output.size(); ++i) {
+        const float value = input.data()[i];
+        output[i] = value >= 0.0F
+            ? 1.0F / (1.0F + std::exp(-value))
+            : std::exp(value) / (1.0F + std::exp(value));
+    }
+    std::vector<std::pair<std::shared_ptr<AutogradNode>,
+        std::function<Tensor(const Tensor&)>>> edges;
+    if (input.node_->requires_gradient) {
+        edges.emplace_back(input.node_, [output](const Tensor& gradient) {
+            Tensor result(output.shape(), 0.0F);
+            for (std::size_t i = 0; i < output.size(); ++i)
+                result[i] = gradient[i] * output[i] * (1.0F - output[i]);
+            return result;
+        });
+    }
+    return Variable(make_node(std::move(output), input.node_->requires_gradient, std::move(edges)));
+}
+
+Variable tanh(const Variable& input) {
+    if (!input.node_) throw std::invalid_argument("Autograd variable is empty");
+    Tensor output(input.data().shape(), 0.0F);
+    for (std::size_t i = 0; i < output.size(); ++i) output[i] = std::tanh(input.data()[i]);
+    std::vector<std::pair<std::shared_ptr<AutogradNode>,
+        std::function<Tensor(const Tensor&)>>> edges;
+    if (input.node_->requires_gradient) {
+        edges.emplace_back(input.node_, [output](const Tensor& gradient) {
+            Tensor result(output.shape(), 0.0F);
+            for (std::size_t i = 0; i < output.size(); ++i)
+                result[i] = gradient[i] * (1.0F - output[i] * output[i]);
+            return result;
+        });
+    }
+    return Variable(make_node(std::move(output), input.node_->requires_gradient, std::move(edges)));
+}
+
 Variable add_bias(const Variable& input, const Variable& bias) {
     if (!input.node_ || !bias.node_) throw std::invalid_argument("Autograd variable is empty");
     const Tensor& x = input.data();
