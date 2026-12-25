@@ -21,7 +21,7 @@ int main() {
         memory.remember("note", "unrelated_music",
             "Audio playlists and music metadata are stored separately.", 0.99, "local");
         memory.remember("detail", "cpp_destructor",
-            "A destructor releases an owned resource when the object lifetime ends.",
+            "Scope cleanup releases an object-held handle deterministically.",
             0.90, "https://en.cppreference.com");
         memory.relate("cpp_raii", "explained_by", "cpp_destructor");
 
