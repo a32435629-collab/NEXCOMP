@@ -17,6 +17,7 @@
 #include "nexcomp/research/source_discovery.hpp"
 #include "nexcomp/research/repository_analysis.hpp"
 #include "nexcomp/research/web_research.hpp"
+#include "nexcomp/research/autonomous_research_planner.hpp"
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -47,6 +48,7 @@ void help() {
         << "  nexcomp console                       Start interactive console\n"
         << "  nexcomp research msvc                 Research official MSVC documentation\n"
         << "  nexcomp research web <seed-url>        Crawl a bounded same-origin site\n"
+        << "  nexcomp research plan <objective>       Build and persist an autonomous research plan\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
@@ -639,7 +641,11 @@ int run_console(KnowledgeBase& db) {
                 std::system("clear");
 #endif
             } else if (command == "research" || command == "learn") {
-                if (rest.rfind("discover ", 0) == 0) {
+                if (rest.rfind("plan ", 0) == 0) {
+                    const auto objective = rest.substr(5);
+                    if (objective.empty()) std::cout << "Usage: research plan <objective>\\n";
+                    else (void)plan_research(db, objective);
+                } else if (rest.rfind("discover ", 0) == 0) {
                     const auto topic = rest.substr(9);
                     if (topic.empty()) std::cout << "Usage: research discover <topic>\n";
                     else (void)discover_sources(db, topic, true);
@@ -708,6 +714,44 @@ int run_console(KnowledgeBase& db) {
     }
     return 0;
 }
+
+int plan_research(KnowledgeBase& db, const std::string& objective) {
+    PersistentMemory memory(db_path() + ".memory.db");
+    const auto report = research::AutonomousResearchPlanner(db, memory).plan(objective);
+    std::cout << "[NEXCOMP] Autonomous research plan"
+              << "\n  Objective: " << report.objective
+              << "\n  Plan key: " << report.plan_key
+              << "\n  Persistent-memory matches: " << report.memory_matches
+              << "\n  Indexed documents: " << report.indexed_documents
+              << "\n  Candidate sources: " << report.candidate_sources.size()
+              << "\n  Persisted: " << (report.persisted ? "yes" : "no") << "\n";
+    if (!report.knowledge_gaps.empty()) {
+        std::cout << "\nKnowledge gaps:\n";
+        for (const auto& gap : report.knowledge_gaps) std::cout << "  - " << gap << '\n';
+    }
+    if (!report.candidate_sources.empty()) {
+        std::cout << "\nCandidate sources:\n";
+        for (const auto& source : report.candidate_sources)
+            std::cout << "  [" << source.trust << "] " << source.title
+                      << "\n    " << source.url << '\n';
+    }
+    std::cout << "\nExecution plan:\n";
+    for (const auto& step : report.steps) {
+        std::cout << "  " << step.id << ". [" << research::to_string(step.action)
+                  << "] " << step.title << " | priority=" << step.priority;
+        if (step.requires_external_access) std::cout << " | external";
+        if (!step.dependencies.empty()) {
+            std::cout << " | depends:";
+            for (const auto dependency : step.dependencies) std::cout << " " << dependency;
+        }
+        std::cout << "\n     " << step.rationale
+                  << "\n     Query: " << step.query << '\n';
+    }
+    for (const auto& diagnostic : report.diagnostics)
+        std::cout << "Note: " << diagnostic << '\n';
+    return report.steps.empty() ? 1 : 0;
+}
+
 }
 int run_cli(int argc, char** argv) {
     if (argc < 2) { help(); return 0; }
@@ -736,6 +780,14 @@ int run_cli(int argc, char** argv) {
         KnowledgeBase db(db_path());
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "research" || command == "learn") {
+            if (argc >= 4 && std::string(argv[2]) == "plan") {
+                std::string objective;
+                for (int i = 3; i < argc; ++i) {
+                    if (!objective.empty()) objective += ' ';
+                    objective += argv[i];
+                }
+                return plan_research(db, objective);
+            }
             if (argc >= 4 && std::string(argv[2]) == "web")
                 return research_web(db, argv[3]);
             if (argc >= 4 && std::string(argv[2]) == "discover") {
