@@ -12,7 +12,8 @@ NEXCOMP is a native C++20 autonomous research and machine-learning platform. Its
 - MSVC toolset compatibility checker.
 - Static local MSVC toolchain scanner (toolset versions, Host/Target architectures, compiler/linker utilities, file versions, Windows SDK version directories).
 - Bounded web research crawler with same-origin link traversal, robots.txt checks, page/depth limits and SQLite FTS5 indexing; deterministic knowledge extraction with source provenance, exact-text corroboration, simple negation conflict detection, fenced-code capture and provenance-backed training candidates; a research-to-model autonomous learning loop with dataset-builder boundary and publication verification; curated official-source catalogs and GitHub repository discovery with relevance/trust ranking; plus the curated MSVC research workflow.
-- Language Knowledge: a native C++20 catalog of 12 language profiles covering paradigms, type systems, memory and execution models, extensions and core constructs; bounded acquisition of official documentation into the evidence-backed SQLite knowledge base.\n- Model Factory: common model interface, model lifecycle/ownership, CPU tensors, reverse-mode autograd, SGD/Adam, Linear and MLP layers, stable Softmax, datasets, mini-batch loading, native training/evaluation, versioned model artifacts, runtime connectors and validated linear model pipelines, registry-backed automatic capability-gap discovery, and autonomous MLP/Sequential creation with held-out quality gates.
+- Language Knowledge: a native C++20 catalog of 12 language profiles covering paradigms, type systems, memory and execution models, extensions and core constructs; bounded acquisition of official documentation into the evidence-backed SQLite knowledge base.
+- Model Factory: common model interface, model lifecycle/ownership, CPU tensors, reverse-mode autograd, SGD/Adam, Linear and MLP layers, stable Softmax, datasets, mini-batch loading, native training/evaluation, versioned model artifacts, runtime connectors and validated linear model pipelines, registry-backed automatic capability-gap discovery, and autonomous MLP/Sequential creation with held-out quality gates.
 - Model Factory design and implementation roadmap: [docs/model-factory.md](docs/model-factory.md).
 
 ## Build (Windows, without Visual Studio IDE)
@@ -111,7 +112,7 @@ The ranking is a heuristic, not a truth score. GitHub Search availability is sub
 
 Run it with:
 
-    .\\build-ninja\\nexcomp.exe analyze-repo owner/name
+    .\build-ninja\nexcomp.exe analyze-repo owner/name
 
 The console accepts the same `analyze-repo owner/name` command. This stage is static repository reconnaissance, not a full compiler-grade parser: include resolution is currently heuristic, language detection is extension-based, and source text is never executed. GitHub API rate limits and repository visibility still apply.
 
@@ -131,7 +132,7 @@ The graph is evidence-linked to file paths and source line numbers where availab
 
 Run the architecture analysis through the existing command:
 
-    .\\build-ninja\\nexcomp.exe analyze-repo owner/name
+    .\build-ninja\nexcomp.exe analyze-repo owner/name
 
 The command prints architecture layers, dependency cycles, hotspots and graph edges alongside the existing repository and symbol inventories.
 
@@ -176,8 +177,8 @@ The native language catalog currently contains C, C++, C#, Java, Python, Rust, G
 
 List the catalog and acquire bounded official documentation:
 
-    .\\build-ninja\\nexcomp.exe languages
-    .\\build-ninja\\nexcomp.exe study-language cpp
-    .\\build-ninja\\nexcomp.exe study-language rust
+    .\build-ninja\nexcomp.exe languages
+    .\build-ninja\nexcomp.exe study-language cpp
+    .\build-ninja\nexcomp.exe study-language rust
 
 The acquisition path reuses the bounded same-origin web crawler and stores retrieved pages with source URLs and timestamps in the SQLite knowledge base. The built-in profile is curated baseline metadata, not a claim that every language specification detail has already been learned. Retrieved pages remain untrusted source material; corroboration and semantic validation are separate steps.
