@@ -175,7 +175,12 @@ int analyze_repository(const std::string& repository) {
               << "\n  Function definitions: " << report.code_analysis.definitions
               << "\n  Function declarations: " << report.code_analysis.declarations
               << "\n  Call references: " << report.code_analysis.calls.size()
-              << "\n  Type references: " << report.code_analysis.type_references.size() << '\n';
+              << "\n  Type references: " << report.code_analysis.type_references.size()
+              << "\n  Architecture nodes: " << report.architecture.nodes.size()
+              << "\n  Architecture edges: " << report.architecture.edges.size()
+              << "\n  Dependency cycles: " << report.architecture.cycles.size()
+              << "\n  Architecture layers: " << report.architecture.layers.size()
+              << "\n  Architecture hotspots: " << report.architecture.hotspots.size() << '\n';
 
     std::cout << "\nLanguages:\n";
     for (const auto& [language, count] : report.languages)
@@ -197,6 +202,28 @@ int analyze_repository(const std::string& repository) {
         std::cout << "  " << edge.from << " -> " << edge.requested;
         if (!edge.resolved.empty()) std::cout << " [" << edge.resolved << ']';
         std::cout << '\n';
+    }
+    std::cout << "\nArchitecture layers:\n";
+    for (const auto& layer : report.architecture.layers) std::cout << "  " << layer << '\n';
+    std::cout << "\nDependency cycles:\n";
+    if (report.architecture.cycles.empty()) std::cout << "  None detected\n";
+    for (const auto& cycle : report.architecture.cycles) {
+        std::cout << "  [cycle]";
+        for (const auto& path : cycle.files) std::cout << " " << path;
+        std::cout << '\n';
+    }
+    std::cout << "\nArchitecture hotspots (degree centrality):\n";
+    for (const auto& hotspot : report.architecture.hotspots)
+        std::cout << "  " << hotspot.path << " | score=" << hotspot.score
+                  << " | " << hotspot.reason << '\n';
+    std::cout << "\nDependency graph edges:\n";
+    for (const auto& edge : report.architecture.edges)
+        std::cout << "  [" << edge.kind << "] " << edge.from << " -> " << edge.to
+                  << (edge.line ? " | line " + std::to_string(edge.line) : "") << '\n';
+    if (!report.architecture.diagnostics.empty()) {
+        std::cout << "\nArchitecture diagnostics:\n";
+        for (const auto& diagnostic : report.architecture.diagnostics)
+            std::cout << "  " << diagnostic << '\n';
     }
     if (!report.diagnostics.empty()) {
         std::cout << "\nDiagnostics:\n";
