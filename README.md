@@ -150,3 +150,14 @@ The default checks are conservative static heuristics. The analyzer does not per
 The existing command prints the semantic findings after the dependency graph:
 
     .\build-ninja\nexcomp.exe analyze-repo owner/name
+
+
+## Stage 20 — Deep Semantic Code Intelligence
+
+The repository analysis pipeline now performs a code-level diagnostics pass over extracted symbols and call references:
+- CODE001: call target absent from the analyzed symbol set;
+- CODE002: call target has definitions in multiple files (potential ambiguity);
+- CODE003: declaration has no matching definition in the analyzed source set;
+- CODE004: declarations with the same kind/name have different lexical signatures.
+
+Findings include severity, rule ID, file, line and symbol. The default cap is 2,000 issues. This is static, bounded, evidence-based analysis; it does not execute downloaded code or claim compiler-grade overload, namespace, template, macro or link resolution. A target absent from the bounded downloaded subset may exist elsewhere in the repository, so unresolved/missing-definition findings are leads for further inspection, not proof of a defect.
