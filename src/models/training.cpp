@@ -13,7 +13,7 @@ float TrainingResult::final_loss() const noexcept {
     return epoch_losses.empty() ? 0.0F : epoch_losses.back();
 }
 
-TrainingResult Trainer::fit(MLP& model, const Dataset& dataset,
+TrainingResult Trainer::fit(TrainableModel& model, const Dataset& dataset,
                             const TrainingOptions& options) const {
     if (options.epochs == 0 || options.batch_size == 0)
         throw std::invalid_argument("Training epochs and batch size must be positive");
@@ -52,7 +52,7 @@ TrainingResult Trainer::fit(MLP& model, const Dataset& dataset,
     return result;
 }
 
-TrainingResult Trainer::fit_classifier(MLP& model, const Dataset& training,
+TrainingResult Trainer::fit_classifier(TrainableModel& model, const Dataset& training,
                                               const Dataset& validation,
                                               const TrainingOptions& options) const {
     if (options.epochs == 0 || options.batch_size == 0 ||
@@ -124,7 +124,7 @@ TrainingResult Trainer::fit_classifier(MLP& model, const Dataset& training,
     return result;
 }
 
-float Trainer::evaluate_classification_loss(const MLP& model, const Dataset& dataset,
+float Trainer::evaluate_classification_loss(const TrainableModel& model, const Dataset& dataset,
                                             std::size_t batch_size) const {
     if (batch_size == 0 || model.input_features() != dataset.input_features() ||
         dataset.target_features() != 1 || model.output_features() < 2)
@@ -143,7 +143,7 @@ float Trainer::evaluate_classification_loss(const MLP& model, const Dataset& dat
     return static_cast<float>(total / seen);
 }
 
-float Trainer::accuracy(const MLP& model, const Dataset& dataset, std::size_t batch_size) const {
+float Trainer::accuracy(const TrainableModel& model, const Dataset& dataset, std::size_t batch_size) const {
     if (batch_size == 0 || model.input_features() != dataset.input_features() ||
         dataset.target_features() != 1 || model.output_features() < 2)
         throw std::invalid_argument("Invalid classification accuracy dimensions or batch size");
@@ -168,7 +168,7 @@ float Trainer::accuracy(const MLP& model, const Dataset& dataset, std::size_t ba
     return static_cast<float>(correct) / static_cast<float>(seen);
 }
 
-float Trainer::evaluate(const MLP& model, const Dataset& dataset, std::size_t batch_size) const {
+float Trainer::evaluate(const TrainableModel& model, const Dataset& dataset, std::size_t batch_size) const {
     if (batch_size == 0) throw std::invalid_argument("Evaluation batch size must be positive");
     if (model.input_features() != dataset.input_features() ||
         model.output_features() != dataset.target_features())
