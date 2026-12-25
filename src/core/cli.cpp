@@ -1,5 +1,6 @@
 #include "nexcomp/core/cli.hpp"
 #include "nexcomp/core/knowledge_base.hpp"
+#include "nexcomp/core/persistent_memory.hpp"
 #include "nexcomp/core/reasoning.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/msvc/toolchain_scanner.hpp"
@@ -57,6 +58,7 @@ void help() {
         << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
         << "  nexcomp toolchains [vs-root]           Scan installed MSVC toolchains\n"
         << "  nexcomp sources                       List indexed pages\n"
+        << "  nexcomp memory <add|search|list|relate|stats>  Manage persistent memory\\n"
         << "  nexcomp stats                         Show database statistics\n"
         << "  nexcomp --version                     Show version\n";
 }
@@ -419,6 +421,63 @@ int compare_languages(const std::string& left, const std::string& right) {
     return 0;
 }
 
+
+int memory_command(const std::string& command_line) {
+    std::istringstream input(command_line);
+    std::string action;
+    input >> action;
+    PersistentMemory memory(db_path() + ".memory.db");
+    if (action == "add") {
+        std::string kind, key, content;
+        input >> kind >> key;
+        std::getline(input >> std::ws, content);
+        if (kind.empty() || key.empty() || content.empty()) {
+            std::cout << "Usage: memory add <kind> <key> <content>\\n";
+            return 2;
+        }
+        std::cout << (memory.remember(kind, key, content) ? "Memory stored.\\n" : "Memory unchanged; duplicate skipped.\\n");
+        return 0;
+    }
+    if (action == "search") {
+        std::string query;
+        std::getline(input >> std::ws, query);
+        if (query.empty()) { std::cout << "Usage: memory search <query>\\n"; return 2; }
+        const auto entries = memory.recall(query);
+        for (const auto& entry : entries)
+            std::cout << "[" << entry.kind << "] " << entry.key << " v" << entry.version
+                      << " confidence=" << entry.confidence << "\\n  " << entry.content
+                      << (entry.source.empty() ? "" : "\\n  Source: " + entry.source) << "\\n";
+        std::cout << "Matches: " << entries.size() << '\\n';
+        return 0;
+    }
+    if (action == "list") {
+        const auto entries = memory.list();
+        for (const auto& entry : entries)
+            std::cout << "[" << entry.kind << "] " << entry.key << " v" << entry.version
+                      << " confidence=" << entry.confidence << "\\n  " << entry.content << "\\n";
+        std::cout << "Memories: " << entries.size() << '\\n';
+        return 0;
+    }
+    if (action == "relate") {
+        std::string from, relation, to;
+        input >> from >> relation >> to;
+        if (from.empty() || relation.empty() || to.empty()) {
+            std::cout << "Usage: memory relate <from-key> <relation> <to-key>\\n";
+            return 2;
+        }
+        std::cout << (memory.relate(from, relation, to) ? "Relation stored.\\n" :
+                      "Relation already exists or a key was not found.\\n");
+        return 0;
+    }
+    if (action == "stats") {
+        const auto [count, bytes] = memory.stats();
+        std::cout << "Persistent memory: " << count << " entries, " << bytes << " content bytes\\n";
+        return 0;
+    }
+    std::cout << "Usage: memory add <kind> <key> <content> | search <query> | list | relate <from> <relation> <to> | stats\\n";
+    return 2;
+}
+
 void print_toolchains(const std::filesystem::path& root = {}) {
     const auto report = msvc::scan_local_toolchains(root);
     std::cout << "Visual Studio roots: " << report.visual_studio_roots.size()
@@ -463,6 +522,7 @@ void console_help() {
         << "  study-language <name> Acquire official language documentation\n"
         << "  learn-language <name> Extract and version validated language facts\n"
         << "  sources              List stored sources\n"
+        << "  memory <add|search|list|relate|stats> Manage persistent memory\\n"
         << "  stats                Show knowledge base statistics\n"
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
         << "  toolchains [vs-root] Scan local MSVC toolchains\n"
@@ -511,6 +571,8 @@ int run_console(KnowledgeBase& db) {
             } else if (command == "discover") {
                 if (rest.empty()) std::cout << "Usage: discover <topic>\n";
                 else (void)discover_sources(db, rest, false);
+            } else if (command == "memory") {
+                (void)memory_command(rest);
             } else if (command == "extract") {
                 (void)extract_knowledge(db);
             } else if (command == "languages") {
@@ -632,6 +694,11 @@ int run_cli(int argc, char** argv) {
         if (command == "compare-languages") {
             if (argc != 4) { std::cerr << "Usage: nexcomp compare-languages <language-A> <language-B>\n"; return 2; }
             return compare_languages(argv[2], argv[3]);
+        }
+        if (command == "memory") {
+            std::string args;
+            for (int i = 2; i < argc; ++i) { if (!args.empty()) args += " "; args += argv[i]; }
+            return memory_command(args);
         }
         if (command == "extract") return extract_knowledge(db);
         if (command == "study") {
