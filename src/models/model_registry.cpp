@@ -8,6 +8,7 @@
 #include <limits>
 #include <stdexcept>
 #include <system_error>
+#include <utility>
 
 namespace nexcomp::models {
 namespace {
@@ -269,8 +270,10 @@ std::vector<std::string> ModelRegistry::versions(const std::string& model_id) co
     std::vector<std::string> result;
     const auto directory = root_ / model_id;
     if (!std::filesystem::exists(directory)) return result;
-    for (const auto& entry : std::filesystem::directory_iterator(directory))
-        if (entry.is_directory()) result.push_back(entry.path().filename().string());
+    for (const auto& entry : std::filesystem::directory_iterator(directory)) {
+        if (entry.is_directory() && std::filesystem::is_regular_file(entry.path() / "model.nxm"))
+            result.push_back(entry.path().filename().string());
+    }
     std::sort(result.begin(), result.end());
     return result;
 }
