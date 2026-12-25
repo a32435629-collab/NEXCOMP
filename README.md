@@ -5,7 +5,7 @@ NEXCOMP is a native C++20 autonomous research and machine-learning platform. Its
 ## Native foundation
 
 - C++20 executable and CMake build.
-- SQLite FTS5 knowledge base with source URLs and timestamps.
+- SQLite FTS5 knowledge base with source URLs and timestamps.\n- Persistent versioned memory with confidence/provenance, explicit relations, ranked contextual retrieval and bounded context assembly.
 - Windows HTTP transport using WinHTTP.
 - HTML text extraction and bounded response reads.
 - Interactive console and evidence-grounded local retrieval.
@@ -222,3 +222,19 @@ Run the complete pass after acquiring documentation:
 The validator only marks a fact corroborated when the same normalized sentence occurs on at least two distinct source hosts. Other candidates remain explicitly unverified. Knowledge revisions and their provenance are stored in a separate SQLite database alongside the main knowledge database (suffix `.language-versions.db`); repeated learning passes create immutable numbered revisions.
 
 This is a deterministic documentation-learning pipeline, not full natural-language understanding. Category detection is keyword-based and exact-text corroboration does not establish truth or semantic equivalence. It does not synthesize missing facts, generate compiler-grade grammars, or train model weights. Retrieved documentation remains untrusted input and is never executed.
+
+## Stage 26 — Knowledge Retrieval & Contextual Memory
+
+The native `KnowledgeRetriever` turns persistent memories into a bounded context package for downstream reasoning workflows:
+
+- gathers lexical candidates from the persistent FTS5 index;
+- ranks content, key, kind and source matches, then adjusts the heuristic score using stored confidence and an exact-phrase bonus;
+- expands a bounded number of explicit memory-graph neighbors and optional prior-context keys;
+- deduplicates, sorts and caps the result by item count and total context bytes;
+- retains each memory's confidence, version, source and graph-expansion provenance.
+
+Run:
+
+    .\build-ninja\nexcomp.exe memory context "C++ RAII resource lifetime"
+
+The retrieval score is a deterministic ranking heuristic, not a calibrated probability or true semantic understanding. Related memories are included because an explicit graph edge connects them; they are not presented as independently matching facts. No external LLM or Python runtime is used.
