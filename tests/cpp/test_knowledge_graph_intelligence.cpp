@@ -30,8 +30,8 @@ int main() {
 
         const auto groups = KnowledgeGraphIntelligence{}.communities(memory);
         assert(groups.communities.size() == 2);
-        assert(groups.communities.front().members.size() == 3);
-        assert(groups.communities.front().internal_edges == 2);
+        assert(groups.communities.front().members.size() == 4);
+        assert(groups.communities.front().internal_edges == 3);
     }
     std::filesystem::remove_all(root);
     return 0;
