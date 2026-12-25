@@ -2,6 +2,7 @@
 #include "nexcomp/core/knowledge_base.hpp"
 #include "nexcomp/core/reasoning.hpp"
 #include "nexcomp/msvc/compatibility.hpp"
+#include "nexcomp/msvc/toolchain_scanner.hpp"
 #include "nexcomp/net/http_client.hpp"
 #include "nexcomp/research/html_extractor.hpp"
 #include "nexcomp/research/msvc_research.hpp"
@@ -35,8 +36,8 @@ void help() {
         << "  nexcomp research msvc                 Research official MSVC documentation\n"
         << "  nexcomp study <url>                   Download and index one public page\n"
         << "  nexcomp ask <query>                   Ask the evidence-grounded reasoning core\n"
-        << "  nexcomp compat <obj> <lib> <linker> [--ltcg]\n"
-        << "                                         Check MSVC toolset compatibility\n"
+        << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
+        << "  nexcomp toolchains [vs-root]           Scan installed MSVC toolchains\n"
         << "  nexcomp sources                       List indexed pages\n"
         << "  nexcomp stats                         Show database statistics\n"
         << "  nexcomp --version                     Show version\n";
@@ -81,8 +82,30 @@ int research_topic(KnowledgeBase& db, const std::string& topic) {
 void ask_question(const KnowledgeBase& db, const std::string& question) {
     const auto result = ReasoningCore{}.think(db, question);
     std::cout << result.response << '\n';
-    if (!result.sources.empty())
-        std::cout << "Evidence confidence (heuristic): " << result.confidence << '\n';
+}
+void print_toolchains(const std::filesystem::path& root = {}) {
+    const auto report = msvc::scan_local_toolchains(root);
+    std::cout << "Visual Studio roots: " << report.visual_studio_roots.size()
+              << "\nMSVC toolsets: " << report.toolsets.size() << '\n';
+    for (const auto& toolset : report.toolsets) {
+        std::cout << "\n[MSVC " << toolset.toolset_version << "] "
+                  << toolset.root.string() << '\n';
+        if (toolset.tools.empty()) std::cout << "  No compiler/linker binaries found\n";
+        for (const auto& tool : toolset.tools) {
+            std::cout << "  " << tool.name << " | host=" << tool.host_arch
+                      << " target=" << tool.target_arch << " | " << tool.path.string();
+            if (!tool.version.file.empty()) std::cout << " | file " << tool.version.file;
+            std::cout << '\n';
+        }
+    }
+    if (!report.windows_sdk_versions.empty()) {
+        std::cout << "\nWindows SDK versions:\n";
+        for (const auto& sdk : report.windows_sdk_versions)
+            std::cout << "  " << sdk.filename().string() << " | " << sdk.string() << '\n';
+    }
+    for (const auto& diagnostic : report.diagnostics)
+        std::cout << "[scan] " << diagnostic << '\n';
+    std::cout << "\nStatic scan only: discovered executables were not launched.\n";
 }
 void print_stats(const KnowledgeBase& db) {
     const auto [count, bytes] = db.stats();
@@ -98,14 +121,13 @@ void console_help() {
         << "  sources              List stored sources\n"
         << "  stats                Show knowledge base statistics\n"
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
+        << "  toolchains [vs-root] Scan local MSVC toolchains\n"
         << "  clear                Clear the console\n"
         << "  exit                 Close NEXCOMP\n"
         << "Natural-language triggers: изучи MSVC, study MSVC, research MSVC.\n";
 }
 int run_console(KnowledgeBase& db) {
 #ifdef _WIN32
-    // Keep std::getline/std::cout in UTF-8 so Russian commands and messages
-    // are interpreted consistently by the Windows console.
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
 #endif
@@ -141,7 +163,9 @@ int run_console(KnowledgeBase& db) {
                 for (const auto& doc : db.list())
                     std::cout << "#" << doc.id << " " << doc.title << "\n  " << doc.url << '\n';
             } else if (command == "stats") print_stats(db);
-            else if (command == "compat") {
+            else if (command == "toolchains") {
+                print_toolchains(rest.empty() ? std::filesystem::path{} : std::filesystem::path(rest));
+            } else if (command == "compat") {
                 std::istringstream args(rest);
                 std::string obj, lib, linker, flag;
                 args >> obj >> lib >> linker >> flag;
@@ -177,6 +201,10 @@ int run_cli(int argc, char** argv) {
     if (command == "--help" || command == "-h" || command == "help") { help(); return 0; }
     if (command == "--version" || command == "version") {
         std::cout << "NEXCOMP 0.3.0 (C++20)\n";
+        return 0;
+    }
+    if (command == "toolchains") {
+        print_toolchains(argc > 2 ? std::filesystem::path(argv[2]) : std::filesystem::path{});
         return 0;
     }
     if (command == "compat") {

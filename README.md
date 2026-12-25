@@ -10,6 +10,7 @@ NEXCOMP is a native C++20 research and analysis assistant focused on MSVC 2015 t
 - HTML text extraction and bounded response reads.
 - Interactive console and evidence-grounded local retrieval.
 - MSVC toolset compatibility checker.
+- Static local MSVC toolchain scanner (toolset versions, Host/Target architectures, compiler/linker utilities, file versions, Windows SDK version directories).
 - Bounded MSVC research workflow that downloads and indexes official Microsoft documentation and C++ team release notes.
 
 ## Build (Windows, without Visual Studio IDE)
@@ -58,4 +59,4 @@ Database: %USERPROFILE%\.nexcomp\knowledge.db; override with NEXCOMP_DB.
 
 ## Current limitations
 
-This first research executor downloads a fixed, bounded set of Microsoft pages. It does not yet crawl arbitrary link graphs, inspect local compiler installations, parse PE/COFF/OBJ/LIB binaries, extract structured claims, or autonomously verify contradictions. Those are separate implementation stages. Web pages are untrusted input and are indexed as text only; NEXCOMP never executes downloaded content or bypasses access controls.
+This first research executor downloads a fixed, bounded set of Microsoft pages. It does not yet crawl arbitrary link graphs, deeply inspect compiler installations, parse PE/COFF/OBJ/LIB binaries, extract structured claims, or autonomously verify contradictions. Those are separate implementation stages. Web pages are untrusted input and are indexed as text only; NEXCOMP never executes downloaded content or bypasses access controls.
