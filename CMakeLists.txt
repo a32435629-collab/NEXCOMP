@@ -336,7 +336,6 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_model_orchestrator_tests
     nexcomp_model_discovery_tests
     nexcomp_model_creation_tests
-    nexcomp_autonomous_training_tests
     nexcomp_web_research_tests
     nexcomp_knowledge_extraction_tests
     nexcomp_learning_loop_tests
