@@ -36,6 +36,7 @@ add_executable(nexcomp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
     src/research/msvc_research.cpp
+    src/research/web_research.cpp
     src/msvc/compatibility.cpp
     src/msvc/toolchain_scanner.cpp
 )
@@ -132,6 +133,16 @@ add_executable(nexcomp_model_creation_tests tests/cpp/test_model_creation.cpp)
 target_link_libraries(nexcomp_model_creation_tests PRIVATE nexcomp_models)
 add_test(NAME nexcomp_model_creation COMMAND nexcomp_model_creation_tests)
 
+add_executable(nexcomp_web_research_tests
+    tests/cpp/test_web_research.cpp
+    src/research/web_research.cpp
+    src/research/html_extractor.cpp
+    src/core/knowledge_base.cpp
+)
+target_include_directories(nexcomp_web_research_tests PRIVATE include)
+target_link_libraries(nexcomp_web_research_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_web_research COMMAND nexcomp_web_research_tests)
+
 # Keep test assertions active in Release builds (MSVC /O2 and other release
 # configurations normally define NDEBUG, which would otherwise erase assert()).
 set(NEXCOMP_TEST_TARGETS
@@ -150,6 +161,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_model_orchestrator_tests
     nexcomp_model_discovery_tests
     nexcomp_model_creation_tests
+    nexcomp_web_research_tests
 )
 if(MSVC)
     foreach(test_target IN LISTS NEXCOMP_TEST_TARGETS)
