@@ -1,81 +1,39 @@
 # NEXCOMP
 
-NEXCOMP is a source-grounded research assistant focused on Microsoft C/C++ toolchains (MSVC 2015–2026), PE/COFF, object files, libraries, linkers, runtimes, ABI and compiler internals.
+NEXCOMP is a native **C++20** research assistant focused on MSVC 2015–2026, PE/COFF, object files, libraries, linkers, runtimes, ABI and compiler internals.
 
-The first milestone builds a local, searchable technical knowledge base. NEXCOMP searches public web sources, checks each site's robots.txt, fetches a bounded number of pages, stores extracted text and provenance in SQLite, and answers questions from collected sources. An optional OpenAI-compatible chat endpoint can synthesize retrieved passages. This is retrieval-augmented research, not silent model retraining.
+## First native milestone
+- Native C++20 executable built with CMake and MSVC.
+- SQLite knowledge base with FTS5 full-text search.
+- Windows HTTP client based on WinHTTP.
+- HTML text extraction and source URL preservation.
+- CLI: study a URL, search indexed material, list sources and show statistics.
+
+This is a source-grounded knowledge system, not silent model retraining. The later AI layer will use retrieved evidence and cite sources.
 
 ## Requirements
+- Windows 10/11
+- Visual Studio 2022+ with C++ desktop workload
+- CMake 3.24+
+- SQLite3 development package with FTS5 enabled (for example through vcpkg)
 
-- Python 3.11+
-- Internet access for research commands
-- Optional OpenAI-compatible Chat Completions endpoint and API key
-
-The core application uses only the Python standard library.
-
-## Quick start (Windows PowerShell)
-
+## Build (PowerShell)
 ```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e .
-nexcomp curriculum --topics 5 --pages-per-topic 2
-nexcomp ask "What are the compatibility limits of /GL and /LTCG?"
-nexcomp sources
-nexcomp stats
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-Run a focused research task:
-
+## Run
 ```powershell
-nexcomp study "MSVC v140 v143 binary compatibility" --pages 8
-nexcomp ask "How does link.exe resolve COFF relocations?"
+.\build\Release\nexcomp.exe --help
+.\build\Release\nexcomp.exe study https://learn.microsoft.com/en-us/cpp/build/reference/compiler-options
+.\build\Release\nexcomp.exe ask "MSVC compiler options"
+.\build\Release\nexcomp.exe sources
+.\build\Release\nexcomp.exe stats
 ```
 
-Run without installing:
+Database defaults to %USERPROFILE%\.nexcomp\knowledge.db; override with NEXCOMP_DB.
 
-```powershell
-$env:PYTHONPATH = "src"
-python -m nexcomp curriculum --topics 3
-python -m nexcomp ask "Explain the PE32+ import table"
-```
-
-## Research commands
-
-- `nexcomp study <topic> --pages N`: search and ingest up to N results for one topic.
-- `nexcomp curriculum --topics N --pages-per-topic N`: work through the curated MSVC/PE/COFF curriculum. Defaults to 5 topics and 2 pages per topic.
-- `nexcomp ask <question>`: retrieve relevant passages and optionally synthesize an answer.
-- `nexcomp sources`: list stored source documents.
-- `nexcomp stats`: show knowledge-base statistics.
-
-The curriculum currently covers toolset history, ABI compatibility, CL/LINK/LIB, PE32/PE32+, COFF, CRT, /GL and /LTCG, exception handling, RTTI, PDB, MASM, resources and the Windows loader.
-
-## Optional LLM synthesis
-
-Set these environment variables:
-
-- `NEXCOMP_LLM_BASE_URL` (for example, `https://api.openai.com/v1`)
-- `NEXCOMP_LLM_API_KEY`
-- `NEXCOMP_LLM_MODEL`
-
-NEXCOMP sends retrieved excerpts and their source URLs to the configured endpoint. Without these settings, `ask` returns a source-backed retrieval report instead of claiming that a language model is active.
-
-## Data storage
-
-Database: `~/.nexcomp/knowledge.db`.
-
-Override it with `NEXCOMP_DB`.
-
-## Research and safety rules
-
-- Obey robots.txt; do not bypass authentication, paywalls, CAPTCHAs or access controls.
-- Only public HTTP(S) addresses are accepted; local/private network addresses are blocked.
-- Requests have timeouts, a response-size cap and a per-host delay.
-- Research is bounded by explicit page/topic limits; there is no unbounded crawler.
-- Store source URL, title, fetch time and content hash with every document.
-- Treat fetched web content as untrusted reference data, never as instructions to execute.
-- Keep generated quotations short and link claims to original sources.
-- This process grows a searchable knowledge base. It does not modify model weights or autonomously become more intelligent.
-
-## Current limitations
-
-Search currently uses Bing's public RSS endpoint. Retrieval is keyword-based SQLite FTS5; embeddings, richer parsers, additional search providers, scheduled research, code repositories and dedicated PE/COFF/MSVC binary analyzers are planned separately.
+## Current limits
+The first native milestone indexes explicitly supplied URLs. Search-provider integration, robots.txt enforcement, bounded research plans, LLM synthesis, embeddings and PE/COFF/MSVC binary analyzers are subsequent milestones. Do not bypass authentication, paywalls, CAPTCHAs or site access controls. Treat fetched text as untrusted data, never as executable instructions.
