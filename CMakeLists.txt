@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(NEXCOMP VERSION 0.1.0 LANGUAGES CXX)
+project(NEXCOMP VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,6 +11,7 @@ add_executable(nexcomp
     src/main.cpp
     src/core/cli.cpp
     src/core/knowledge_base.cpp
+    src/core/reasoning.cpp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
     src/msvc/compatibility.cpp
