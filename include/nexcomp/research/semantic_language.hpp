@@ -45,14 +45,14 @@ struct LanguageComparisonReport {
 
 class SemanticLanguageEngine {
 public:
-    explicit SemanticLanguageEngine(const LanguageKnowledgeEngine& knowledge = LanguageKnowledgeEngine{});
+    explicit SemanticLanguageEngine(LanguageKnowledgeEngine knowledge = {});
 
     [[nodiscard]] LanguageSemanticReport analyze(const std::string& language) const;
     [[nodiscard]] LanguageComparisonReport compare(
         const std::string& left, const std::string& right) const;
 
 private:
-    const LanguageKnowledgeEngine& knowledge_;
+    LanguageKnowledgeEngine knowledge_;
 };
 
 [[nodiscard]] const char* language_dimension_name(LanguageDimension dimension) noexcept;
