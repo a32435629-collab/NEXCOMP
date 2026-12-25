@@ -160,6 +160,7 @@ add_test(NAME nexcomp_code_analysis COMMAND nexcomp_code_analysis_tests)
 add_executable(nexcomp_repository_analysis_tests
     tests/cpp/test_repository_analysis.cpp
     src/research/repository_analysis.cpp
+    src/research/code_analysis.cpp
     src/net/http_client.cpp
 )
 target_include_directories(nexcomp_repository_analysis_tests PRIVATE include)
