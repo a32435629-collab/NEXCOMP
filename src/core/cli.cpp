@@ -180,7 +180,9 @@ int analyze_repository(const std::string& repository) {
               << "\n  Architecture edges: " << report.architecture.edges.size()
               << "\n  Dependency cycles: " << report.architecture.cycles.size()
               << "\n  Architecture layers: " << report.architecture.layers.size()
-              << "\n  Architecture hotspots: " << report.architecture.hotspots.size() << '\n';
+              << "\n  Architecture hotspots: " << report.architecture.hotspots.size()
+              << "\n  Semantic errors: " << report.semantic_architecture.errors
+              << "\n  Semantic warnings: " << report.semantic_architecture.warnings << '\n';
 
     std::cout << "\nLanguages:\n";
     for (const auto& [language, count] : report.languages)
@@ -225,6 +227,17 @@ int analyze_repository(const std::string& repository) {
         for (const auto& diagnostic : report.architecture.diagnostics)
             std::cout << "  " << diagnostic << '\n';
     }
+    std::cout << "\nSemantic architecture findings:\n";
+    if (report.semantic_architecture.findings.empty()) std::cout << "  None detected\n";
+    for (const auto& finding : report.semantic_architecture.findings) {
+        const char* severity = finding.severity == research::SemanticSeverity::Error ? "ERROR" :
+            finding.severity == research::SemanticSeverity::Warning ? "WARNING" : "INFO";
+        std::cout << "  [" << severity << "] " << finding.rule << " " << finding.primary_file;
+        if (finding.line) std::cout << ":" << finding.line;
+        if (!finding.related_file.empty()) std::cout << " -> " << finding.related_file;
+        std::cout << " | " << finding.message << '\n';
+    }
+    if (report.semantic_architecture.truncated) std::cout << "  Findings truncated by configured limit\n";
     if (!report.diagnostics.empty()) {
         std::cout << "\nDiagnostics:\n";
         for (const auto& diagnostic : report.diagnostics)
