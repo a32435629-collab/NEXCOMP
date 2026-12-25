@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <iterator>
 #include <set>
 #include <string>
 #include <utility>
@@ -69,8 +70,8 @@ LanguageDimensionAnalysis compare_dimension(
 
 } // namespace
 
-SemanticLanguageEngine::SemanticLanguageEngine(const LanguageKnowledgeEngine& knowledge)
-    : knowledge_(knowledge) {}
+SemanticLanguageEngine::SemanticLanguageEngine(LanguageKnowledgeEngine knowledge)
+    : knowledge_(std::move(knowledge)) {}
 
 LanguageSemanticReport SemanticLanguageEngine::analyze(const std::string& language) const {
     LanguageSemanticReport report;
