@@ -33,7 +33,7 @@ std::string env_value(const char* name) {
 
 bool path_is_directory(const std::filesystem::path& path) {
     std::error_code ec;
-    return std::filesystem::path_is_directory(path, ec);
+    return std::filesystem::is_directory(path, ec);
 }
 
 std::string version_of(const std::filesystem::path& path) {
@@ -98,7 +98,7 @@ void scan_toolset(const std::filesystem::path& toolset_root,
 
     std::error_code ec;
     for (const auto& host_entry : std::filesystem::directory_iterator(toolset_root / "bin", ec)) {
-        if (ec || !host_entry.path_is_directory()) continue;
+        if (ec || !host_entry.is_directory()) continue;
         const auto host_name = host_entry.path().filename().string();
         if (host_name.rfind("Host", 0) != 0) continue;
         const auto host_arch = host_name.substr(4);
@@ -156,7 +156,7 @@ ToolchainReport scan_local_toolchains(const std::filesystem::path& explicit_root
         report.visual_studio_roots.push_back(root);
         std::error_code ec;
         for (const auto& entry : std::filesystem::directory_iterator(directory, ec)) {
-            if (ec || !entry.path_is_directory()) continue;
+            if (ec || !entry.is_directory()) continue;
             if (!scanned_toolsets.insert(entry.path().lexically_normal()).second) continue;
             ToolsetInstallation installation;
             scan_toolset(entry.path(), installation);
