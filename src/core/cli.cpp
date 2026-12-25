@@ -60,8 +60,6 @@ void help() {
         << "  nexcomp self-monitor                   Inspect persistent system state\n"
         << "  nexcomp autoplan [objective]            Generate a state-aware task plan\n"
         << "  nexcomp autoplan --replan <plan-key>    Replan from a previous plan\n"
-        << "  nexcomp autoplan [objective]            Generate a state-aware task plan\\n"
-        << "  nexcomp autoplan --replan <plan-key>    Replan from a previous plan\\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
