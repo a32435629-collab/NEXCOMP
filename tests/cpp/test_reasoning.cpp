@@ -26,8 +26,8 @@ int main() {
 
         assert(db.save("https://example.test/pe",
             "PE Format",
-            "The PE compatibility field describes an executable image property. "
-            "It does not explain MSVC compiler version compatibility." + filler));
+            "The PE compatibility field describes executable image metadata. "
+            "It does not explain the compiler or toolchain." + filler));
 
         const auto english = nexcomp::ReasoningCore{}.think(
             db, "MSVC compiler versions binary compatibility");
