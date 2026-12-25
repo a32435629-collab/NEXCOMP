@@ -21,4 +21,4 @@
 
 ## Trust boundaries
 
-Fetched pages are untrusted data. Never execute fetched content, scripts, shell commands or downloaded binaries. Add robots.txt checks before automated crawling. Keep source provenance attached to every stored document and generated claim. Knowledge ingestion is not model-weight training.
+Fetched pages are untrusted data. Never execute fetched content, scripts, shell commands or downloaded binaries. Add robots.txt checks before automated crawling. Keep source provenance attached to every stored document and generated claim. Knowledge ingestion is not model-weight training. The current web research stage indexes documents only; structured claim extraction, independent-source verification, search-provider integration, and automatic dataset construction remain future stages.
