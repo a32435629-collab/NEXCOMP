@@ -649,8 +649,8 @@ int run_console(KnowledgeBase& db) {
 #endif
             } else if (command == "research" || command == "learn") {
                 if (rest == "hypotheses" || rest.rfind("hypotheses ", 0) == 0) {
-                    const auto objective = rest.substr(11);
-                    if (objective.empty()) std::cout << "Usage: research hypotheses <objective>\\n";
+                    const auto objective = rest.size() > 10 ? rest.substr(11) : std::string{};
+                    if (objective.empty()) std::cout << "Usage: research hypotheses <objective>\n";
                     else (void)generate_hypotheses(db, objective);
                 } else if (rest == "plan" || rest.rfind("plan ", 0) == 0) {
                     const auto objective = rest.substr(5);
@@ -813,7 +813,7 @@ int run_cli(int argc, char** argv) {
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "research" || command == "learn") {
             if (argc >= 3 && std::string(argv[2]) == "hypotheses") {
-                if (argc < 4) { std::cerr << "Usage: nexcomp research hypotheses <objective>\\n"; return 2; }
+                if (argc < 4) { std::cerr << "Usage: nexcomp research hypotheses <objective>\n"; return 2; }
                 std::string objective;
                 for (int i = 3; i < argc; ++i) { if (!objective.empty()) objective += ' '; objective += argv[i]; }
                 return generate_hypotheses(db, objective);
