@@ -5,6 +5,7 @@
 #include "nexcomp/msvc/toolchain_scanner.hpp"
 #include "nexcomp/net/http_client.hpp"
 #include "nexcomp/research/html_extractor.hpp"
+#include "nexcomp/research/knowledge_extraction.hpp"
 #include "nexcomp/research/msvc_research.hpp"
 #include "nexcomp/research/web_research.hpp"
 #include <cstdlib>
@@ -37,6 +38,7 @@ void help() {
         << "  nexcomp research msvc                 Research official MSVC documentation\n"
         << "  nexcomp research web <seed-url>        Crawl a bounded same-origin site\n"
         << "  nexcomp study <url>                   Download and index one public page\n"
+        << "  nexcomp extract                       Extract and validate stored knowledge\n"
         << "  nexcomp ask <query>                   Ask the evidence-grounded reasoning core\n"
         << "  nexcomp compat <obj> <lib> <linker> [--ltcg]  Check toolset compatibility\n"
         << "  nexcomp toolchains [vs-root]           Scan installed MSVC toolchains\n"
@@ -97,6 +99,26 @@ int research_web(KnowledgeBase& db, const std::string& seed_url) {
               << "\n  Robots blocked: " << report.blocked
               << "\n  Failed: " << report.failed << '\n';
     return report.indexed > 0 || report.skipped > 0 ? 0 : 1;
+}
+
+int extract_knowledge(const KnowledgeBase& db) {
+    const auto report = research::KnowledgeExtractionEngine(db).run();
+    std::cout << "[NEXCOMP] Knowledge extraction report\\n"
+              << "  Claims: " << report.claims.size() << "\\n"
+              << "  Corroborated: " << report.corroborated << "\\n"
+              << "  Contradicted: " << report.contradicted << "\\n"
+              << "  Unverified: " << report.unverified << "\\n"
+              << "  Code examples: " << report.code_examples.size() << "\\n"
+              << "  Training candidates: " << report.training_examples.size() << "\\n";
+    for (const auto& claim : report.claims) {
+        const char* status = claim.status == research::ClaimStatus::Corroborated ? "CORROBORATED" :
+            claim.status == research::ClaimStatus::Contradicted ? "CONTRADICTED" : "UNVERIFIED";
+        std::cout << "[" << status << "] confidence=" << claim.confidence
+                  << " sources=" << claim.evidence.size() << " " << claim.text << "\\n";
+        for (const auto& evidence : claim.evidence)
+            std::cout << "  " << evidence.url << "\\n";
+    }
+    return report.claims.empty() ? 1 : 0;
 }
 
 void ask_question(const KnowledgeBase& db, const std::string& question) {
@@ -179,7 +201,7 @@ int run_console(KnowledgeBase& db) {
                     else (void)research_web(db, seed);
                 } else if (rest.empty()) std::cout << "Usage: research msvc | research web <seed-url>\n";
                 else (void)research_topic(db, rest);
-            } else if (command == "study") {
+            } else if (command == "extract") {\n                (void)extract_knowledge(db);\n            } else if (command == "study") {
                 if (rest.empty()) std::cout << "Usage: study <url>\n";
                 else study_url(db, rest);
             } else if (command == "ask") {
@@ -253,7 +275,7 @@ int run_cli(int argc, char** argv) {
             if (argc < 3) { std::cerr << "Usage: nexcomp research msvc | research web <seed-url>\n"; return 2; }
             return research_topic(db, argv[2]);
         }
-        if (command == "study") {
+        if (command == "extract") return extract_knowledge(db);\n        if (command == "study") {
             if (argc < 3) { std::cerr << "Usage: nexcomp study <url>\n"; return 2; }
             study_url(db, argv[2]);
             return 0;
