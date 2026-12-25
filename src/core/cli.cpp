@@ -617,6 +617,8 @@ void console_help() {
         << "  exit                 Close NEXCOMP\n"
         << "Natural-language triggers: изучи MSVC, study MSVC, research MSVC.\n";
 }
+int plan_research(KnowledgeBase& db, const std::string& objective);
+
 int run_console(KnowledgeBase& db) {
 #ifdef _WIN32
     SetConsoleCP(CP_UTF8);
