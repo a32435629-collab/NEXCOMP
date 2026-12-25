@@ -161,3 +161,10 @@ The repository analysis pipeline now performs a code-level diagnostics pass over
 - CODE004: declarations with the same kind/name have different lexical signatures.
 
 Findings include severity, rule ID, file, line and symbol. The default cap is 2,000 issues. This is static, bounded, evidence-based analysis; it does not execute downloaded code or claim compiler-grade overload, namespace, template, macro or link resolution. A target absent from the bounded downloaded subset may exist elsewhere in the repository, so unresolved/missing-definition findings are leads for further inspection, not proof of a defect.
+
+
+## Stage 21 — Cross-Language Intelligence
+
+Repository analysis now builds cross-language symbol candidates from the bounded source inventory. It normalizes identifier spelling (for example, `parse_json` and `parseJson`) and maps compatible declaration kinds into language-neutral categories (callable, class, record, contract, enumeration, module and type). Candidates retain each variant's language, file, signature and line.
+
+The pass is conservative: a matching name and compatible kind are evidence for a possible correspondence, not proof that two symbols have the same behavior or semantics. It does not yet perform AST-based semantic matching, type equivalence, translation or code generation. Output is bounded and integrated into `analyze-repo owner/name`.
