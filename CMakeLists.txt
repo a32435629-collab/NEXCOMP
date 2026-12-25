@@ -34,6 +34,7 @@ add_executable(nexcomp
     src/core/knowledge_base.cpp
     src/core/persistent_memory.cpp
     src/core/knowledge_retrieval.cpp
+    src/core/knowledge_graph.cpp
     src/core/reasoning.cpp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
@@ -364,3 +365,12 @@ add_executable(nexcomp_knowledge_retrieval_tests
 target_include_directories(nexcomp_knowledge_retrieval_tests PRIVATE include)
 target_link_libraries(nexcomp_knowledge_retrieval_tests PRIVATE SQLite::SQLite3)
 add_test(NAME nexcomp_knowledge_retrieval COMMAND nexcomp_knowledge_retrieval_tests)
+
+add_executable(nexcomp_knowledge_graph_tests
+    tests/cpp/test_knowledge_graph.cpp
+    src/core/knowledge_graph.cpp
+    src/core/persistent_memory.cpp
+)
+target_include_directories(nexcomp_knowledge_graph_tests PRIVATE include)
+target_link_libraries(nexcomp_knowledge_graph_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_knowledge_graph COMMAND nexcomp_knowledge_graph_tests)
