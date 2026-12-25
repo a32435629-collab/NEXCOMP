@@ -30,6 +30,8 @@ private:
     friend Variable multiply(const Variable&, const Variable&);
     friend Variable matmul(const Variable&, const Variable&);
     friend Variable relu(const Variable&);
+    friend Variable sigmoid(const Variable&);
+    friend Variable tanh(const Variable&);
     friend Variable add_bias(const Variable&, const Variable&);
     friend Variable softmax(const Variable&);
     friend Variable mean_squared_error(const Variable&, const Variable&);
@@ -40,6 +42,8 @@ private:
 [[nodiscard]] Variable multiply(const Variable& left, const Variable& right);
 [[nodiscard]] Variable matmul(const Variable& left, const Variable& right);
 [[nodiscard]] Variable relu(const Variable& input);
+[[nodiscard]] Variable sigmoid(const Variable& input);
+[[nodiscard]] Variable tanh(const Variable& input);
 [[nodiscard]] Variable add_bias(const Variable& input, const Variable& bias);
 [[nodiscard]] Variable softmax(const Variable& input);
 [[nodiscard]] Variable mean_squared_error(const Variable& prediction, const Variable& target);
