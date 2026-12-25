@@ -205,3 +205,23 @@ connector.disconnect("code_encoder");
 ```
 
 A connection is keyed by model ID and records the exact semantic version. Duplicate active connections are rejected; multiple different model IDs can be connected simultaneously. If startup fails, the partially loaded runtime instance is unloaded. Disconnect releases the runtime instance. The connector currently uses the native MLP and dense Sequential backends supported by Model Runtime; it does not claim ONNX, GGUF or remote-service compatibility.
+
+
+## Stage 8 — Model Formats
+
+The registry already stores model manifests (`.nxm`), architecture configuration (`.nxcfg`) and weights (`.nxw`) as separate versioned artifacts. Stage 8 adds the remaining dataset and distribution containers:
+
+- `.nxd`: `DatasetFile::save/load` serializes rank-2 input and target tensors.
+- `.nxpack`: `ModelPackage::pack_directory/unpack` packages the three native registry artifacts.
+
+Both containers use an explicit 8-byte magic, schema version, payload length and FNV-1a checksum. Deserialization checks file and tensor bounds before allocation. The package format stores only the fixed artifact names `model.nxm`, `model.nxcfg` and `model.nxw`; it does not accept paths, directories, links or executable payloads. Extraction requires a new destination directory and publishes through a staging directory.
+
+```cpp
+DatasetFile::save("training.nxd", dataset);
+Dataset restored = DatasetFile::load("training.nxd");
+
+ModelPackage::pack_directory(registry_version_directory, "model.nxpack");
+ModelPackage::unpack("model.nxpack", "unpacked_model");
+```
+
+The current `.nxpack` is a native NEXCOMP model-artifact container, not a ZIP archive and not an arbitrary plugin installer. Model metadata and architecture are validated again by `ModelRegistry` when a package is placed into a registry version directory.
