@@ -119,7 +119,7 @@ AutonomousRuntimeReport AutonomousRuntimeEngine::run(
         const auto research = research::ResearchIntelligence(memory_).analyze(
             report.objective, research_options);
         report.hypotheses_examined = research.hypotheses_examined;
-        report.experiment_runs = research.evidence_examined;
+        for (const auto& entry : memory_.list(options.max_memories))\n            if (entry.kind == "experiment_run") ++report.experiment_runs;
         report.research_insights = research.recurring_patterns.size();
         report.truncated = report.truncated || research.truncated;
         report.phases.push_back({"research_synthesis", RuntimePhaseStatus::Completed,
