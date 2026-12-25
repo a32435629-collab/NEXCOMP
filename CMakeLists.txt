@@ -35,6 +35,7 @@ add_executable(nexcomp
     src/core/persistent_memory.cpp
     src/core/knowledge_retrieval.cpp
     src/core/knowledge_graph.cpp
+    src/core/knowledge_graph_intelligence.cpp
     src/core/reasoning.cpp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
@@ -378,4 +379,19 @@ if(MSVC)
     target_compile_options(nexcomp_knowledge_graph_tests PRIVATE /UNDEBUG)
 else()
     target_compile_options(nexcomp_knowledge_graph_tests PRIVATE -UNDEBUG)
+endif()
+
+add_executable(nexcomp_knowledge_graph_intelligence_tests
+    tests/cpp/test_knowledge_graph_intelligence.cpp
+    src/core/knowledge_graph_intelligence.cpp
+    src/core/knowledge_graph.cpp
+    src/core/persistent_memory.cpp
+)
+target_include_directories(nexcomp_knowledge_graph_intelligence_tests PRIVATE include)
+target_link_libraries(nexcomp_knowledge_graph_intelligence_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_knowledge_graph_intelligence COMMAND nexcomp_knowledge_graph_intelligence_tests)
+if(MSVC)
+    target_compile_options(nexcomp_knowledge_graph_intelligence_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_knowledge_graph_intelligence_tests PRIVATE -UNDEBUG)
 endif()
