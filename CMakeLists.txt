@@ -1,21 +1,42 @@
 cmake_minimum_required(VERSION 3.24)
 project(NEXCOMP VERSION 0.1.0 LANGUAGES CXX)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
 find_package(SQLite3 REQUIRED)
-add_executable(nexcomp src/main.cpp src/core/cli.cpp src/core/knowledge_base.cpp src/net/http_client.cpp src/research/html_extractor.cpp)
+
+add_executable(nexcomp
+    src/main.cpp
+    src/core/cli.cpp
+    src/core/knowledge_base.cpp
+    src/net/http_client.cpp
+    src/research/html_extractor.cpp
+    src/msvc/compatibility.cpp
+)
 target_include_directories(nexcomp PRIVATE include)
 target_link_libraries(nexcomp PRIVATE SQLite::SQLite3)
+
 if(WIN32)
- target_link_libraries(nexcomp PRIVATE winhttp)
- target_compile_definitions(nexcomp PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(nexcomp PRIVATE winhttp)
+    target_compile_definitions(nexcomp PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 endif()
+
 if(MSVC)
- target_compile_options(nexcomp PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(nexcomp PRIVATE /W4 /permissive- /EHsc)
 else()
- target_compile_options(nexcomp PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(nexcomp PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
 enable_testing()
 add_test(NAME nexcomp_version COMMAND nexcomp --version)
+
+add_executable(nexcomp_msvc_tests
+    tests/cpp/test_msvc_compatibility.cpp
+    src/msvc/compatibility.cpp
+)
+target_include_directories(nexcomp_msvc_tests PRIVATE include)
+add_test(NAME nexcomp_msvc_compatibility COMMAND nexcomp_msvc_tests)
+
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
