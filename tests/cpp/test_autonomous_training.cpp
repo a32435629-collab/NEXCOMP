@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cmath>
 #include <filesystem>
+#include <stdexcept>
 #include <vector>
 
 using namespace nexcomp::models;
