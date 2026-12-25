@@ -1,6 +1,7 @@
 #include "nexcomp/research/source_discovery.hpp"
 
 #include <cassert>
+#include <stdexcept>
 #include <string>
 
 using namespace nexcomp::research;
@@ -16,7 +17,7 @@ int main() {
     })json";
     SourceDiscoveryEngine engine([&](const std::string& url) {
         requested = url;
-        return HttpResponse{200, "application/json", github};
+        return nexcomp::HttpResponse{200, "application/json", github};
     });
 
     auto report = engine.discover("compiler");
