@@ -336,6 +336,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_model_orchestrator_tests
     nexcomp_model_discovery_tests
     nexcomp_model_creation_tests
+    nexcomp_autonomous_training_tests
     nexcomp_web_research_tests
     nexcomp_knowledge_extraction_tests
     nexcomp_learning_loop_tests
@@ -396,6 +397,17 @@ if(MSVC)
     target_compile_options(nexcomp_knowledge_graph_intelligence_tests PRIVATE /UNDEBUG)
 else()
     target_compile_options(nexcomp_knowledge_graph_intelligence_tests PRIVATE -UNDEBUG)
+endif()
+
+add_executable(nexcomp_autonomous_training_tests
+    tests/cpp/test_autonomous_training.cpp
+)
+target_link_libraries(nexcomp_autonomous_training_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_autonomous_training COMMAND nexcomp_autonomous_training_tests)
+if(MSVC)
+    target_compile_options(nexcomp_autonomous_training_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_autonomous_training_tests PRIVATE -UNDEBUG)
 endif()
 
 add_executable(nexcomp_text_dataset_builder_tests
