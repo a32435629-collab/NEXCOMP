@@ -22,7 +22,7 @@ int main() {
         assert(db.save("https://doc-a.example/rust", "Rust memory model", claim + " Additional documentation text that is sufficiently long for indexing."));
         assert(db.save("https://doc-b.example/rust", "Rust ownership", claim + " More documentation text that is sufficiently long for indexing."));
         assert(db.save("https://doc-c.example/rust", "Rust syntax",
-            "Rust syntax defines expressions and statements using a grammar that describes valid source code. This documentation text is long enough to be indexed."));
+            "Rust syntax defines expressions and statements using a grammar that describes valid source code. This documentation text is long enough to be indexed and describes the syntax rules in additional detail for the language learner."));
         const auto first = AutonomousLanguageLearningEngine{}.learn(db, "rust", versions_path);
         assert(first.documents_examined == 3);
         assert(first.candidate_facts >= 2);
