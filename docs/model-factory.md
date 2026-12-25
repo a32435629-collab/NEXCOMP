@@ -59,6 +59,36 @@ const float test_accuracy = trainer.accuracy(model, parts.test);
 
 `fit_classifier()` monitors validation cross-entropy, stops after the configured patience, and restores the best validation checkpoint in memory. The test partition is not used during training or early stopping.
 
+## Configurable Model Builder API
+
+```cpp
+using namespace nexcomp::models;
+
+ModelBuilder builder(128, 42);
+builder.add_dense(256, ActivationKind::ReLU)
+       .add_dense(128, ActivationKind::Tanh)
+       .add_dense(64, ActivationKind::ReLU)
+       .add_dense(12, ActivationKind::None); // raw class logits
+
+SequentialModel model = builder.build();
+
+TrainingOptions options;
+options.epochs = 200;
+options.batch_size = 32;
+options.learning_rate = 0.001F;
+
+Trainer trainer;
+const auto result = trainer.fit_classifier(model, train, validation, options);
+```
+
+Each `add_dense()` call appends a trainable dense layer and its activation. `build()` rejects empty or invalid architectures. Dense parameters are initialized deterministically from the builder seed and layer index. `SequentialModel` exposes all weights and biases through `TrainableModel`, so the existing autograd engine, SGD/Adam optimizers, regression trainer and classification trainer can operate on it without architecture-specific code. For cross-entropy classification, leave the final layer activation as `ActivationKind::None` so the loss receives raw logits.
+
+Supported activations:
+- `None`: identity / raw output.
+- `ReLU`: rectified linear unit.
+- `Sigmoid`: numerically stable logistic activation.
+- `Tanh`: hyperbolic tangent.
+- `Softmax`: normalized class probabilities (not to be combined with the fused cross-entropy loss).
 ## Model Registry API
 
 ```cpp
@@ -110,11 +140,10 @@ Formats will use explicit magic bytes, schema versions, bounded lengths and chec
 
 ## Next implementation stages
 
-1. Configurable sequential architectures and deeper MLPs.
-2. Safe dataset serialization (`.nxd`) and resumable training checkpoints.
-3. Runtime lifecycle, connectors and model orchestration.
-4. CNN and recurrent (RNN/LSTM) research prototypes.
-5. Transformer research prototypes and attention kernels.
-6. ONNX/GGUF adapters where a compatible native runtime is available.
+1. Safe dataset serialization (`.nxd`) and resumable training checkpoints.
+2. Runtime lifecycle, connectors and model orchestration.
+3. CNN and recurrent (RNN/LSTM) research prototypes.
+4. Transformer research prototypes and attention kernels.
+5. ONNX/GGUF adapters where a compatible native runtime is available.
 
 Large language-model training requires suitable datasets, memory bandwidth, compute and validation infrastructure. This implementation does not claim otherwise.
