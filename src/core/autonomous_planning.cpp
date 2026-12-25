@@ -74,7 +74,7 @@ AutonomousPlan AutonomousPlanningEngine::build(
     const AutonomousPlanningOptions& options,
     const std::string& previous_plan_key) const {
     if (options.max_tasks == 0 || options.max_tasks > 64 ||
-        options.max_memories == 0 || options.max_memories > 10000 ||
+        options.max_memories == 0 || options.max_memories > 1000 ||
         options.objective.size() > 4096)
         throw std::invalid_argument("Autonomous planning limits or objective are invalid");
 
