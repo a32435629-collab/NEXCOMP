@@ -19,6 +19,7 @@ add_library(nexcomp_models STATIC
     src/models/model_formats.cpp
     src/models/model_orchestrator.cpp
     src/models/model_discovery.cpp
+    src/models/model_creation.cpp
 )
 target_include_directories(nexcomp_models PUBLIC include)
 if(MSVC)
@@ -127,6 +128,10 @@ add_executable(nexcomp_model_discovery_tests tests/cpp/test_model_discovery.cpp)
 target_link_libraries(nexcomp_model_discovery_tests PRIVATE nexcomp_models)
 add_test(NAME nexcomp_model_discovery COMMAND nexcomp_model_discovery_tests)
 
+add_executable(nexcomp_model_creation_tests tests/cpp/test_model_creation.cpp)
+target_link_libraries(nexcomp_model_creation_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_model_creation COMMAND nexcomp_model_creation_tests)
+
 # Keep test assertions active in Release builds (MSVC /O2 and other release
 # configurations normally define NDEBUG, which would otherwise erase assert()).
 set(NEXCOMP_TEST_TARGETS
@@ -144,6 +149,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_model_formats_tests
     nexcomp_model_orchestrator_tests
     nexcomp_model_discovery_tests
+    nexcomp_model_creation_tests
 )
 if(MSVC)
     foreach(test_target IN LISTS NEXCOMP_TEST_TARGETS)
