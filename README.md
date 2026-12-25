@@ -197,6 +197,19 @@ This stage does not parse arbitrary source into compiler-grade ASTs or infer sem
 
 
 
+## Stage 25 — Persistent Knowledge Core
+
+`PersistentMemory` adds a separate durable memory store at `%USERPROFILE%\\.nexcomp\\knowledge.db.memory.db` (or `NEXCOMP_DB` plus `.memory.db`). It stores typed entries with stable keys, confidence, source provenance, timestamps and immutable content revisions. SQLite transactions protect revision writes; unchanged content is skipped. FTS5 provides local full-text recall, and explicit typed links connect entries into a small knowledge graph. The API validates field sizes and confidence bounds, uses SQLite foreign keys, and caps query results.
+
+CLI:
+- `nexcomp memory add <kind> <key> <content>` — persist an entry.
+- `nexcomp memory search <query>` — full-text retrieval.
+- `nexcomp memory list` — list recent entries.
+- `nexcomp memory relate <from-key> <relation> <to-key>` — link two entries.
+- `nexcomp memory stats` — show entry count and content bytes.
+
+This is persistent structured memory, not yet autonomous semantic consolidation, contradiction resolution, embeddings, or an LLM memory system. Search uses SQLite FTS5 query syntax; stored content remains evidence-bearing data rather than guaranteed truth.
+
 ## Stage 24 — Autonomous Language Learning
 
 The native `AutonomousLanguageLearningEngine` processes indexed documentation for a selected language and extracts candidate facts into four dimensions: syntax, type systems, memory management and execution models. Each fact retains document IDs, source URLs, titles and fetch timestamps.
