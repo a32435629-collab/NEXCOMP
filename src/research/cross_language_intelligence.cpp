@@ -73,7 +73,7 @@ CrossLanguageIntelligenceReport CrossLanguageIntelligence::analyze(
             languages.insert(variant.language);
         group.languages.assign(languages.begin(), languages.end());
 
-        if (concept.languages.size() >= min_languages) {
+        if (group.languages.size() >= min_languages) {
             ++report.cross_language_concepts;
             if (report.concepts.size() >= max_concepts) {
                 report.truncated = true;
@@ -85,7 +85,7 @@ CrossLanguageIntelligenceReport CrossLanguageIntelligence::analyze(
                 report.truncated = true;
                 continue;
             }
-            report.concepts.push_back(std::move(concept));
+            report.concepts.push_back(std::move(group));
         }
     }
 
