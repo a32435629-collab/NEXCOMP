@@ -1,6 +1,7 @@
 #include "nexcomp/research/repository_analysis.hpp"
 #include "nexcomp/research/code_analysis.hpp"
 #include "nexcomp/research/architecture_analysis.hpp"
+#include "nexcomp/research/cross_language_intelligence.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -406,6 +407,7 @@ RepositoryAnalysisReport RepositoryAnalyzer::analyze(
     report.semantic_architecture = SemanticArchitectureAnalyzer{}.analyze(
         report.architecture, report.code_analysis);
     report.code_intelligence = DeepCodeIntelligence{}.analyze(report.code_analysis);
+    report.cross_language_intelligence = CrossLanguageIntelligence{}.analyze(report.code_analysis);
 
     if (report.tree_truncated)
         report.diagnostics.emplace_back("GitHub tree was truncated or exceeded the configured entry limit.");
