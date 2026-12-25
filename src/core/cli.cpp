@@ -121,6 +121,7 @@ void console_help() {
         << "  sources              List stored sources\n"
         << "  stats                Show knowledge base statistics\n"
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
+        << "  toolchains [vs-root] Scan local MSVC toolchains\n"
         << "  clear                Clear the console\n"
         << "  exit                 Close NEXCOMP\n"
         << "Natural-language triggers: изучи MSVC, study MSVC, research MSVC.\n";
