@@ -134,3 +134,19 @@ Run the architecture analysis through the existing command:
     .\\build-ninja\\nexcomp.exe analyze-repo owner/name
 
 The command prints architecture layers, dependency cycles, hotspots and graph edges alongside the existing repository and symbol inventories.
+
+
+## Stage 19 — Semantic Architecture Analysis
+
+Repository analysis now applies a second pass over the dependency graph and symbol inventory. It reports:
+- configurable forbidden layer dependencies (default rules reject public API → implementation/tests and implementation → tests);
+- public API dependencies on files classified outside known layers;
+- duplicate symbol definitions across files;
+- declaration/definition signature mismatches;
+- severity, rule identifier, primary/related file and source line where available.
+
+The default checks are conservative static heuristics. The analyzer does not perform compiler-grade overload resolution, namespace resolution, macro expansion, ABI verification or whole-program type checking. Duplicate-definition and signature findings can therefore require manual review. Findings are bounded (default 1,000) and do not execute repository code.
+
+The existing command prints the semantic findings after the dependency graph:
+
+    .\build-ninja\nexcomp.exe analyze-repo owner/name
