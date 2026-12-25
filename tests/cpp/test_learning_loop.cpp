@@ -29,7 +29,10 @@ WebResearchReport seed_research(KnowledgeBase& db,
                                 const std::vector<std::string>&,
                                 const WebResearchOptions&) {
     const std::string claim =
-        "A compiler is a software tool that translates source code into machine code.";
+        "A compiler is a software tool that translates source code into machine code. "
+        "This technical reference explains implementation details for software developers. "
+        "It describes supported environments and documents behavior with reproducible examples. "
+        "The information is intended to help engineers understand the platform.";
     (void)db.save("https://docs-one.example/compiler", "Compiler", claim);
     (void)db.save("https://docs-two.example/compiler", "Compiler", claim);
     WebResearchReport report;
@@ -40,13 +43,13 @@ WebResearchReport seed_research(KnowledgeBase& db,
 LearningGoal goal_for(const std::string& id) {
     LearningGoal goal;
     goal.capability.task = "code-classification";
-    goal.capability.architecture = "MLP";
+    goal.capability.architecture = "Sequential";
     goal.capability.input_features = 2;
     goal.model.metadata.id = id;
     goal.model.metadata.name = "Code Classifier";
     goal.model.metadata.task = "code-classification";
     goal.model.metadata.version_major = 1;
-    goal.model.architecture = "MLP";
+    goal.model.architecture = "Sequential";
     goal.model.minimum_accuracy = 0.90F;
     goal.model.training.epochs = 180;
     goal.model.training.batch_size = 16;
