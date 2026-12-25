@@ -165,6 +165,20 @@ std::string encode_component(std::string_view value) {
     return out;
 }
 
+std::string encode_path(std::string_view value) {
+    std::string out;
+    std::size_t begin = 0;
+    while (begin <= value.size()) {
+        const auto end = value.find('/', begin);
+        if (!out.empty()) out.push_back('/');
+        out += encode_component(value.substr(begin,
+            end == std::string_view::npos ? end : end - begin));
+        if (end == std::string_view::npos) break;
+        begin = end + 1;
+    }
+    return out;
+}
+
 bool safe_path(const std::string& path) {
     if (path.empty() || path.front() == '/' || path.find('\\') != std::string::npos ||
         path.find(':') != std::string::npos) return false;
@@ -197,11 +211,29 @@ std::string resolve_include(const std::string& from, const std::string& requeste
                             const std::set<std::string>& known) {
     if (requested.empty() || requested.find('\\') != std::string::npos ||
         requested.front() == '/') return {};
-    const auto local = parent_path(from);
-    const auto candidate = local.empty() ? requested : local + "/" + requested;
-    if (known.contains(candidate)) return candidate;
-    if (known.contains(requested)) return requested;
-    return {};
+    std::vector<std::string> parts;
+    const auto base = parent_path(from);
+    std::string combined = base.empty() ? requested : base + "/" + requested;
+    std::size_t begin = 0;
+    while (begin <= combined.size()) {
+        const auto end = combined.find('/', begin);
+        const auto part = combined.substr(begin,
+            end == std::string::npos ? end : end - begin);
+        if (part == "..") {
+            if (parts.empty()) return {};
+            parts.pop_back();
+        } else if (!part.empty() && part != ".") {
+            parts.push_back(part);
+        }
+        if (end == std::string::npos) break;
+        begin = end + 1;
+    }
+    std::string candidate;
+    for (const auto& part : parts) {
+        if (!candidate.empty()) candidate.push_back('/');
+        candidate += part;
+    }
+    return known.contains(candidate) ? candidate : std::string{};
 }
 
 } // namespace
@@ -305,10 +337,9 @@ RepositoryAnalysisReport RepositoryAnalyzer::analyze(
             continue;
         if (report.analyzed_source_files >= max_files) break;
         if (file.size == 0 || file.size > max_file_bytes ||
-            report.downloaded_source_bytes > max_total_bytes -
-                std::min(max_total_bytes, file.size)) continue;
+            file.size > max_total_bytes - report.downloaded_source_bytes) continue;
         const auto raw_url = "https://raw.githubusercontent.com/" + github_repository + "/" +
-            encode_component(report.default_branch) + "/" + encode_component(file.path);
+            encode_component(report.default_branch) + "/" + encode_path(file.path);
         const auto source = fetch_(raw_url);
         if (source.status < 200 || source.status >= 300) {
             report.diagnostics.push_back("Could not fetch source file: " + file.path);
