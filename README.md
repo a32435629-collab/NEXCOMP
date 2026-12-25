@@ -424,3 +424,22 @@ CLI:
     .\\build-ninja\\nexcomp.exe improve "Improve compiler optimization quality"
 
 Evaluation API: `SelfImprovementEngine::evaluate` and `record_evaluation`. Scores are normalized to [0,1] with higher values representing better outcomes; callers must supply comparable baseline/candidate measurements and the evidence record.
+
+
+## Stage 40 — NEXCOMP 1.0: Autonomous Runtime
+
+The native C++20 autonomous runtime coordinates one bounded local cycle:
+1. Inspect persistent memory and system integrity.
+2. Generate a state-aware, dependency-ordered plan.
+3. Identify and persist measurable self-improvement proposals.
+4. Synthesize persisted hypotheses, evidence and recurring research patterns.
+5. Persist an auditable cycle report and prioritized follow-up actions.
+
+CLI:
+
+    .\\build-ninja\\nexcomp.exe autonomous
+    .\\build-ninja\\nexcomp.exe autonomous "Improve compiler optimization research"
+
+The runtime is intentionally a coordinator, not an unrestricted agent. It does not implicitly crawl the internet, launch shell commands, execute downloaded code, run arbitrary experiments, alter source files, rewrite model weights, or deploy model versions. Those actions require explicit bounded workflows and independently validated evidence. Research synthesis is heuristic and does not authenticate source claims.
+
+The first 1.0 milestone is a persistent, inspectable autonomous planning and evaluation loop. Full autonomous execution, unrestricted self-training and automatic production promotion are not claimed.
