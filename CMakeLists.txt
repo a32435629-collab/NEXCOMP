@@ -33,6 +33,7 @@ add_executable(nexcomp
     src/core/cli.cpp
     src/core/knowledge_base.cpp
     src/core/persistent_memory.cpp
+    src/core/knowledge_retrieval.cpp
     src/core/reasoning.cpp
     src/net/http_client.cpp
     src/research/html_extractor.cpp
