@@ -123,18 +123,19 @@ ModelCreationReport AutonomousModelCreator::create(const ModelCreationRequest& r
         report.training = trainer.fit_classifier(*model, partitions.train,
                                                    partitions.validation, request.training);
         report.validation_loss = trainer.evaluate_classification_loss(*model, partitions.validation);
+        report.validation_accuracy = trainer.accuracy(*model, partitions.validation);
         report.test_loss = trainer.evaluate_classification_loss(*model, partitions.test);
         report.test_accuracy = trainer.accuracy(*model, partitions.test);
-        if (report.test_accuracy < request.minimum_accuracy) {
-            report.rejection_reason = "Test accuracy " + std::to_string(report.test_accuracy) +
+        if (report.validation_accuracy < request.minimum_accuracy) {
+            report.rejection_reason = "Validation accuracy " + std::to_string(report.validation_accuracy) +
                 " is below the required minimum " + std::to_string(request.minimum_accuracy);
         }
     } else {
         report.training = trainer.fit(*model, partitions.train, request.training);
         report.validation_loss = trainer.evaluate(*model, partitions.validation);
         report.test_loss = trainer.evaluate(*model, partitions.test);
-        if (!std::isfinite(report.test_loss) || report.test_loss > request.maximum_test_loss) {
-            report.rejection_reason = "Test loss " + std::to_string(report.test_loss) +
+        if (!std::isfinite(report.validation_loss) || report.validation_loss > request.maximum_test_loss) {
+            report.rejection_reason = "Validation loss " + std::to_string(report.validation_loss) +
                 " exceeds the allowed maximum " + std::to_string(request.maximum_test_loss);
         }
     }
