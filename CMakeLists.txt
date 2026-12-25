@@ -47,6 +47,7 @@ add_executable(nexcomp
     src/research/deep_code_intelligence.cpp
     src/research/cross_language_intelligence.cpp
     src/research/language_knowledge.cpp
+    src/research/semantic_language.cpp
     src/msvc/compatibility.cpp
     src/msvc/toolchain_scanner.cpp
 )
@@ -206,6 +207,23 @@ if(WIN32)
 endif()
 add_test(NAME nexcomp_language_knowledge COMMAND nexcomp_language_knowledge_tests)
 
+add_executable(nexcomp_semantic_language_tests
+    tests/cpp/test_semantic_language.cpp
+    src/research/semantic_language.cpp
+    src/research/language_knowledge.cpp
+    src/research/web_research.cpp
+    src/research/html_extractor.cpp
+    src/core/knowledge_base.cpp
+    src/net/http_client.cpp
+)
+target_include_directories(nexcomp_semantic_language_tests PRIVATE include)
+target_link_libraries(nexcomp_semantic_language_tests PRIVATE SQLite::SQLite3)
+if(WIN32)
+    target_link_libraries(nexcomp_semantic_language_tests PRIVATE winhttp)
+    target_compile_definitions(nexcomp_semantic_language_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+add_test(NAME nexcomp_semantic_language COMMAND nexcomp_semantic_language_tests)
+
 add_executable(nexcomp_repository_analysis_tests
     tests/cpp/test_repository_analysis.cpp
     src/research/repository_analysis.cpp
@@ -296,6 +314,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_deep_code_intelligence_tests
     nexcomp_cross_language_intelligence_tests
     nexcomp_language_knowledge_tests
+    nexcomp_semantic_language_tests
     nexcomp_code_analysis_tests
 )
 if(MSVC)
