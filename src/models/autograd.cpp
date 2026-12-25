@@ -248,6 +248,57 @@ Variable softmax(const Variable& input) {
     return Variable(make_node(std::move(output), input.node_->requires_gradient, std::move(edges)));
 }
 
+Variable cross_entropy_loss(const Variable& logits, const Variable& class_indices) {
+    if (!logits.node_ || !class_indices.node_)
+        throw std::invalid_argument("Cross-entropy variable is empty");
+    const Tensor& scores = logits.data();
+    const Tensor& labels = class_indices.data();
+    if (scores.rank() != 2 || labels.rank() != 2 ||
+        labels.shape()[0] != scores.shape()[0] || labels.shape()[1] != 1 ||
+        scores.shape()[0] == 0 || scores.shape()[1] < 2)
+        throw std::invalid_argument("Cross-entropy expects logits [batch, classes] and labels [batch, 1]");
+    const std::size_t rows = scores.shape()[0], columns = scores.shape()[1];
+    Tensor gradient(scores.shape(), 0.0F);
+    double total_loss = 0.0;
+    for (std::size_t row = 0; row < rows; ++row) {
+        const float raw_label = labels.at(row, 0);
+        if (!std::isfinite(raw_label) || raw_label < 0.0F ||
+            raw_label >= static_cast<float>(columns) || std::floor(raw_label) != raw_label)
+            throw std::invalid_argument("Cross-entropy class index is out of range or not an integer");
+        const auto label = static_cast<std::size_t>(raw_label);
+        float maximum = -std::numeric_limits<float>::infinity();
+        for (std::size_t col = 0; col < columns; ++col) {
+            const float score = scores.at(row, col);
+            if (!std::isfinite(score))
+                throw std::invalid_argument("Cross-entropy logits must be finite");
+            maximum = std::max(maximum, score);
+        }
+        double exp_sum = 0.0;
+        for (std::size_t col = 0; col < columns; ++col)
+            exp_sum += std::exp(static_cast<double>(scores.at(row, col) - maximum));
+        const double log_partition = static_cast<double>(maximum) + std::log(exp_sum);
+        total_loss += log_partition - static_cast<double>(scores.at(row, label));
+        for (std::size_t col = 0; col < columns; ++col) {
+            const double probability = std::exp(static_cast<double>(scores.at(row, col)) - log_partition);
+            gradient.at(row, col) = static_cast<float>(
+                (probability - (col == label ? 1.0 : 0.0)) / static_cast<double>(rows));
+        }
+    }
+    const bool track = logits.node_->requires_gradient;
+    std::vector<std::pair<std::shared_ptr<AutogradNode>,
+        std::function<Tensor(const Tensor&)>>> edges;
+    if (track) {
+        edges.emplace_back(logits.node_, [gradient](const Tensor& seed) {
+            Tensor result = gradient;
+            const float scale = seed[0];
+            for (float& value : result.values()) value *= scale;
+            return result;
+        });
+    }
+    return Variable(make_node(Tensor({1}, {static_cast<float>(total_loss / rows)}),
+                              track, std::move(edges)));
+}
+
 Variable mean_squared_error(const Variable& prediction, const Variable& target) {
     if (!prediction.node_ || !target.node_) throw std::invalid_argument("Autograd variable is empty");
     const Tensor difference = subtract(prediction.data(), target.data());
