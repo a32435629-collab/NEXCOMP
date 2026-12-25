@@ -184,7 +184,9 @@ int analyze_repository(const std::string& repository) {
               << "\n  Semantic errors: " << report.semantic_architecture.errors
               << "\n  Semantic warnings: " << report.semantic_architecture.warnings
               << "\n  Code intelligence errors: " << report.code_intelligence.errors
-              << "\n  Code intelligence warnings: " << report.code_intelligence.warnings << '\n';
+              << "\n  Code intelligence warnings: " << report.code_intelligence.warnings
+              << "\n  Cross-language candidates: " << report.cross_language_intelligence.cross_language_concepts
+              << "\n  Cross-language symbols examined: " << report.cross_language_intelligence.symbols_examined << '\n';
 
     std::cout << "\nLanguages:\n";
     for (const auto& [language, count] : report.languages)
