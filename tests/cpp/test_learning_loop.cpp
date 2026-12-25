@@ -33,10 +33,11 @@ WebResearchReport seed_research(KnowledgeBase& db,
         "This technical reference explains implementation details for software developers. "
         "It describes supported environments and documents behavior with reproducible examples. "
         "The information is intended to help engineers understand the platform.";
-    (void)db.save("https://docs-one.example/compiler", "Compiler", claim);
-    (void)db.save("https://docs-two.example/compiler", "Compiler", claim);
+    std::size_t indexed = 0;
+    if (db.save("https://docs-one.example/compiler", "Compiler", claim)) ++indexed;
+    if (db.save("https://docs-two.example/compiler", "Compiler", claim)) ++indexed;
     WebResearchReport report;
-    report.indexed = 2;
+    report.indexed = indexed;
     return report;
 }
 
