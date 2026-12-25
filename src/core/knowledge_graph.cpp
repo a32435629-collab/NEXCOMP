@@ -17,9 +17,10 @@ KnowledgeGraphReport KnowledgeGraphAnalyzer::analyze(
         report.diagnostics.push_back("Node or edge limit is zero.");
         return report;
     }
-    const auto entries = memory.list(std::min<std::size_t>(options.max_nodes + 1, 501));
-    report.truncated = entries.size() > options.max_nodes;
-    const auto count = std::min(entries.size(), options.max_nodes);
+    const auto node_limit = std::min<std::size_t>(options.max_nodes, 500);
+    const auto entries = memory.list(node_limit + 1);
+    report.truncated = entries.size() > node_limit;
+    const auto count = std::min(entries.size(), node_limit);
     report.nodes_examined = count;
     report.nodes.reserve(count);
 
@@ -31,12 +32,13 @@ KnowledgeGraphReport KnowledgeGraphAnalyzer::analyze(
     }
     for (const auto& key : duplicate_keys) unique_key.erase(key);
 
-    const auto links = memory.all_links(std::min<std::size_t>(options.max_edges + 1, 20001));
-    if (links.size() > options.max_edges) report.truncated = true;
+    const auto edge_limit = std::min<std::size_t>(options.max_edges, 20000);
+    const auto links = memory.all_links(edge_limit + 1);
+    if (links.size() > edge_limit) report.truncated = true;
     std::vector<std::vector<std::size_t>> directed(count), undirected(count);
     std::unordered_map<std::string, std::size_t> relation_counts;
     for (const auto& link : links) {
-        if (report.edges.size() >= options.max_edges) break;
+        if (report.edges.size() >= edge_limit) break;
         const auto from = unique_key.find(link.from_key);
         const auto to = unique_key.find(link.to_key);
         if (from == unique_key.end() || to == unique_key.end()) continue;
@@ -88,7 +90,7 @@ KnowledgeGraphReport KnowledgeGraphAnalyzer::analyze(
         color[node] = 2;
     };
     for (std::size_t i = 0; i < count; ++i) if (color[i] == 0) visit(i);
-    report.cyclic_components = back_edges;
+    report.cycle_back_edges = back_edges;
 
     report.hotspots = report.nodes;
     std::stable_sort(report.hotspots.begin(), report.hotspots.end(),
