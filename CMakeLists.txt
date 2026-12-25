@@ -97,3 +97,30 @@ target_link_libraries(nexcomp_model_registry_tests PRIVATE nexcomp_models)
 add_test(NAME nexcomp_model_registry COMMAND nexcomp_model_registry_tests)
 
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
+
+add_executable(nexcomp_model_registry_sequential_tests tests/cpp/test_model_registry_sequential.cpp)
+target_link_libraries(nexcomp_model_registry_sequential_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_model_registry_sequential COMMAND nexcomp_model_registry_sequential_tests)
+
+# Keep test assertions active in Release builds (MSVC /O2 and other release
+# configurations normally define NDEBUG, which would otherwise erase assert()).
+set(NEXCOMP_TEST_TARGETS
+    nexcomp_msvc_tests
+    nexcomp_reasoning_tests
+    nexcomp_toolchain_tests
+    nexcomp_tensor_tests
+    nexcomp_model_factory_tests
+    nexcomp_autograd_tests
+    nexcomp_training_tests
+    nexcomp_model_registry_tests
+    nexcomp_model_registry_sequential_tests
+)
+if(MSVC)
+    foreach(test_target IN LISTS NEXCOMP_TEST_TARGETS)
+        target_compile_options(${test_target} PRIVATE /UNDEBUG)
+    endforeach()
+else()
+    foreach(test_target IN LISTS NEXCOMP_TEST_TARGETS)
+        target_compile_options(${test_target} PRIVATE -UNDEBUG)
+    endforeach()
+endif()
