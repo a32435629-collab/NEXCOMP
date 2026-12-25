@@ -131,7 +131,6 @@ std::vector<ExperimentReport> ExperimentEngine::run(
                     "' " + (execution.acceptance_criteria_met
                         ? "met the acceptance criteria." : "did not meet the acceptance criteria.");
                 if (!report.output.empty()) statement += " Observation: " + report.output;
-                hypothesis_engine_placeholder:
                 HypothesisEvidence evidence{polarity, std::move(statement),
                     report.run_id, definition.evidence_confidence};
                 HypothesisEngine(memory_).add_evidence(hypothesis, evidence);
