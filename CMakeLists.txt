@@ -37,6 +37,7 @@ add_executable(nexcomp
     src/research/html_extractor.cpp
     src/research/msvc_research.cpp
     src/research/web_research.cpp
+    src/research/knowledge_extraction.cpp
     src/msvc/compatibility.cpp
     src/msvc/toolchain_scanner.cpp
 )
@@ -103,6 +104,16 @@ add_executable(nexcomp_model_registry_tests tests/cpp/test_model_registry.cpp)
 target_link_libraries(nexcomp_model_registry_tests PRIVATE nexcomp_models)
 add_test(NAME nexcomp_model_registry COMMAND nexcomp_model_registry_tests)
 
+
+add_executable(nexcomp_knowledge_extraction_tests
+    tests/cpp/test_knowledge_extraction.cpp
+    src/research/knowledge_extraction.cpp
+    src/core/knowledge_base.cpp
+)
+target_include_directories(nexcomp_knowledge_extraction_tests PRIVATE include)
+target_link_libraries(nexcomp_knowledge_extraction_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_knowledge_extraction COMMAND nexcomp_knowledge_extraction_tests)
+
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
 
 add_executable(nexcomp_model_registry_sequential_tests tests/cpp/test_model_registry_sequential.cpp)
@@ -167,6 +178,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_model_discovery_tests
     nexcomp_model_creation_tests
     nexcomp_web_research_tests
+    nexcomp_knowledge_extraction_tests
 )
 if(MSVC)
     foreach(test_target IN LISTS NEXCOMP_TEST_TARGETS)
