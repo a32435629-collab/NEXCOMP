@@ -11,7 +11,7 @@ NEXCOMP is a native C++20 autonomous research and machine-learning platform. Its
 - Interactive console and evidence-grounded local retrieval.
 - MSVC toolset compatibility checker.
 - Static local MSVC toolchain scanner (toolset versions, Host/Target architectures, compiler/linker utilities, file versions, Windows SDK version directories).
-- Bounded web research crawler with same-origin link traversal, robots.txt checks, page/depth limits and SQLite FTS5 indexing; plus the curated MSVC research workflow.
+- Bounded web research crawler with same-origin link traversal, robots.txt checks, page/depth limits and SQLite FTS5 indexing; deterministic knowledge extraction with source provenance, exact-text corroboration, simple negation conflict detection, fenced-code capture and provenance-backed training candidates; plus the curated MSVC research workflow.
 - Model Factory: common model interface, model lifecycle/ownership, CPU tensors, reverse-mode autograd, SGD/Adam, Linear and MLP layers, stable Softmax, datasets, mini-batch loading, native training/evaluation, versioned model artifacts, runtime connectors and validated linear model pipelines, registry-backed automatic capability-gap discovery, and autonomous MLP/Sequential creation with held-out quality gates.
 - Model Factory design and implementation roadmap: [docs/model-factory.md](docs/model-factory.md).
 
@@ -51,6 +51,7 @@ The current research pass uses a curated list of official Microsoft sources cove
 
 After research, query the indexed corpus:
 
+    .\build-ninja\nexcomp.exe extract
     .\build-ninja\nexcomp.exe ask "MSVC versions from 2015 to the latest release"
     .\build-ninja\nexcomp.exe ask "How do cl.exe, link.exe and lib.exe work?"
     .\build-ninja\nexcomp.exe ask "Explain /GL and /LTCG compatibility"
@@ -61,4 +62,4 @@ Database: %USERPROFILE%\.nexcomp\knowledge.db; override with NEXCOMP_DB.
 
 ## Current limitations
 
-Web crawling is deliberately bounded to same-origin links and obeys robots.txt; it is not a general search engine and does not yet discover seed URLs from open-web search providers. It stores source documents, but does not yet extract/verify structured claims, resolve contradictions, or turn raw web text into training examples. Knowledge ingestion is not model-weight training. Web pages are untrusted input and are indexed as text only; NEXCOMP never executes downloaded content or bypasses access controls.
+Web crawling is deliberately bounded to same-origin links and obeys a basic robots.txt policy; it is not a general search engine and does not yet discover seed URLs from open-web search providers. The current extraction pass is deterministic and heuristic: it selects sentence-shaped statements using lexical patterns, groups exact normalized text, detects only simple explicit negation pairs, and retains document URL/title/timestamp provenance in the report. Corroboration means matching text from at least two distinct hosts, not proof of semantic truth. Confidence is a transparent heuristic, not a calibrated probability. Code examples are captured from fenced blocks. Training candidates are generated in memory only from corroborated, non-conflicting statements; they are not yet persisted, semantically reviewed, or used to train model weights. Knowledge ingestion is not model-weight training. Web pages are untrusted input and are indexed as text only; NEXCOMP never executes downloaded content or bypasses access controls.
