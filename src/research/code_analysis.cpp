@@ -133,7 +133,7 @@ CodeAnalysisReport SourceCodeAnalyzer::analyze(
                 }
             }
         }
-        if (python && (word == "def" || word == "class") &&
+        if (python && word == "def" &&
             ident_start(static_cast<unsigned char>(t[i + 1].text.empty() ? 0 : t[i + 1].text[0]))) {
             add_symbol(t[i + 1].text, word == "def" ? "function" : "class", i, i + 1, true);
         }
@@ -169,7 +169,7 @@ CodeAnalysisReport SourceCodeAnalyzer::analyze(
                 declaration = true; definition = t[k].text == "{";
             }
             if (declaration && i >= 2 && t[i - 2].text != "." &&
-                t[i - 2].text != "->" && t[i - 2].text != "::") {
+                t[i - 2].text != "->" && t[i - 2].text != "return" && t[i - 2].text != "=" && t[i - 2].text != "throw" && t[i - 2].text != "new") {
                 add_symbol(name, "function", i - 1, std::min(k, t.size() - 1), definition);
                 declaration_parens.insert(i);
             }
