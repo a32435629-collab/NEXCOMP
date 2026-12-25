@@ -32,6 +32,11 @@ int main() {
     assert(runtime.state("runtime_mlp")==ModelState::Ready);
     assert(runtime.state("runtime_seq")==ModelState::Ready);
     assert(runtime.loaded_models().size()==2);
+    const auto descriptor=runtime.describe("runtime_seq");
+    assert(descriptor.metadata.task=="features");
+    assert(descriptor.input_shape==std::vector<std::size_t>({2}));
+    assert(descriptor.output_shape==std::vector<std::size_t>({3}));
+    assert(descriptor.state==ModelState::Ready);
 
     bool not_running=false;
     try { (void)runtime.infer("runtime_mlp",Tensor({1,2},{0.2F,0.4F})); }
