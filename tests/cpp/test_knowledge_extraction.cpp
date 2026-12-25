@@ -38,7 +38,8 @@ int main() {
         assert(report.unverified >= 1);
         assert(report.code_examples.size() == 1);
         assert(report.code_examples.front().source.url == "https://learn.microsoft.com/en-us/cpp/compiler");
-        assert(report.training_examples.empty());
+        assert(!report.training_examples.empty());
+        assert(report.training_examples.front().provenance.size() >= 2);
         for (const auto& claim_item : report.claims) {
             if (claim_item.text.find("compiler frontend") != std::string::npos) {
                 assert(claim_item.status == nexcomp::research::ClaimStatus::Contradicted);
