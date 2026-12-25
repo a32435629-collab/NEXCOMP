@@ -42,7 +42,9 @@ int main() {
             "A directly relevant claim was found in an official specification.",
             "https://spec.example.test/compiler", 0.9
         });
-        assert(candidate.status == HypothesisStatus::Proposed);
+        // One evidence item below the decisive-weight threshold is not
+        // enough to support the hypothesis; its status is inconclusive.
+        assert(candidate.status == HypothesisStatus::Inconclusive);
         engine.add_evidence(candidate, {
             EvidencePolarity::Supports,
             "An independent source corroborates the same claim.",
