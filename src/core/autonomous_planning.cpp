@@ -171,7 +171,7 @@ AutonomousPlan AutonomousPlanningEngine::build(
         add_task(PlanningAction::InspectState,
             "Review memory-integrity warnings and inspection limits",
             "The memory audit reported incomplete coverage or relationships outside its inspected window.",
-            0.88, state_deps);
+            0.92, state_deps);
     }
 
     if (report.hypotheses == 0) {
