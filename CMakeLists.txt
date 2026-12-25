@@ -22,6 +22,7 @@ add_library(nexcomp_models STATIC
     src/models/model_creation.cpp
     src/models/autonomous_training.cpp
     src/models/model_benchmark.cpp
+    src/models/model_evolution.cpp
     src/models/text_dataset_builder.cpp
 )
 target_include_directories(nexcomp_models PUBLIC include)
@@ -419,6 +420,17 @@ if(MSVC)
     target_compile_options(nexcomp_model_benchmark_tests PRIVATE /UNDEBUG)
 else()
     target_compile_options(nexcomp_model_benchmark_tests PRIVATE -UNDEBUG)
+endif()
+
+add_executable(nexcomp_model_evolution_tests
+    tests/cpp/test_model_evolution.cpp
+)
+target_link_libraries(nexcomp_model_evolution_tests PRIVATE nexcomp_models)
+add_test(NAME nexcomp_model_evolution COMMAND nexcomp_model_evolution_tests)
+if(MSVC)
+    target_compile_options(nexcomp_model_evolution_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_model_evolution_tests PRIVATE -UNDEBUG)
 endif()
 
 add_executable(nexcomp_text_dataset_builder_tests
