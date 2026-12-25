@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cmath>
 #include <filesystem>
+#include <ctime>
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
@@ -237,8 +238,7 @@ bool PersistentMemory::relate(const std::string& from_key, const std::string& re
     sqlite3_stmt* stmt = nullptr;
     check(sqlite3_prepare_v2(db_,
         "INSERT OR IGNORE INTO memory_links(from_id,to_id,relation,created_at)"
-        " SELECT a.id,b.id,?,? FROM memories a,m
-        emories b WHERE a.key=? AND b.key=?",
+        " SELECT a.id,b.id,?,? FROM memories a,m emories b WHERE a.key=? AND b.key=?",
         -1, &stmt, nullptr), db_, "prepare memory relation");
     bind_text(stmt, 1, relation);
     bind_text(stmt, 2, utc_now());
