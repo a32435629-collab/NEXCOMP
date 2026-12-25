@@ -93,10 +93,15 @@ std::vector<ExperimentReport> ExperimentEngine::run(
     const auto base_sequence = memory_.stats().first;
     std::size_t sequence = 0;
     for (const auto& definition : experiments) {
-        if (definition.id.empty() || definition.hypothesis_id != hypothesis.id ||
+        if (definition.id.empty() || definition.id.size() > 256 ||
+            definition.hypothesis_id != hypothesis.id ||
             definition.title.empty() || definition.procedure.empty() ||
-            definition.acceptance_criteria.empty() || definition.inputs.empty())
-            throw std::invalid_argument("Experiment definition is incomplete or targets another hypothesis");
+            definition.acceptance_criteria.empty() || definition.inputs.empty() ||
+            definition.title.size() > 16 * 1024 ||
+            definition.procedure.size() > 16 * 1024 ||
+            definition.acceptance_criteria.size() > 16 * 1024 ||
+            definition.inputs.size() > 16 * 1024)
+            throw std::invalid_argument("Experiment definition is incomplete, oversized, or targets another hypothesis");
         if (!std::isfinite(definition.evidence_confidence) ||
             definition.evidence_confidence <= 0.0 ||
             definition.evidence_confidence > 1.0)
@@ -150,6 +155,11 @@ std::vector<ExperimentReport> ExperimentEngine::run(
             report.status = ExperimentStatus::Failed;
             report.diagnostic = "Runner failed with an unknown exception.";
         }
+
+        if (report.environment.size() > limits.max_output_bytes)
+            report.environment.resize(limits.max_output_bytes);
+        if (report.diagnostic.size() > limits.max_output_bytes)
+            report.diagnostic.resize(limits.max_output_bytes);
 
         persist_report(memory_, report, definition);
         reports.push_back(std::move(report));
