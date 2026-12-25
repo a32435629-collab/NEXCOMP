@@ -1,39 +1,44 @@
 # NEXCOMP
 
-NEXCOMP is a native **C++20** research assistant focused on MSVC 2015–2026, PE/COFF, object files, libraries, linkers, runtimes, ABI and compiler internals.
+NEXCOMP is a native C++20 research and analysis assistant focused on MSVC 2015–2026, PE32/PE32+, COFF, OBJ/LIB, DLL/EXE, CRT, ABI and compiler/linker internals. Python is not part of the product runtime.
 
-## First native milestone
-- Native C++20 executable built with CMake and MSVC.
-- SQLite knowledge base with FTS5 full-text search.
-- Windows HTTP client based on WinHTTP.
-- HTML text extraction and source URL preservation.
-- CLI: study a URL, search indexed material, list sources and show statistics.
+## Current native foundation
 
-This is a source-grounded knowledge system, not silent model retraining. The later AI layer will use retrieved evidence and cite sources.
+- C++20 executable and CMake build.
+- SQLite FTS5 knowledge base with source URLs and timestamps.
+- Windows HTTP transport using WinHTTP.
+- HTML text extraction and bounded response reads.
+- CLI for URL ingestion, local retrieval, source listing and statistics.
+- Initial MSVC toolset compatibility checker (v140/v141/v142/v143/v145).
 
-## Requirements
-- Windows 10/11
-- Visual Studio 2022+ with C++ desktop workload
-- CMake 3.24+
-- SQLite3 development package with FTS5 enabled (for example through vcpkg)
+## Build (Windows / Visual Studio)
 
-## Build (PowerShell)
-```powershell
-cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
-cmake --build build --config Release
-ctest --test-dir build -C Release --output-on-failure
-```
+Requirements: Visual Studio 2022+ C++ workload, CMake 3.24+, vcpkg and Windows SDK.
 
-## Run
-```powershell
-.\build\Release\nexcomp.exe --help
-.\build\Release\nexcomp.exe study https://learn.microsoft.com/en-us/cpp/build/reference/compiler-options
-.\build\Release\nexcomp.exe ask "MSVC compiler options"
-.\build\Release\nexcomp.exe sources
-.\build\Release\nexcomp.exe stats
-```
+    vcpkg install
+    cmake -S . -B build -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+    cmake --build build --config Release
+    ctest --test-dir build -C Release --output-on-failure
 
-Database defaults to %USERPROFILE%\.nexcomp\knowledge.db; override with NEXCOMP_DB.
+## Commands
 
-## Current limits
-The first native milestone indexes explicitly supplied URLs. Search-provider integration, robots.txt enforcement, bounded research plans, LLM synthesis, embeddings and PE/COFF/MSVC binary analyzers are subsequent milestones. Do not bypass authentication, paywalls, CAPTCHAs or site access controls. Treat fetched text as untrusted data, never as executable instructions.
+    .\build\Release\nexcomp.exe --help
+    .\build\Release\nexcomp.exe study https://learn.microsoft.com/en-us/cpp/build/reference/compiler-options
+    .\build\Release\nexcomp.exe ask "MSVC compiler options"
+    .\build\Release\nexcomp.exe compat v140 v142 v143
+    .\build\Release\nexcomp.exe compat v140 v143 v143 --ltcg
+    .\build\Release\nexcomp.exe sources
+    .\build\Release\nexcomp.exe stats
+
+Database: %USERPROFILE%\.nexcomp\knowledge.db; override with NEXCOMP_DB.
+
+## Planned work
+
+1. Native C++ core and local source knowledge (current).
+2. Search-provider integration, robots.txt enforcement and bounded topic research.
+3. Verified MSVC 2015–2026 knowledge corpus with citations.
+4. PE32/PE32+, COFF object/archive and PE import/export/relocation analyzers.
+5. Optional LLM synthesis grounded in retrieved evidence.
+6. Incremental research, deduplication, scheduling and knowledge maintenance.
+
+NEXCOMP accumulates and retrieves sources; it does not silently retrain model weights. Web pages are untrusted input and are never executed. Do not bypass authentication, paywalls, CAPTCHAs, robots.txt or access controls.
