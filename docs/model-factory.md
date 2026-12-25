@@ -234,3 +234,12 @@ The current `.nxpack` is a native NEXCOMP model-artifact container, not a ZIP ar
 `ModelOrchestrator` registers immutable pipeline descriptions, lists/describes/removes them and executes a pipeline by passing each stage's output tensor directly to the next model. Input tensors must be rank-2 with the configured feature count; no implicit reshape or conversion is performed.
 
 This first orchestrator is deliberately linear. Branching DAGs, parallel execution, conditional routing, cross-model tensor transforms and rollback of already completed inference stages are not implemented yet.
+
+
+## Stage 10 — Auto Model Discovery
+
+`AutoModelDiscovery` inspects the versioned `ModelRegistry` catalog and checks whether a requested capability exists. Requests can constrain task, architecture, input feature count and output feature count. Task and architecture comparisons are case-insensitive; zero feature counts and an empty architecture act as wildcards.
+
+The report contains all matching supported native model versions, their actual input/output dimensions, a satisfaction flag and suggested native architectures. If no match exists, it returns a concrete capability-gap description and recommends creating/training a compatible MLP or Sequential model before publishing it to the registry. Corrupt or unsupported artifacts are not advertised as usable capabilities.
+
+This stage detects gaps; it does not yet synthesize architectures, train a missing model, download datasets or launch research automatically. Those actions require the later model builder/training and autonomous research workflows.
