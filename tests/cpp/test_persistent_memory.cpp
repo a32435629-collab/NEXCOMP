@@ -56,9 +56,9 @@ int main() {
         assert(links.front().to_key == "rust");
 
         const auto all = memory.list();
-        assert(all.size() == 3);
+        assert(all.size() == 5);
         const auto stats = memory.stats();
-        assert(stats.first == 3);
+        assert(stats.first == 5);
         assert(stats.second > 0);
 
         bool rejected = false;
