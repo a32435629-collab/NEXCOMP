@@ -114,9 +114,9 @@ int extract_knowledge(const KnowledgeBase& db) {
         const char* status = claim.status == research::ClaimStatus::Corroborated ? "CORROBORATED" :
             claim.status == research::ClaimStatus::Contradicted ? "CONTRADICTED" : "UNVERIFIED";
         std::cout << "[" << status << "] confidence=" << claim.confidence
-                  << " sources=" << claim.evidence.size() << " " << claim.text << "\\n";
+                  << " sources=" << claim.evidence.size() << " " << claim.text << "\n";
         for (const auto& evidence : claim.evidence)
-            std::cout << "  " << evidence.url << "\\n";
+            std::cout << "  " << evidence.url << "\n";
     }
     return report.claims.empty() ? 1 : 0;
 }
@@ -201,7 +201,9 @@ int run_console(KnowledgeBase& db) {
                     else (void)research_web(db, seed);
                 } else if (rest.empty()) std::cout << "Usage: research msvc | research web <seed-url>\n";
                 else (void)research_topic(db, rest);
-            } else if (command == "extract") {\n                (void)extract_knowledge(db);\n            } else if (command == "study") {
+            } else if (command == "extract") {
+                (void)extract_knowledge(db);
+            } else if (command == "study") {
                 if (rest.empty()) std::cout << "Usage: study <url>\n";
                 else study_url(db, rest);
             } else if (command == "ask") {
@@ -275,7 +277,8 @@ int run_cli(int argc, char** argv) {
             if (argc < 3) { std::cerr << "Usage: nexcomp research msvc | research web <seed-url>\n"; return 2; }
             return research_topic(db, argv[2]);
         }
-        if (command == "extract") return extract_knowledge(db);\n        if (command == "study") {
+        if (command == "extract") return extract_knowledge(db);
+        if (command == "study") {
             if (argc < 3) { std::cerr << "Usage: nexcomp study <url>\n"; return 2; }
             study_url(db, argv[2]);
             return 0;
