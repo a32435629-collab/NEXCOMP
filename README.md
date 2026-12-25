@@ -98,3 +98,19 @@ Commands:
 - `nexcomp research discover <topic>` — discover candidates and pass them to the bounded crawler.
 
 The ranking is a heuristic, not a truth score. GitHub Search availability is subject to unauthenticated API rate limits. This stage discovers source locations; it does not yet crawl GitHub trees, clone repositories, resolve citations inside source code, or verify semantic correctness. The crawler's redirect and private-network hardening remains a separate security task.
+
+
+## Stage 16 — Autonomous Repository Analysis
+
+`RepositoryAnalyzer` inspects public GitHub repositories without cloning or executing their contents. It reads repository metadata and the recursive Git tree, then produces a bounded structural inventory:
+
+- directory and file inventory with source/header/documentation/specification/build-manifest classification;
+- language counts, likely entry points and build manifests;
+- bounded source/header downloads for static include-reference extraction and local include resolution;
+- explicit limits for tree entries, source-file count, per-file size and aggregate downloaded bytes.
+
+Run it with:
+
+    .\\build-ninja\\nexcomp.exe analyze-repo owner/name
+
+The console accepts the same `analyze-repo owner/name` command. This stage is static repository reconnaissance, not a full compiler-grade parser: include resolution is currently heuristic, language detection is extension-based, and source text is never executed. GitHub API rate limits and repository visibility still apply.
