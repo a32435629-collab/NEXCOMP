@@ -138,9 +138,14 @@ add_executable(nexcomp_web_research_tests
     src/research/web_research.cpp
     src/research/html_extractor.cpp
     src/core/knowledge_base.cpp
+    src/net/http_client.cpp
 )
 target_include_directories(nexcomp_web_research_tests PRIVATE include)
 target_link_libraries(nexcomp_web_research_tests PRIVATE SQLite::SQLite3)
+if(WIN32)
+    target_link_libraries(nexcomp_web_research_tests PRIVATE winhttp)
+    target_compile_definitions(nexcomp_web_research_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
 add_test(NAME nexcomp_web_research COMMAND nexcomp_web_research_tests)
 
 # Keep test assertions active in Release builds (MSVC /O2 and other release
