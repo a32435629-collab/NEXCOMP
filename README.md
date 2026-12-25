@@ -11,7 +11,7 @@ NEXCOMP is a native C++20 autonomous research and machine-learning platform. Its
 - Interactive console and evidence-grounded local retrieval.
 - MSVC toolset compatibility checker.
 - Static local MSVC toolchain scanner (toolset versions, Host/Target architectures, compiler/linker utilities, file versions, Windows SDK version directories).
-- Bounded web research crawler with same-origin link traversal, robots.txt checks, page/depth limits and SQLite FTS5 indexing; deterministic knowledge extraction with source provenance, exact-text corroboration, simple negation conflict detection, fenced-code capture and provenance-backed training candidates; a research-to-model autonomous learning loop with dataset-builder boundary and publication verification; plus the curated MSVC research workflow.
+- Bounded web research crawler with same-origin link traversal, robots.txt checks, page/depth limits and SQLite FTS5 indexing; deterministic knowledge extraction with source provenance, exact-text corroboration, simple negation conflict detection, fenced-code capture and provenance-backed training candidates; a research-to-model autonomous learning loop with dataset-builder boundary and publication verification; curated official-source catalogs and GitHub repository discovery with relevance/trust ranking; plus the curated MSVC research workflow.
 - Model Factory: common model interface, model lifecycle/ownership, CPU tensors, reverse-mode autograd, SGD/Adam, Linear and MLP layers, stable Softmax, datasets, mini-batch loading, native training/evaluation, versioned model artifacts, runtime connectors and validated linear model pipelines, registry-backed automatic capability-gap discovery, and autonomous MLP/Sequential creation with held-out quality gates.
 - Model Factory design and implementation roadmap: [docs/model-factory.md](docs/model-factory.md).
 
@@ -47,7 +47,12 @@ Natural-language console triggers are also accepted:
     study MSVC
     research MSVC
 
-The current research pass uses a curated list of official Microsoft sources covering compiler/toolset versions, release notes, binary compatibility, compiler options, command-line syntax, linker inputs, /GL, /LTCG, /Bv, DUMPBIN, LIB, MASM, resource compilation, PE format, CRT and the C++ standard library. It includes the latest stable and preview release notes available when the source list is updated.
+Use source discovery to find topic-relevant official documentation and GitHub repositories, then optionally crawl the candidates:
+
+    .\build-ninja\nexcomp.exe discover compiler
+    .\build-ninja\nexcomp.exe research discover msvc
+
+The current MSVC research pass uses a curated list of official Microsoft sources covering compiler/toolset versions, release notes, binary compatibility, compiler options, command-line syntax, linker inputs, /GL, /LTCG, /Bv, DUMPBIN, LIB, MASM, resource compilation, PE format, CRT and the C++ standard library. It includes the latest stable and preview release notes available when the source list is updated.
 
 After research, query the indexed corpus:
 
@@ -80,3 +85,16 @@ The loop:
 The public API is in `nexcomp/research/learning_loop.hpp`. A caller supplies `LearningGoal` and a `DatasetBuilder`; the latter receives only provenance-backed `TrainingExample` objects and returns an optional native `Dataset`. Research can also be injected for offline tests.
 
 This is an autonomous orchestration loop, not yet autonomous semantic labeling or general LLM self-training. It does not invent labels, convert arbitrary text into embeddings, train Transformers, or silently modify NEXCOMP source code. The current extractor's lexical and exact-text limitations still apply.
+
+
+## Stage 15 — Autonomous Source Discovery
+
+`SourceDiscoveryEngine` combines a curated catalog of primary documentation/specifications with GitHub's public repository Search API. Results include URL, title, description, domain, source kind, lexical relevance, trust heuristic and repository star count. Candidates are deduplicated, HTTP(S)-validated, ranked and capped before they can be handed to the bounded crawler.
+
+Supported curated topics include MSVC, C++, compilers, Python, Rust, PE32, ELF, operating systems and WebAssembly. GitHub Search can contribute additional repositories for arbitrary topics. Network access is read-only; discovered repositories and pages are never executed.
+
+Commands:
+- `nexcomp discover <topic>` — list ranked candidates.
+- `nexcomp research discover <topic>` — discover candidates and pass them to the bounded crawler.
+
+The ranking is a heuristic, not a truth score. GitHub Search availability is subject to unauthenticated API rate limits. This stage discovers source locations; it does not yet crawl GitHub trees, clone repositories, resolve citations inside source code, or verify semantic correctness. The crawler's redirect and private-network hardening remains a separate security task.
