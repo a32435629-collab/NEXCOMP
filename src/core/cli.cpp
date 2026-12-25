@@ -57,7 +57,9 @@ void help() {
         << "  nexcomp research hypotheses <objective> Generate and rank testable hypotheses\n"
         << "  nexcomp research experiments            List recorded experiment runs\n"
         << "  nexcomp research intelligence [goal]    Synthesize findings and evidence patterns\n"
-        << "  nexcomp self-monitor                   Inspect persistent system state\\n"
+        << "  nexcomp self-monitor                   Inspect persistent system state\n"
+        << "  nexcomp autoplan [objective]            Generate a state-aware task plan\n"
+        << "  nexcomp autoplan --replan <plan-key>    Replan from a previous plan\n"
         << "  nexcomp autoplan [objective]            Generate a state-aware task plan\\n"
         << "  nexcomp autoplan --replan <plan-key>    Replan from a previous plan\\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
@@ -808,7 +810,7 @@ int generate_hypotheses(KnowledgeBase& db, const std::string& objective) {
 }
 
 int run_autonomous_planning(const std::string& objective,
-                            const std::string& previous_plan = {}) {
+                            const std::string& previous_plan) {
     PersistentMemory memory(db_path() + ".memory.db");
     AutonomousPlanningOptions options;
     options.objective = objective;
