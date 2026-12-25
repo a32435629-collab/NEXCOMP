@@ -480,7 +480,7 @@ int memory_command(const std::string& command_line) {
         std::cout << "[NEXCOMP] Knowledge graph: " << report.nodes_examined << " nodes, "
                   << report.edges_examined << " edges, " << report.connected_components
                   << " components, " << report.isolated_nodes << " isolated, "
-                  << report.cyclic_components << " cycle back-edges"
+                  << report.cycle_back_edges << " cycle back-edges"
                   << (report.truncated ? " | truncated" : "") << "\n";
         std::cout << "Relationship types:\n";
         for (const auto& item : report.relation_counts)
