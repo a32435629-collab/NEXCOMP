@@ -47,6 +47,7 @@ add_executable(nexcomp
     src/research/web_research.cpp
     src/research/knowledge_extraction.cpp
     src/research/learning_loop.cpp
+    src/research/autonomous_research_planner.cpp
     src/research/source_discovery.cpp
     src/research/repository_analysis.cpp
     src/research/code_analysis.cpp
@@ -442,4 +443,26 @@ if(MSVC)
     target_compile_options(nexcomp_text_dataset_builder_tests PRIVATE /UNDEBUG)
 else()
     target_compile_options(nexcomp_text_dataset_builder_tests PRIVATE -UNDEBUG)
+endif()
+
+add_executable(nexcomp_autonomous_research_planner_tests
+    tests/cpp/test_autonomous_research_planner.cpp
+    src/research/autonomous_research_planner.cpp
+    src/core/knowledge_retrieval.cpp
+    src/core/persistent_memory.cpp
+    src/core/knowledge_base.cpp
+    src/research/source_discovery.cpp
+    src/net/http_client.cpp
+)
+target_include_directories(nexcomp_autonomous_research_planner_tests PRIVATE include)
+target_link_libraries(nexcomp_autonomous_research_planner_tests PRIVATE SQLite::SQLite3)
+if(WIN32)
+    target_link_libraries(nexcomp_autonomous_research_planner_tests PRIVATE winhttp)
+    target_compile_definitions(nexcomp_autonomous_research_planner_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+add_test(NAME nexcomp_autonomous_research_planner COMMAND nexcomp_autonomous_research_planner_tests)
+if(MSVC)
+    target_compile_options(nexcomp_autonomous_research_planner_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_autonomous_research_planner_tests PRIVATE -UNDEBUG)
 endif()
