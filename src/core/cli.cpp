@@ -343,47 +343,47 @@ int study_language(KnowledgeBase& db, const std::string& name) {
 int analyze_language(const std::string& name) {
     const auto report = research::SemanticLanguageEngine{}.analyze(name);
     if (!report.recognized) {
-        for (const auto& diagnostic : report.diagnostics) std::cerr << "[NEXCOMP] " << diagnostic << '\\n';
+        for (const auto& diagnostic : report.diagnostics) std::cerr << "[NEXCOMP] " << diagnostic << '\n';
         return 2;
     }
     std::cout << "[NEXCOMP] Semantic language profile: " << report.profile.name
-              << " [" << report.profile.id << "]\\n"
-              << "  Paradigm: " << report.profile.paradigm << "\\n"
-              << "  Type system: " << report.profile.type_system << "\\n"
-              << "  Memory model: " << report.profile.memory_model << "\\n"
-              << "  Execution model: " << report.profile.execution_model << "\\n"
+              << " [" << report.profile.id << "]\n"
+              << "  Paradigm: " << report.profile.paradigm << "\n"
+              << "  Type system: " << report.profile.type_system << "\n"
+              << "  Memory model: " << report.profile.memory_model << "\n"
+              << "  Execution model: " << report.profile.execution_model << "\n"
               << "  Capability categories:";
     for (const auto& category : report.capability_categories) std::cout << " " << category;
-    std::cout << "\\n  Semantic feature records: " << report.semantic_features.size() << "\\n";
-    for (const auto& diagnostic : report.diagnostics) std::cout << "  Note: " << diagnostic << '\\n';
+    std::cout << "\n  Semantic feature records: " << report.semantic_features.size() << "\n";
+    for (const auto& diagnostic : report.diagnostics) std::cout << "  Note: " << diagnostic << '\n';
     return 0;
 }
 
 int compare_languages(const std::string& left, const std::string& right) {
     const auto report = research::SemanticLanguageEngine{}.compare(left, right);
     if (!report.recognized) {
-        for (const auto& diagnostic : report.diagnostics) std::cerr << "[NEXCOMP] " << diagnostic << '\\n';
+        for (const auto& diagnostic : report.diagnostics) std::cerr << "[NEXCOMP] " << diagnostic << '\n';
         return 2;
     }
     std::cout << "[NEXCOMP] Language comparison: " << report.left.name
-              << " vs " << report.right.name << "\\n"
+              << " vs " << report.right.name << "\n"
               << "  Differing dimensions: " << report.differing_dimensions
-              << "/" << report.dimensions.size() << "\\n";
+              << "/" << report.dimensions.size() << "\n";
     for (const auto& dimension : report.dimensions) {
-        std::cout << "\\n[" << research::language_dimension_name(dimension.dimension) << "]"
-                  << (dimension.materially_different ? " DIFFERENT" : " MATCH") << "\\n"
-                  << "  " << report.left.name << ": " << dimension.left_summary << "\\n"
-                  << "  " << report.right.name << ": " << dimension.right_summary << "\\n"
-                  << "  " << dimension.interpretation << '\\n';
+        std::cout << "\n[" << research::language_dimension_name(dimension.dimension) << "]"
+                  << (dimension.materially_different ? " DIFFERENT" : " MATCH") << "\n"
+                  << "  " << report.left.name << ": " << dimension.left_summary << "\n"
+                  << "  " << report.right.name << ": " << dimension.right_summary << "\n"
+                  << "  " << dimension.interpretation << '\n';
     }
-    std::cout << "\\nShared construct categories: ";
+    std::cout << "\nShared construct categories: ";
     for (const auto& value : report.shared_construct_categories) std::cout << value << " ";
-    std::cout << "\\n" << report.left.name << " only: ";
+    std::cout << "\n" << report.left.name << " only: ";
     for (const auto& value : report.left_only_construct_categories) std::cout << value << " ";
-    std::cout << "\\n" << report.right.name << " only: ";
+    std::cout << "\n" << report.right.name << " only: ";
     for (const auto& value : report.right_only_construct_categories) std::cout << value << " ";
-    std::cout << '\\n';
-    for (const auto& diagnostic : report.diagnostics) std::cout << "Note: " << diagnostic << '\\n';
+    std::cout << '\n';
+    for (const auto& diagnostic : report.diagnostics) std::cout << "Note: " << diagnostic << '\n';
     return 0;
 }
 
@@ -582,13 +582,13 @@ int run_cli(int argc, char** argv) {
             return study_language(db, name);
         }
         if (command == "analyze-language") {
-            if (argc < 3) { std::cerr << "Usage: nexcomp analyze-language <name>\\n"; return 2; }
+            if (argc < 3) { std::cerr << "Usage: nexcomp analyze-language <name>\n"; return 2; }
             std::string name;
             for (int i = 2; i < argc; ++i) { if (!name.empty()) name += ' '; name += argv[i]; }
             return analyze_language(name);
         }
         if (command == "compare-languages") {
-            if (argc != 4) { std::cerr << "Usage: nexcomp compare-languages <language-A> <language-B>\\n"; return 2; }
+            if (argc != 4) { std::cerr << "Usage: nexcomp compare-languages <language-A> <language-B>\n"; return 2; }
             return compare_languages(argv[2], argv[3]);
         }
         if (command == "extract") return extract_knowledge(db);
