@@ -33,6 +33,7 @@ private:
     friend Variable add_bias(const Variable&, const Variable&);
     friend Variable softmax(const Variable&);
     friend Variable mean_squared_error(const Variable&, const Variable&);
+    friend Variable cross_entropy_loss(const Variable&, const Variable&);
 };
 
 [[nodiscard]] Variable add(const Variable& left, const Variable& right);
@@ -42,6 +43,7 @@ private:
 [[nodiscard]] Variable add_bias(const Variable& input, const Variable& bias);
 [[nodiscard]] Variable softmax(const Variable& input);
 [[nodiscard]] Variable mean_squared_error(const Variable& prediction, const Variable& target);
+[[nodiscard]] Variable cross_entropy_loss(const Variable& logits, const Variable& class_indices);
 
 class SGD {
 public:
