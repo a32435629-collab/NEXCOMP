@@ -248,3 +248,14 @@ Run:
     .\build-ninja\nexcomp.exe memory graph
 
 Edges remain explicit stored assertions; graph structure does not prove semantic correctness. Cycle reporting counts DFS back-edges, not strongly connected components. Analysis is deterministic and bounded by configurable node/edge limits. No Python or external LLM is used.
+
+## Stage 28 — Knowledge Graph Intelligence
+
+The native C++20 `KnowledgeGraphIntelligence` adds bounded navigation and grouping over explicit persistent-memory relationships:
+
+- `memory path <from-key> <to-key>` — breadth-first shortest path over relationships treated as undirected links; prints each memory's version and confidence.
+- `memory communities` — groups memories into connected components and reports each group's node and internal-edge counts.
+- Both operations reuse the graph analyzer's node/edge caps, preserve partial-result diagnostics and reject ambiguous duplicate keys for path endpoints.
+
+These are structural graph operations, not semantic inference. A path means that explicit links connect the memories; it does not establish that their contents are true or that the relation has a particular causal meaning. Communities are connected components, not statistically inferred clusters. No Python or external LLM is used.
+
