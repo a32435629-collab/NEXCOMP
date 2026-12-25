@@ -38,6 +38,7 @@ add_executable(nexcomp
     src/research/msvc_research.cpp
     src/research/web_research.cpp
     src/research/knowledge_extraction.cpp
+    src/research/learning_loop.cpp
     src/msvc/compatibility.cpp
     src/msvc/toolchain_scanner.cpp
 )
@@ -114,6 +115,24 @@ target_include_directories(nexcomp_knowledge_extraction_tests PRIVATE include)
 target_link_libraries(nexcomp_knowledge_extraction_tests PRIVATE SQLite::SQLite3)
 add_test(NAME nexcomp_knowledge_extraction COMMAND nexcomp_knowledge_extraction_tests)
 
+
+add_executable(nexcomp_learning_loop_tests
+    tests/cpp/test_learning_loop.cpp
+    src/research/learning_loop.cpp
+    src/research/knowledge_extraction.cpp
+    src/research/web_research.cpp
+    src/research/html_extractor.cpp
+    src/core/knowledge_base.cpp
+    src/net/http_client.cpp
+)
+target_include_directories(nexcomp_learning_loop_tests PRIVATE include)
+target_link_libraries(nexcomp_learning_loop_tests PRIVATE nexcomp_models SQLite::SQLite3)
+if(WIN32)
+    target_link_libraries(nexcomp_learning_loop_tests PRIVATE winhttp)
+    target_compile_definitions(nexcomp_learning_loop_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+add_test(NAME nexcomp_learning_loop COMMAND nexcomp_learning_loop_tests)
+
 install(TARGETS nexcomp RUNTIME DESTINATION bin)
 
 add_executable(nexcomp_model_registry_sequential_tests tests/cpp/test_model_registry_sequential.cpp)
@@ -179,6 +198,7 @@ set(NEXCOMP_TEST_TARGETS
     nexcomp_model_creation_tests
     nexcomp_web_research_tests
     nexcomp_knowledge_extraction_tests
+    nexcomp_learning_loop_tests
 )
 if(MSVC)
     foreach(test_target IN LISTS NEXCOMP_TEST_TARGETS)
