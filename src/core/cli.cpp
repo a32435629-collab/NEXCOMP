@@ -804,9 +804,9 @@ int generate_hypotheses(KnowledgeBase& db, const std::string& objective) {
 int run_autonomous_planning(const std::string& objective,
                             const std::string& previous_plan = {}) {
     PersistentMemory memory(db_path() + ".memory.db");
-    research::AutonomousPlanningOptions options;
+    AutonomousPlanningOptions options;
     options.objective = objective;
-    const auto engine = research::AutonomousPlanningEngine(memory);
+    const auto engine = AutonomousPlanningEngine(memory);
     const auto report = previous_plan.empty()
         ? engine.plan(options) : engine.replan(previous_plan, options);
     std::cout << "[NEXCOMP] Autonomous planning report"
@@ -822,7 +822,7 @@ int run_autonomous_planning(const std::string& objective,
               << " | truncated: " << (report.truncated ? "yes" : "no")
               << " | persisted: " << (report.persisted ? "yes" : "no") << '\n';
     for (const auto& task : report.tasks) {
-        std::cout << "\n  " << task.id << ". [" << research::to_string(task.action)
+        std::cout << "\n  " << task.id << ". [" << to_string(task.action)
                   << "] " << task.title
                   << " | priority=" << task.priority;
         if (task.requires_external_access) std::cout << " | external";
