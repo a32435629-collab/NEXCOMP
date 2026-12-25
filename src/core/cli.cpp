@@ -782,7 +782,7 @@ int run_cli(int argc, char** argv) {
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "research" || command == "learn") {
             if (argc >= 3 && std::string(argv[2]) == "plan") {
-                if (argc < 4) { std::cerr << "Usage: nexcomp research plan <objective>\\n"; return 2; }
+                if (argc < 4) { std::cerr << "Usage: nexcomp research plan <objective>\n"; return 2; }
                 std::string objective;
                 for (int i = 3; i < argc; ++i) {
                     if (!objective.empty()) objective += ' ';
