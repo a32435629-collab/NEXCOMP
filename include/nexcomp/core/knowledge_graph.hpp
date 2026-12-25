@@ -36,7 +36,7 @@ struct KnowledgeGraphReport {
     std::vector<std::pair<std::string, std::size_t>> relation_counts;
     std::size_t connected_components{};
     std::size_t isolated_nodes{};
-    std::size_t cyclic_components{};
+    std::size_t cycle_back_edges{};
     std::size_t nodes_examined{};
     std::size_t edges_examined{};
     bool truncated{};
