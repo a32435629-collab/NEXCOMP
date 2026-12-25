@@ -24,11 +24,17 @@ int main() {
             "The compiler frontend is not responsible for parsing source code and building syntax trees.";
 
         assert(db.save("https://learn.microsoft.com/en-us/cpp/compiler", "Compiler frontend",
-                       claim + filler + "\n\x60\x60\x60cpp\nint main() { return 0; }\n\x60\x60\x60"));
+                       claim + filler + "\n```cpp\nint main() { return 0; }\n```"));
         assert(db.save("https://docs.example.edu/compiler", "Compiler architecture",
                        claim + filler));
         assert(db.save("https://other.example.org/compiler", "Conflicting claim",
                        opposite + filler));
+        const std::string corroborated =
+            "A compiler is a software tool that translates source code into machine code.";
+        assert(db.save("https://compiler.example.com/overview", "Compiler overview",
+                       corroborated + filler));
+        assert(db.save("https://reference.example.org/compiler", "Compiler reference",
+                       corroborated + filler));
         assert(db.save("https://single.example.net/reference", "Single source",
                        "A linker combines object files and libraries into an executable image." + filler));
 
@@ -36,6 +42,7 @@ int main() {
         assert(!report.claims.empty());
         assert(report.contradicted >= 1);
         assert(report.unverified >= 1);
+        assert(report.corroborated >= 1);
         assert(report.code_examples.size() == 1);
         assert(report.code_examples.front().source.url == "https://learn.microsoft.com/en-us/cpp/compiler");
         assert(!report.training_examples.empty());
