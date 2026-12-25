@@ -16,7 +16,9 @@ The Model Factory is a native C++20 subsystem owned by NEXCOMP Core. It is desig
 - `Trainer` with training/evaluation loops, mini-batch gradient updates and selectable SGD/Adam.
 - `ModelRegistry` with immutable semantic versions, MLP reconstruction, and separate `.nxm`, `.nxcfg`, `.nxw` artifacts.
 - Binary artifact envelopes with explicit little-endian fields, schema version, payload length, FNV-1a integrity checksum, and bounded deserialization.
-- Regression tests check analytical gradients, softmax stability, partial batches and actual loss reduction on a generated dataset.
+- Classification: numerically stable fused softmax cross-entropy with logits gradients, integer class-index validation, accuracy, validation metrics, early stopping and best-weight restoration.
+- `split_dataset()` creates deterministic, non-overlapping train/validation/test partitions from a seed.
+- Regression and classification tests cover analytical gradients, extreme logits, partial batches, deterministic splitting, and learning on generated datasets.
 
 ## Example API
 
@@ -36,7 +38,26 @@ Trainer trainer;
 const TrainingResult result = trainer.fit(model, dataset, options);
 ```
 
-Inputs and targets are rank-2 float tensors: `[samples, features]`. The first MLP implementation is a CPU dense network with one ReLU hidden layer and a linear output. Use the differentiable `softmax()` operation for normalized class probabilities; a dedicated cross-entropy classification objective is a subsequent addition.
+Inputs and targets are rank-2 float tensors: `[samples, features]`. The first MLP implementation is a CPU dense network with one ReLU hidden layer and a linear output. For classification, the model emits raw logits. `cross_entropy_loss()` combines stable log-softmax and negative log-likelihood in one differentiable operation; labels are integer class indices stored as `[samples, 1]` float values. Do not apply softmax before this loss.
+
+## Classification API
+
+```cpp
+const auto parts = split_dataset(dataset, 0.70F, 0.15F, 0.15F, 42);
+
+TrainingOptions options;
+options.epochs = 200;
+options.batch_size = 32;
+options.learning_rate = 0.001F;
+options.early_stopping_patience = 15;
+options.min_delta = 1.0e-4F;
+
+Trainer trainer;
+const auto result = trainer.fit_classifier(model, parts.train, parts.validation, options);
+const float test_accuracy = trainer.accuracy(model, parts.test);
+```
+
+`fit_classifier()` monitors validation cross-entropy, stops after the configured patience, and restores the best validation checkpoint in memory. The test partition is not used during training or early stopping.
 
 ## Model Registry API
 
@@ -89,11 +110,11 @@ Formats will use explicit magic bytes, schema versions, bounded lengths and chec
 
 ## Next implementation stages
 
-1. Classification objectives (cross-entropy), accuracy and validation/test splits.
-2. Configurable sequential architectures and deeper MLPs.
-3. Versioned Model Registry and safe model/dataset serialization.
-4. Runtime lifecycle, connectors and model orchestration.
-5. CNN, RNN/LSTM and Transformer research prototypes.
+1. Configurable sequential architectures and deeper MLPs.
+2. Safe dataset serialization (`.nxd`) and resumable training checkpoints.
+3. Runtime lifecycle, connectors and model orchestration.
+4. CNN and recurrent (RNN/LSTM) research prototypes.
+5. Transformer research prototypes and attention kernels.
 6. ONNX/GGUF adapters where a compatible native runtime is available.
 
 Large language-model training requires suitable datasets, memory bandwidth, compute and validation infrastructure. This implementation does not claim otherwise.
