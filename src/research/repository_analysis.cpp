@@ -1,5 +1,6 @@
 #include "nexcomp/research/repository_analysis.hpp"
 #include "nexcomp/research/code_analysis.hpp"
+#include "nexcomp/research/architecture_analysis.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -380,6 +381,28 @@ RepositoryAnalysisReport RepositoryAnalyzer::analyze(
             line_start = line_end + 1;
         }
     }
+
+    std::vector<ArchitectureFile> architecture_files;
+    architecture_files.reserve(report.files.size());
+    for (const auto& file : report.files) {
+        std::string kind = "other";
+        switch (file.kind) {
+            case RepositoryFileKind::Source: kind = "source"; break;
+            case RepositoryFileKind::Header: kind = "header"; break;
+            case RepositoryFileKind::Documentation: kind = "documentation"; break;
+            case RepositoryFileKind::Specification: kind = "specification"; break;
+            case RepositoryFileKind::Manifest: kind = "manifest"; break;
+            case RepositoryFileKind::Other: break;
+        }
+        architecture_files.push_back({file.path, std::move(kind),
+            std::find(report.entry_points.begin(), report.entry_points.end(), file.path) != report.entry_points.end()});
+    }
+    std::vector<ArchitectureInclude> architecture_includes;
+    architecture_includes.reserve(report.include_references.size());
+    for (const auto& include : report.include_references)
+        architecture_includes.push_back({include.from, include.resolved});
+    report.architecture = ArchitectureAnalyzer{}.analyze(
+        architecture_files, architecture_includes, report.code_analysis);
 
     if (report.tree_truncated)
         report.diagnostics.emplace_back("GitHub tree was truncated or exceeded the configured entry limit.");
