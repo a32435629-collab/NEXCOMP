@@ -121,3 +121,16 @@ The console accepts the same `analyze-repo owner/name` command. This stage is st
 Repository analysis now feeds bounded source files into the native C++20 `SourceCodeAnalyzer`. The report includes discovered functions and their declaration/definition status, classes, interfaces, structs, enums, namespaces/modules, call references, and references to known types. The initial lexical recognizer handles common C-family syntax and basic Python, Rust and Go declarations. No downloaded code is compiled or executed.
 
 The existing `analyze-repo owner/name` command now prints symbol and call inventories in addition to file, language and include relationships. This is a bounded static-analysis foundation, not a compiler front end: templates, macros, overload resolution, scopes, dynamic dispatch, full caller attribution and semantic type resolution are not yet implemented. Counts and unresolved-call estimates are heuristic and must not be treated as proof of defects.
+
+
+## Stage 18 — Dependency Graph & Architecture Intelligence
+
+Repository analysis now builds a bounded dependency graph from resolved include relationships and statically resolved call/type references. It reports file-level incoming/outgoing dependencies, normalized degree centrality, strongly connected components (dependency cycles), high-coupling hotspots, entry-point flags and inferred architectural layers (implementation, public API, tests, documentation, tooling, build system and other).
+
+The graph is evidence-linked to file paths and source line numbers where available. Unresolved include and symbol references are counted separately. Graph construction is capped at 4,096 files and 16,384 edges; the report marks partial results when a cap is reached. Cycle detection uses strongly connected components, not a compiler-grade semantic dependency model. Call and type edges depend on the lexical symbol inventory from Stage 17, so overloads, macros, dynamic dispatch and ambiguous names can produce incomplete or approximate relationships.
+
+Run the architecture analysis through the existing command:
+
+    .\\build-ninja\\nexcomp.exe analyze-repo owner/name
+
+The command prints architecture layers, dependency cycles, hotspots and graph edges alongside the existing repository and symbol inventories.
