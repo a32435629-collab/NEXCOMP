@@ -12,7 +12,7 @@ NEXCOMP is a native C++20 autonomous research and machine-learning platform. Its
 - MSVC toolset compatibility checker.
 - Static local MSVC toolchain scanner (toolset versions, Host/Target architectures, compiler/linker utilities, file versions, Windows SDK version directories).
 - Bounded MSVC research workflow that downloads and indexes official Microsoft documentation and C++ team release notes.
-- Model Factory foundation: common model interface, in-memory model lifecycle/ownership and a dependency-free CPU tensor engine (dense tensors, matrix multiplication, element-wise operations, transpose, ReLU and sigmoid).
+- Model Factory: common model interface, model lifecycle/ownership, CPU tensors, reverse-mode autograd, SGD/Adam, Linear and MLP layers, stable Softmax, datasets, mini-batch loading and a native training/evaluation engine.
 - Model Factory design and implementation roadmap: [docs/model-factory.md](docs/model-factory.md).
 
 ## Build (Windows, without Visual Studio IDE)
