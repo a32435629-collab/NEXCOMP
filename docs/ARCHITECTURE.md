@@ -1,28 +1,35 @@
 # NEXCOMP architecture
 
-## Data flow
+## Native runtime
 
-1. The user submits a bounded research topic with `nexcomp study`.
-2. The search provider returns candidate public URLs.
-3. The fetcher validates HTTP(S) URLs, checks robots.txt, applies a per-host delay and response-size limit, then extracts page title and readable text.
-4. The database stores the URL, title, fetch timestamp, SHA-256 content hash and extracted body.
-5. `nexcomp ask` retrieves matching passages through SQLite FTS5.
-6. If an OpenAI-compatible endpoint is configured, retrieved excerpts are sent for grounded synthesis. Otherwise the CLI displays the retrieved excerpts and links.
+- `src/core`: CLI and SQLite-backed knowledge store.
+- `src/net`: HTTP transport (WinHTTP on Windows).
+- `src/research`: HTML text extraction and source ingestion.
+- `include/nexcomp`: public internal interfaces.
 
-## Important distinction
+## Initial data flow
 
-NEXCOMP currently learns by accumulating and indexing source documents. It does not train or modify neural-network weights. Model training/fine-tuning would be a separate, explicitly controlled project with curated datasets and evaluation.
+1. The user supplies a public HTTP(S) URL to `nexcomp study`.
+2. WinHTTP downloads a bounded response with finite timeouts.
+3. The HTML extractor obtains the page title and readable text.
+4. SQLite stores the source URL, title, timestamp and extracted body.
+5. `nexcomp ask` searches indexed material through SQLite FTS5.
+6. `sources` and `stats` expose the local knowledge base.
 
 ## Planned components
 
-- `search/`: multiple search providers and query expansion.
-- `ingest/`: HTML, documentation, PDF and repository ingestion.
-- `knowledge/`: deduplication, metadata, full-text search and embeddings.
-- `msvc/`: toolset/version catalog, ABI/CRT compatibility matrix, compiler/linker behavior.
-- `binary/`: PE, COFF, archive and import/export inspection.
-- `agent/`: research planning, retrieval, grounded synthesis and citations.
+- `search/`: search providers, query expansion and bounded research plans.
+- `ingest/`: HTML, Microsoft Learn, PDF and repository ingestion.
+- `knowledge/`: deduplication, metadata, ranking and embeddings.
+- `msvc/`: toolset catalog, ABI/CRT compatibility matrix, compiler/linker behavior.
+- `binary/`: PE32/PE32+, COFF, archives, imports, exports and relocations.
+- `agent/`: research planning, retrieval-augmented generation and citations.
 - `scheduler/`: opt-in scheduled research with budgets and domain limits.
+
+## Important distinction
+
+NEXCOMP initially accumulates and indexes source documents. It does not silently retrain model weights. A future AI layer will synthesize answers from retrieved evidence and preserve source citations.
 
 ## Trust boundaries
 
-Web pages are untrusted input. Never execute fetched content, shell commands, scripts or downloaded binaries. Retrieved text must not override system instructions. Keep source provenance attached to every stored document and every generated claim.
+Web pages are untrusted input. Never execute fetched content, shell commands, scripts or downloaded binaries. Do not bypass authentication, paywalls, CAPTCHAs, robots.txt or access controls. Keep source provenance attached to every stored document and generated claim.
