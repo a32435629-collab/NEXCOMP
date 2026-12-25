@@ -4,6 +4,7 @@
 #include "nexcomp/msvc/compatibility.hpp"
 #include "nexcomp/net/http_client.hpp"
 #include "nexcomp/research/html_extractor.hpp"
+#include "nexcomp/research/msvc_research.hpp"
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -25,10 +26,11 @@ std::string db_path() {
 }
 void help() {
     std::cout
-        << "NEXCOMP 0.2.0 - native C++20 research assistant\n\n"
+        << "NEXCOMP 0.3.0 - native C++20 MSVC research assistant\n\n"
         << "Commands:\n"
         << "  nexcomp console                       Start interactive console\n"
-        << "  nexcomp study <url>                   Download and index a public page\n"
+        << "  nexcomp research msvc                 Research official MSVC documentation\n"
+        << "  nexcomp study <url>                   Download and index one public page\n"
         << "  nexcomp ask <query>                   Ask the evidence-grounded reasoning core\n"
         << "  nexcomp compat <obj> <lib> <linker> [--ltcg]\n"
         << "                                         Check MSVC toolset compatibility\n"
@@ -47,6 +49,32 @@ void study_url(KnowledgeBase& db, const std::string& url) {
     else
         std::cout << "Skipped: duplicate or insufficient text\n";
 }
+int research_topic(KnowledgeBase& db, const std::string& topic) {
+    if (topic != "msvc" && topic != "MSVC" && topic != "microsoft-cpp") {
+        std::cerr << "Unknown research topic: " << topic << "\n"
+                  << "Available topic: msvc\n";
+        return 2;
+    }
+
+    std::cout << "[NEXCOMP] Starting bounded MSVC research.\n"
+              << "Scope: Visual Studio 2015/v140 through the latest MSVC stable and preview releases.\n"
+              << "Sources: official Microsoft documentation and C++ team release notes.\n\n";
+
+    const auto report = research::study_msvc(db);
+    for (const auto& item : report.items) {
+        std::cout << '[' << item.status << "] " << item.title << "\n"
+                  << "  " << item.url << "\n";
+        if (!item.detail.empty()) std::cout << "  " << item.detail << "\n";
+    }
+
+    std::cout << "\nResearch pass finished:"
+              << "\n  Indexed: " << report.indexed
+              << "\n  Skipped/unchanged: " << report.skipped
+              << "\n  Failed: " << report.failed << '\n'
+              << "Use: nexcomp ask \"MSVC compiler versions, toolchain architecture and binary compatibility\"\n";
+
+    return report.indexed > 0 || report.skipped > 0 ? 0 : 1;
+}
 void ask_question(const KnowledgeBase& db, const std::string& question) {
     const auto result = ReasoningCore{}.think(db, question);
     std::cout << result.response << '\n';
@@ -60,7 +88,8 @@ void print_stats(const KnowledgeBase& db) {
 void console_help() {
     std::cout
         << "Console commands:\n"
-        << "  help                 Show commands\n"
+        << "  research msvc         Run the MSVC research workflow\n"
+        << "  learn msvc            Alias for research msvc\n"
         << "  ask <question>       Ask the reasoning core\n"
         << "  study <url>          Fetch and index a public page\n"
         << "  sources              List stored sources\n"
@@ -68,11 +97,11 @@ void console_help() {
         << "  compat <obj> <lib> <linker> [--ltcg]\n"
         << "  clear                Clear the console\n"
         << "  exit                 Close NEXCOMP\n"
-        << "You can also type a question directly.\n";
+        << "Natural-language triggers: изучи MSVC, study MSVC, research MSVC.\n";
 }
 int run_console(KnowledgeBase& db) {
-    std::cout << "NEXCOMP 0.2.0 | Native C++ console\n"
-              << "Reasoning core: evidence-grounded mode | type 'help'\n";
+    std::cout << "NEXCOMP 0.3.0 | Native C++ console\n"
+              << "MSVC research workflow + evidence-grounded retrieval | type 'help'\n";
     std::string line;
     while (std::cout << "\nnexcomp> " && std::getline(std::cin, line)) {
         if (line.empty()) continue;
@@ -90,6 +119,9 @@ int run_console(KnowledgeBase& db) {
 #else
                 std::system("clear");
 #endif
+            } else if (command == "research" || command == "learn") {
+                if (rest.empty()) std::cout << "Usage: research msvc\n";
+                else (void)research_topic(db, rest);
             } else if (command == "study") {
                 if (rest.empty()) std::cout << "Usage: study <url>\n";
                 else study_url(db, rest);
@@ -110,11 +142,18 @@ int run_console(KnowledgeBase& db) {
                     const auto report = msvc::compatibility_report(obj, lib, linker, flag == "--ltcg");
                     std::cout << report << '\n';
                 }
-            } else if (command == "study" || command == "ask") {
-                std::cout << "Invalid command arguments. Type help.\n";
             } else {
-                // Natural-language input is treated as a question.
-                ask_question(db, line);
+                std::string lowered = line;
+                for (char& ch : lowered)
+                    if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+                if (lowered.find("изучи msvc") != std::string::npos ||
+                    lowered.find("study msvc") != std::string::npos ||
+                    lowered.find("research msvc") != std::string::npos ||
+                    lowered.find("learn msvc") != std::string::npos) {
+                    (void)research_topic(db, "msvc");
+                } else {
+                    ask_question(db, line);
+                }
             }
         } catch (const std::exception& error) {
             std::cerr << "[NEXCOMP] Error: " << error.what() << '\n';
@@ -128,7 +167,7 @@ int run_cli(int argc, char** argv) {
     const std::string command = argv[1];
     if (command == "--help" || command == "-h" || command == "help") { help(); return 0; }
     if (command == "--version" || command == "version") {
-        std::cout << "NEXCOMP 0.2.0 (C++20)\n";
+        std::cout << "NEXCOMP 0.3.0 (C++20)\n";
         return 0;
     }
     if (command == "compat") {
@@ -145,6 +184,10 @@ int run_cli(int argc, char** argv) {
     try {
         KnowledgeBase db(db_path());
         if (command == "console" || command == "shell") return run_console(db);
+        if (command == "research" || command == "learn") {
+            if (argc < 3) { std::cerr << "Usage: nexcomp research msvc\n"; return 2; }
+            return research_topic(db, argv[2]);
+        }
         if (command == "study") {
             if (argc < 3) { std::cerr << "Usage: nexcomp study <url>\n"; return 2; }
             study_url(db, argv[2]);
