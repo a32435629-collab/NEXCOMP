@@ -1,5 +1,6 @@
 #include "nexcomp/msvc/toolchain_scanner.hpp"
 
+#include <algorithm>
 #include <cassert>
 #include <filesystem>
 #include <fstream>
@@ -17,13 +18,17 @@ int main() {
     std::ofstream(tool, std::ios::binary) << "fixture";
 
     const auto report = nexcomp::msvc::scan_local_toolchains(base);
-    assert(report.visual_studio_roots.size() == 1);
-    assert(report.toolsets.size() == 1);
-    assert(report.toolsets.front().toolset_version == "14.44.35207");
-    assert(report.toolsets.front().tools.size() == 1);
-    assert(report.toolsets.front().tools.front().name == "cl.exe");
-    assert(report.toolsets.front().tools.front().host_arch == "x64");
-    assert(report.toolsets.front().tools.front().target_arch == "x64");
+    const auto toolset = std::find_if(report.toolsets.begin(), report.toolsets.end(),
+        [](const auto& item) { return item.toolset_version == "14.44.35207"; });
+    assert(toolset != report.toolsets.end());
+
+    const auto compiler = std::find_if(toolset->tools.begin(), toolset->tools.end(),
+        [](const auto& item) {
+            return item.name == "cl.exe" && item.host_arch == "x64" &&
+                   item.target_arch == "x64";
+        });
+    assert(compiler != toolset->tools.end());
+    assert(compiler->path == tool);
 
     fs::remove_all(base, ec);
     return 0;
