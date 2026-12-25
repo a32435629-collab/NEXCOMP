@@ -50,6 +50,7 @@ add_executable(nexcomp
     src/research/autonomous_research_planner.cpp
     src/research/hypothesis_engine.cpp
     src/research/experiment_engine.cpp
+    src/research/research_intelligence.cpp
     src/research/source_discovery.cpp
     src/research/repository_analysis.cpp
     src/research/code_analysis.cpp
@@ -496,4 +497,18 @@ if(MSVC)
     target_compile_options(nexcomp_experiment_engine_tests PRIVATE /UNDEBUG)
 else()
     target_compile_options(nexcomp_experiment_engine_tests PRIVATE -UNDEBUG)
+endif()
+
+add_executable(nexcomp_research_intelligence_tests
+    tests/cpp/test_research_intelligence.cpp
+    src/research/research_intelligence.cpp
+    src/core/persistent_memory.cpp
+)
+target_include_directories(nexcomp_research_intelligence_tests PRIVATE include)
+target_link_libraries(nexcomp_research_intelligence_tests PRIVATE SQLite::SQLite3)
+add_test(NAME nexcomp_research_intelligence COMMAND nexcomp_research_intelligence_tests)
+if(MSVC)
+    target_compile_options(nexcomp_research_intelligence_tests PRIVATE /UNDEBUG)
+else()
+    target_compile_options(nexcomp_research_intelligence_tests PRIVATE -UNDEBUG)
 endif()
