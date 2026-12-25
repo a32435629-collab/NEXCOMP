@@ -4,6 +4,7 @@
 #include "nexcomp/models/layers.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace nexcomp::models {
