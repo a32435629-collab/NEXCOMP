@@ -6,12 +6,12 @@
 namespace nexcomp {
 struct ReasoningResult {
     std::string response;
+    // Documents that contributed at least one selected evidence passage.
     std::vector<Document> sources;
-    double confidence{};
 };
 
-// Evidence-grounded reasoning: retrieves local sources, ranks relevant passages,
-// and refuses to invent an answer when the knowledge base has no evidence.
+// Local evidence analysis: UTF-8 tokenization, passage ranking, source diversity,
+// and explicit reporting of retrieval coverage and current reasoning limitations.
 class ReasoningCore {
 public:
     ReasoningResult think(const KnowledgeBase& knowledge, const std::string& question) const;
