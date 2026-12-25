@@ -18,6 +18,7 @@
 #include "nexcomp/research/repository_analysis.hpp"
 #include "nexcomp/research/web_research.hpp"
 #include "nexcomp/research/autonomous_research_planner.hpp"
+#include "nexcomp/research/hypothesis_engine.hpp"
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -49,6 +50,7 @@ void help() {
         << "  nexcomp research msvc                 Research official MSVC documentation\n"
         << "  nexcomp research web <seed-url>        Crawl a bounded same-origin site\n"
         << "  nexcomp research plan <objective>       Build and persist an autonomous research plan\n"
+        << "  nexcomp research hypotheses <objective> Generate and rank testable hypotheses\n"
         << "  nexcomp discover <topic>               Discover official docs and GitHub sources\n"
         << "  nexcomp analyze-repo <owner/name>       Analyze a public GitHub repository\n"
         << "  nexcomp research discover <topic>      Discover and crawl candidate sources\n"
@@ -599,6 +601,7 @@ void console_help() {
         << "  learn msvc            Alias for research msvc\n"
         << "  research web <url>    Crawl a bounded same-origin site\n"
         << "  research plan <goal>  Build and persist an autonomous research plan\n"
+        << "  research hypotheses <goal> Generate and rank testable hypotheses\n"
         << "  discover <topic>      Discover official documentation and GitHub repositories\n"
         << "  analyze-repo <owner/name>  Analyze a public GitHub repository\n"
         << "  research discover <topic>  Discover and crawl candidate sources\n"
@@ -618,6 +621,7 @@ void console_help() {
         << "Natural-language triggers: изучи MSVC, study MSVC, research MSVC.\n";
 }
 int plan_research(KnowledgeBase& db, const std::string& objective);
+int generate_hypotheses(KnowledgeBase& db, const std::string& objective);
 
 int run_console(KnowledgeBase& db) {
 #ifdef _WIN32
@@ -644,7 +648,11 @@ int run_console(KnowledgeBase& db) {
                 std::system("clear");
 #endif
             } else if (command == "research" || command == "learn") {
-                if (rest == "plan" || rest.rfind("plan ", 0) == 0) {
+                if (rest == "hypotheses" || rest.rfind("hypotheses ", 0) == 0) {
+                    const auto objective = rest.substr(11);
+                    if (objective.empty()) std::cout << "Usage: research hypotheses <objective>\\n";
+                    else (void)generate_hypotheses(db, objective);
+                } else if (rest == "plan" || rest.rfind("plan ", 0) == 0) {
                     const auto objective = rest.substr(5);
                     if (objective.empty()) std::cout << "Usage: research plan <objective>\n";
                     else (void)plan_research(db, objective);
@@ -755,6 +763,27 @@ int plan_research(KnowledgeBase& db, const std::string& objective) {
     return report.steps.empty() ? 1 : 0;
 }
 
+
+int generate_hypotheses(KnowledgeBase& db, const std::string& objective) {
+    PersistentMemory memory(db_path() + ".memory.db");
+    const auto plan = research::AutonomousResearchPlanner(db, memory).plan(objective);
+    const auto hypotheses = research::HypothesisEngine(memory).generate(plan);
+    std::cout << "[NEXCOMP] Hypothesis Engine"
+              << "\n  Objective: " << plan.objective
+              << "\n  Generated: " << hypotheses.size()
+              << "\n  Evidence status: provisional until evidence is recorded\n";
+    for (std::size_t i = 0; i < hypotheses.size(); ++i) {
+        const auto& item = hypotheses[i];
+        std::cout << "\n  " << (i + 1) << ". [" << research::to_string(item.status)
+                  << "] priority=" << item.priority
+                  << "\n     " << item.statement
+                  << "\n     Test: " << item.test_method
+                  << "\n     Expected: " << item.expected_observation
+                  << "\n     ID: " << item.id << '\n';
+    }
+    return hypotheses.empty() ? 1 : 0;
+}
+
 }
 int run_cli(int argc, char** argv) {
     if (argc < 2) { help(); return 0; }
@@ -783,6 +812,12 @@ int run_cli(int argc, char** argv) {
         KnowledgeBase db(db_path());
         if (command == "console" || command == "shell") return run_console(db);
         if (command == "research" || command == "learn") {
+            if (argc >= 3 && std::string(argv[2]) == "hypotheses") {
+                if (argc < 4) { std::cerr << "Usage: nexcomp research hypotheses <objective>\\n"; return 2; }
+                std::string objective;
+                for (int i = 3; i < argc; ++i) { if (!objective.empty()) objective += ' '; objective += argv[i]; }
+                return generate_hypotheses(db, objective);
+            }
             if (argc >= 3 && std::string(argv[2]) == "plan") {
                 if (argc < 4) { std::cerr << "Usage: nexcomp research plan <objective>\n"; return 2; }
                 std::string objective;
