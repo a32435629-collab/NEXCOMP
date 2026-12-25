@@ -253,18 +253,18 @@ int analyze_repository(const std::string& repository) {
         std::cout << " | " << issue.message << '\n';
     }
     if (report.code_intelligence.truncated) std::cout << "  Issues truncated by configured limit\n";
-    std::cout << "\\nCross-language concept candidates:\\n";
-    if (report.cross_language_intelligence.concepts.empty()) std::cout << "  None detected\\n";
+    std::cout << "\nCross-language concept candidates:\n";
+    if (report.cross_language_intelligence.concepts.empty()) std::cout << "  None detected\n";
     for (const auto& group : report.cross_language_intelligence.concepts) {
         std::cout << "  [" << group.canonical_kind << "] " << group.key << " | languages:";
         for (const auto& language : group.languages) std::cout << " " << language;
-        std::cout << '\\n';
+        std::cout << '\n';
         for (const auto& variant : group.variants)
             std::cout << "    " << variant.language << ": " << variant.name
-                      << " | " << variant.file << ':' << variant.line << '\\n';
+                      << " | " << variant.file << ':' << variant.line << '\n';
     }
     for (const auto& diagnostic : report.cross_language_intelligence.diagnostics)
-        std::cout << "  Note: " << diagnostic << '\\n';
+        std::cout << "  Note: " << diagnostic << '\n';
     if (!report.diagnostics.empty()) {
         std::cout << "\nDiagnostics:\n";
         for (const auto& diagnostic : report.diagnostics)
