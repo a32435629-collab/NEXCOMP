@@ -75,6 +75,27 @@ int main() {
     assert(std::isfinite(adam_parameter.data()[0]));
     assert(adam_parameter.data()[0] > 0.0F);
 
+    // Repeated backward() accumulates leaf gradients once per pass.
+    // Intermediate node gradients from previous passes are not re-propagated.
+    Variable repeated_weight(Tensor({1}, {2.0F}), true);
+    Variable repeated_input(Tensor({1}, {3.0F}));
+    auto repeated_output = multiply(repeated_weight, repeated_input);
+    repeated_output.backward();
+    assert(std::abs(repeated_weight.grad()[0] - 3.0F) < 1.0e-6F);
+    repeated_output.backward();
+    assert(std::abs(repeated_weight.grad()[0] - 6.0F) < 1.0e-6F);
+
+    // A shared parent receives the sum of both branches in each pass.
+    Variable shared_weight(Tensor({1}, {2.0F}), true);
+    Variable shared_input(Tensor({1}, {3.0F}));
+    auto shared_left = multiply(shared_weight, shared_input);
+    auto shared_right = multiply(shared_weight, shared_input);
+    auto shared_output = add(shared_left, shared_right);
+    shared_output.backward();
+    assert(std::abs(shared_weight.grad()[0] - 6.0F) < 1.0e-6F);
+    shared_output.backward();
+    assert(std::abs(shared_weight.grad()[0] - 12.0F) < 1.0e-6F);
+
     bool scalar_error = false;
     try {
         Variable non_scalar(Tensor({2}, {1.0F, 2.0F}), true);

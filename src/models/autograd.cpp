@@ -5,6 +5,7 @@
 #include <functional>
 #include <limits>
 #include <stdexcept>
+#include <unordered_map>
 #include <utility>
 
 namespace nexcomp::models {
@@ -102,13 +103,28 @@ void Variable::backward(const Tensor& gradient) {
             order.push_back(current);
         };
     visit(node_);
-    accumulate(node_, gradient);
+
+    // Keep this backward pass separate from persistent .grad() values. Parameter
+    // gradients accumulate between calls, but stale intermediate gradients must
+    // never be propagated again by a later call to backward().
+    std::unordered_map<AutogradNode*, Tensor> pass_gradients;
+    pass_gradients.emplace(node_.get(), gradient);
 
     for (auto it = order.rbegin(); it != order.rend(); ++it) {
         const auto& current = *it;
-        if (!current->has_gradient) continue;
-        for (const auto& edge : current->parents)
-            accumulate(edge.first, edge.second(current->gradient));
+        const auto current_gradient = pass_gradients.find(current.get());
+        if (current_gradient == pass_gradients.end()) continue;
+
+        accumulate(current, current_gradient->second);
+
+        for (const auto& edge : current->parents) {
+            Tensor propagated = edge.second(current_gradient->second);
+            const auto parent = pass_gradients.find(edge.first.get());
+            if (parent == pass_gradients.end())
+                pass_gradients.emplace(edge.first.get(), std::move(propagated));
+            else
+                parent->second = add(parent->second, propagated);
+        }
     }
 }
 
