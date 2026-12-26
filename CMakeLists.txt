@@ -83,6 +83,14 @@ else()
 endif()
 
 enable_testing()
+
+add_executable(nexcomp_html_extractor_tests
+    tests/cpp/test_html_extractor.cpp
+    src/research/html_extractor.cpp
+)
+target_include_directories(nexcomp_html_extractor_tests PRIVATE include)
+add_test(NAME nexcomp_html_extractor COMMAND nexcomp_html_extractor_tests)
+
 add_test(NAME nexcomp_version COMMAND nexcomp --version)
 
 add_executable(nexcomp_msvc_tests
@@ -331,6 +339,7 @@ add_test(NAME nexcomp_web_research COMMAND nexcomp_web_research_tests)
 # Keep test assertions active in Release builds (MSVC /O2 and other release
 # configurations normally define NDEBUG, which would otherwise erase assert()).
 set(NEXCOMP_TEST_TARGETS
+    nexcomp_html_extractor_tests
     nexcomp_msvc_tests
     nexcomp_reasoning_tests
     nexcomp_toolchain_tests
